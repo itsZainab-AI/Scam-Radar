@@ -1,0 +1,2678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Scam Radar</title>
+  <meta name="description" content="Got a strange message? Check if an SMS, WhatsApp forward, UPI request, or voice note is a scam." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F6F1EA;
+      --surface: #FFFFFF;
+      --surface-muted: #EDE6DC;
+      --surface-bubble: #E9E2D7;
+      --ink: #141414;
+      --ink-muted: #5C564F;
+      --ink-faint: #8C857C;
+      --line: #DFD7CC;
+      --accent: #E8431A;
+      --accent-hover: #CC3612;
+      --highlight-bg: #FEF08A;
+      --highlight-border: #CA8A04;
+
+      --v-scam: #D92D20;
+      --v-likely: #E8431A;
+      --v-suspicious: #B45309;
+      --v-safe: #15803D;
+
+      --font-head: 'Montserrat', 'Noto Sans Devanagari', sans-serif;
+      --font-body: 'Inter', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --shadow-composer: 0 8px 28px rgba(20, 20, 20, 0.06), 0 1px 3px rgba(20, 20, 20, 0.04);
+      --shadow-phone: 0 24px 60px rgba(20, 20, 20, 0.12), 0 4px 14px rgba(20, 20, 20, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body.has-sticky-bar {
+      padding-bottom: 88px;
+    }
+
+    /* Subtle radar-sweep background detail */
+    .radar-bg {
+      position: fixed;
+      top: -90px;
+      right: -90px;
+      width: 420px;
+      height: 420px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+    }
+
+    @media (min-width: 1200px) {
+      .radar-bg {
+        top: -60px;
+        right: -40px;
+        width: 560px;
+        height: 560px;
+      }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 0 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 1200px) {
+      .app-shell {
+        max-width: 1220px;
+        padding: 0 48px;
+      }
+    }
+
+    /* --- TOP BAR --- */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 0 16px;
+      border-bottom: 1px solid var(--line);
+      gap: 12px;
+    }
+
+    .wordmark {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .wordmark-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .lang-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .lang-pill {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .lang-pill:hover {
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .lang-pill.active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    /* --- HOME LAYOUT --- */
+    .home-view {
+      flex: 1;
+      padding: 28px 0 24px;
+    }
+
+    .home-view.hidden {
+      display: none;
+    }
+
+    .home-grid {
+      display: block;
+    }
+
+    .preview-col {
+      display: none;
+    }
+
+    @media (min-width: 1200px) {
+      .home-view {
+        padding: 44px 0 36px;
+      }
+      .home-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 600px) minmax(0, 390px);
+        justify-content: space-between;
+        align-items: start;
+        gap: 64px;
+      }
+      .preview-col {
+        display: block;
+        padding-top: 12px;
+      }
+    }
+
+    /* --- HEADLINE --- */
+    .headline {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 2rem;
+      line-height: 1.12;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+      margin-bottom: 22px;
+      max-width: 18ch;
+      text-wrap: balance;
+    }
+
+    @media (min-width: 1200px) {
+      .headline {
+        font-size: 2.85rem;
+        margin-bottom: 28px;
+      }
+    }
+
+    .hand-underline {
+      position: relative;
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .hand-underline svg {
+      position: absolute;
+      left: -3px;
+      right: -3px;
+      bottom: -6px;
+      width: calc(100% + 6px);
+      height: 10px;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    /* --- ERROR BANNER --- */
+    .error-banner {
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #991B1B;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.875rem;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    .error-banner.active {
+      display: flex;
+    }
+
+    .error-banner svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* --- WHATSAPP-STYLE COMPOSER --- */
+    .composer {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 14px 14px 12px 18px;
+      box-shadow: var(--shadow-composer);
+      transition: border-color 0.15s ease;
+    }
+
+    .composer:focus-within,
+    .composer.dragover {
+      border-color: var(--ink);
+    }
+
+    .composer.dragover {
+      background: #FFFBF7;
+    }
+
+    /* Attachment Chip inside Composer */
+    .attachment-bar {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+
+    .attachment-bar.active {
+      display: flex;
+    }
+
+    .attachment-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      display: none;
+    }
+
+    .attachment-thumb.visible {
+      display: block;
+    }
+
+    .attachment-audio-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      color: var(--ink);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .attachment-audio-icon.visible {
+      display: flex;
+    }
+
+    .attachment-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .attachment-name {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .attachment-meta {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    .attachment-audio-player {
+      display: none;
+      width: 100%;
+      height: 32px;
+      margin-top: 6px;
+    }
+
+    .attachment-audio-player.visible {
+      display: block;
+    }
+
+    .btn-remove-attachment {
+      background: transparent;
+      border: none;
+      color: var(--ink-muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .btn-remove-attachment:hover {
+      background: var(--surface-muted);
+      color: var(--ink);
+    }
+
+    /* Recording Bar inside Composer */
+    .recording-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: #FFF1EE;
+      border: 1px solid #FBC8BC;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+    }
+
+    .recording-bar.active {
+      display: flex;
+    }
+
+    .rec-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .btn-stop-rec {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font-body);
+    }
+
+    /* Textarea */
+    .composer-input {
+      width: 100%;
+      min-height: 92px;
+      max-height: 220px;
+      border: none;
+      outline: none;
+      resize: none;
+      background: transparent;
+      font-family: var(--font-body);
+      font-size: 0.98rem;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
+    .composer-input::placeholder {
+      color: var(--ink-faint);
+    }
+
+    /* Composer Bottom Toolbar */
+    .composer-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      margin-top: 6px;
+      border-top: 1px solid #EFEAE2;
+    }
+
+    .composer-tools {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tool-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-muted);
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tool-btn:hover {
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .tool-btn.recording {
+      background: #FFF1EE;
+      color: var(--accent);
+      border-color: #FBC8BC;
+    }
+
+    .tool-label {
+      display: none;
+    }
+
+    @media (min-width: 460px) {
+      .tool-label {
+        display: inline;
+      }
+    }
+
+    .btn-send {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s, transform 0.12s;
+    }
+
+    .btn-send:hover:not(:disabled) {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-send:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn-send:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* --- SAMPLES AS REALISTIC SMS BUBBLES --- */
+    .samples-section {
+      margin-top: 28px;
+    }
+
+    .samples-heading {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+
+    .sms-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 520px) {
+      .sms-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .sms-sample-btn {
+      text-align: left;
+      background: var(--surface-bubble);
+      border: 1px solid transparent;
+      border-radius: 16px 16px 16px 4px;
+      padding: 11px 13px;
+      cursor: pointer;
+      font-family: var(--font-body);
+      transition: border-color 0.15s, background 0.15s, transform 0.12s;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sms-sample-btn:hover {
+      background: #E4DCCF;
+      border-color: #CFC5B7;
+      transform: translateY(-1px);
+    }
+
+    .sms-sample-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sms-sender {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+
+    .sms-time {
+      font-size: 0.68rem;
+      color: var(--ink-faint);
+    }
+
+    .sms-preview-text {
+      font-size: 0.8rem;
+      line-height: 1.4;
+      color: var(--ink-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* --- DESKTOP RIGHT COLUMN: PHONE PREVIEW --- */
+    .phone-frame {
+      width: 348px;
+      margin-left: auto;
+      background: #1A1918;
+      border-radius: 42px;
+      padding: 12px;
+      box-shadow: var(--shadow-phone);
+      transform: rotate(1.2deg);
+    }
+
+    .phone-screen {
+      background: #FAF7F2;
+      border-radius: 32px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-notch-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px 8px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .phone-pill {
+      width: 72px;
+      height: 18px;
+      background: #1A1918;
+      border-radius: 999px;
+    }
+
+    .phone-chat-header {
+      padding: 10px 18px 12px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .phone-chat-sender {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .phone-chat-sub {
+      font-size: 0.68rem;
+      color: var(--ink-faint);
+    }
+
+    .phone-chat-body {
+      padding: 16px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .phone-sms-bubble {
+      background: var(--surface-bubble);
+      border-radius: 16px 16px 16px 4px;
+      padding: 13px 14px;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .phone-sms-time {
+      display: block;
+      text-align: right;
+      font-size: 0.65rem;
+      color: var(--ink-faint);
+      margin-top: 6px;
+    }
+
+    .phone-hl {
+      background: var(--highlight-bg);
+      border-bottom: 2px solid var(--highlight-border);
+      padding: 0 2px;
+      border-radius: 2px;
+      font-weight: 500;
+    }
+
+    .phone-callout {
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .phone-verdict-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .phone-score {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 1.75rem;
+      letter-spacing: -0.04em;
+      color: var(--v-scam);
+    }
+
+    .phone-verdict-tag {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 0.76rem;
+      letter-spacing: 0.04em;
+      color: var(--v-scam);
+      background: #FEE2E2;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .phone-note {
+      font-size: 0.76rem;
+      line-height: 1.45;
+      color: var(--ink-muted);
+    }
+
+    /* --- LIVE PROGRESS STRIP --- */
+    .progress-view {
+      display: none;
+      max-width: 560px;
+      margin: 28px 0;
+    }
+
+    .progress-view.active {
+      display: block;
+    }
+
+    .progress-label {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .progress-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .p-step {
+      border-top: 2px solid var(--line);
+      padding-top: 10px;
+      transition: border-color 0.2s;
+    }
+
+    .p-step.running {
+      border-color: var(--accent);
+    }
+
+    .p-step.done {
+      border-color: var(--ink);
+    }
+
+    .p-step-head {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 0.74rem;
+      letter-spacing: 0.02em;
+      color: var(--ink-faint);
+    }
+
+    .p-step.running .p-step-head {
+      color: var(--accent);
+    }
+
+    .p-step.done .p-step-head {
+      color: var(--ink);
+    }
+
+    .p-step-sub {
+      font-size: 0.72rem;
+      color: var(--ink-faint);
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+
+    .p-step.running .p-step-sub,
+    .p-step.done .p-step-sub {
+      color: var(--ink-muted);
+    }
+
+    .spinner-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    .p-step.running .spinner-dot {
+      animation: blink 0.8s infinite;
+    }
+
+    /* --- RESULT REPORT SCREEN --- */
+    .report-view {
+      display: none;
+      max-width: 680px;
+      padding: 20px 0 32px;
+    }
+
+    .report-view.active {
+      display: block;
+    }
+
+    .report-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .report-right-sticky {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    @media (min-width: 1200px) {
+      .report-view {
+        max-width: 100%;
+      }
+      .report-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: 56px;
+        align-items: start;
+      }
+      .report-right-sticky {
+        position: sticky;
+        top: 24px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 22px;
+        box-shadow: var(--shadow-composer);
+      }
+    }
+
+    .sms-bubble-sender {
+      display: none;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+      letter-spacing: 0.01em;
+    }
+
+    .sms-bubble-sender.visible {
+      display: block;
+    }
+
+    .extracted-chips {
+      display: none;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .extracted-chips.visible {
+      display: flex;
+    }
+
+    .entity-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+      max-width: 100%;
+      word-break: break-all;
+    }
+
+    .entity-chip svg {
+      flex-shrink: 0;
+      color: var(--ink-muted);
+    }
+
+    .check-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .check-header-row .block-title {
+      margin-bottom: 0;
+    }
+
+    .check-status-chip {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .check-status-chip.reported {
+      background: #FEE2E2;
+      color: #B91C1C;
+      border-color: #FECACA;
+    }
+
+    .check-status-chip.not_found {
+      background: var(--surface-muted);
+      color: var(--ink-muted);
+      border-color: var(--line);
+    }
+
+    .check-status-chip.unclear {
+      background: #FEF3C7;
+      color: #92400E;
+      border-color: #FDE68A;
+    }
+
+    .no-sources-note {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      font-style: italic;
+    }
+
+    .right-divider {
+      border: none;
+      border-top: 1px solid var(--line);
+      margin: 2px 0;
+    }
+
+    .btn-back {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      margin-bottom: 24px;
+      transition: background 0.15s;
+    }
+
+    .btn-back:hover {
+      background: var(--surface-muted);
+    }
+
+    /* Report Header: Giant Score + Bold Verdict */
+    .report-hero {
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .score-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .giant-score {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 4.5rem;
+      line-height: 0.95;
+      letter-spacing: -0.05em;
+      color: var(--meter-color, var(--accent));
+    }
+
+    @media (min-width: 600px) {
+      .giant-score {
+        font-size: 5.5rem;
+      }
+    }
+
+    .score-of {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--ink-faint);
+      letter-spacing: -0.02em;
+    }
+
+    .verdict-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .verdict-word {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 1.6rem;
+      letter-spacing: -0.03em;
+      color: var(--meter-color, var(--accent));
+    }
+
+    .scam-type-tag {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .risk-bar-track {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      margin-top: 16px;
+      overflow: hidden;
+    }
+
+    .risk-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--meter-color, var(--accent));
+      border-radius: 999px;
+      transition: width 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .report-explanation {
+      margin-top: 18px;
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    /* Report Sections */
+    .report-block {
+      padding: 24px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .report-block:last-of-type {
+      border-bottom: none;
+    }
+
+    .block-title {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Original Message as SMS Bubble */
+    .report-sms-bubble {
+      background: var(--surface-bubble);
+      border-radius: 18px 18px 18px 4px;
+      padding: 16px 18px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 16px;
+    }
+
+    mark.scam-highlight {
+      background: var(--highlight-bg);
+      color: var(--ink);
+      border-bottom: 2px solid var(--highlight-border);
+      padding: 1px 3px;
+      border-radius: 3px;
+      font-weight: 500;
+      cursor: help;
+    }
+
+    .flags-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .flag-row {
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .flag-row:first-child {
+      border-top: none;
+      padding-top: 4px;
+    }
+
+    .flag-quote {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .flag-why {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    /* Grounding Block */
+    .grounding-text {
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: var(--ink);
+      margin-bottom: 14px;
+      white-space: pre-line;
+    }
+
+    .sources-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .source-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      max-width: 100%;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .source-link:hover {
+      border-color: var(--ink);
+      color: var(--accent);
+    }
+
+    .source-link span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 240px;
+    }
+
+    /* Action Steps List */
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      list-style: none;
+    }
+
+    .steps-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.94rem;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .step-index {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--ink);
+      color: var(--ink);
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Family Warning */
+    .family-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: var(--ink);
+      white-space: pre-wrap;
+      margin-bottom: 12px;
+    }
+
+    .family-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .pill-btn-outline {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+
+    .pill-btn-outline:hover {
+      border-color: var(--ink);
+    }
+
+    .pill-btn-dark {
+      background: var(--ink);
+      border: 1px solid var(--ink);
+      color: var(--bg);
+    }
+
+    .pill-btn-dark:hover {
+      background: #2C2A28;
+    }
+
+    /* --- STICKY BOTTOM BAR (RESULT SCREEN) --- */
+    .sticky-bar {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: var(--bg);
+      border-top: 1px solid var(--line);
+      padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .sticky-bar.active {
+      display: block;
+    }
+
+    .sticky-bar-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .sticky-call {
+      background: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 16px;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .sticky-call:hover {
+      background: var(--accent-hover);
+    }
+
+    .sticky-report {
+      background: var(--ink);
+      color: var(--bg);
+      border: none;
+      border-radius: 999px;
+      padding: 13px 16px;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .sticky-report:hover {
+      background: #2B2A28;
+    }
+
+    /* --- FOOTER --- */
+    .footer {
+      padding: 20px 0 28px;
+      border-top: 1px solid var(--line);
+      font-size: 0.78rem;
+      color: var(--ink-faint);
+      line-height: 1.5;
+    }
+
+    /* --- TOAST --- */
+    .toast {
+      position: fixed;
+      bottom: 92px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* --- SPLASH & FIRST-VISIT LANGUAGE OVERLAY --- */
+    .splash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 1;
+      transition: opacity 0.38s ease;
+    }
+
+    .splash-overlay.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .splash-overlay.hidden {
+      display: none;
+    }
+
+    .splash-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      width: 100%;
+      max-width: 380px;
+      transition: opacity 0.32s ease;
+    }
+
+    .splash-stage.is-hidden {
+      display: none;
+    }
+
+    .splash-stage.fade-out {
+      opacity: 0;
+    }
+
+    .splash-radar-wrap {
+      position: relative;
+      width: 320px;
+      height: 320px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .splash-radar-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .splash-sweep {
+      transform-origin: 180px 180px;
+      animation: splashSweep 2.6s linear infinite;
+    }
+
+    @keyframes splashSweep {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .splash-blip-dot {
+      opacity: 0;
+      animation: blipDotIn 0.8s ease-out 0.9s 1 forwards;
+    }
+
+    .splash-blip-ring {
+      opacity: 0;
+      transform-origin: 256px 104px;
+      animation: blipRingPulse 0.85s ease-out 0.9s 1 forwards;
+    }
+
+    @keyframes blipDotIn {
+      0% { opacity: 0; }
+      25% { opacity: 1; }
+      100% { opacity: 0.9; }
+    }
+
+    @keyframes blipRingPulse {
+      0% { opacity: 0.7; transform: scale(1); }
+      100% { opacity: 0; transform: scale(3.4); }
+    }
+
+    .splash-wordmark {
+      position: relative;
+      z-index: 1;
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 2rem;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .splash-wordmark-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .splash-tagline {
+      position: relative;
+      z-index: 1;
+      margin-top: 10px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      opacity: 0;
+      animation: splashTagFade 0.55s ease 0.35s forwards;
+    }
+
+    @keyframes splashTagFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Part 2: Language Picker */
+    .lang-stage-prompt {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 20px;
+    }
+
+    .lang-choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 280px;
+    }
+
+    .lang-choice-btn {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 15px 24px;
+      font-family: var(--font-body);
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.12s;
+    }
+
+    .lang-choice-btn:hover {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+      transform: translateY(-1px);
+    }
+
+    .lang-choice-btn:active {
+      transform: scale(0.98);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .splash-sweep {
+        animation: none;
+        transform: rotate(45deg);
+      }
+      .splash-blip-dot {
+        animation: none;
+        opacity: 0.85;
+      }
+      .splash-blip-ring {
+        animation: none;
+        opacity: 0;
+      }
+      .splash-tagline {
+        animation: none;
+        opacity: 1;
+      }
+      .splash-overlay,
+      .splash-stage {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Splash & First-Visit Language Overlay -->
+  <div class="splash-overlay" id="splash-overlay" aria-live="polite">
+    <!-- Part 1: Radar Splash -->
+    <div class="splash-stage" id="splash-stage-1">
+      <div class="splash-radar-wrap">
+        <svg class="splash-radar-svg" viewBox="0 0 360 360" fill="none" aria-hidden="true">
+          <circle cx="180" cy="180" r="56" stroke="#E8431A" stroke-opacity="0.16" stroke-width="1" />
+          <circle cx="180" cy="180" r="108" stroke="#E8431A" stroke-opacity="0.12" stroke-width="1" />
+          <circle cx="180" cy="180" r="160" stroke="#E8431A" stroke-opacity="0.08" stroke-width="1" />
+          <g class="splash-sweep">
+            <line x1="180" y1="180" x2="180" y2="20" stroke="#E8431A" stroke-opacity="0.3" stroke-width="1.5" stroke-linecap="round" />
+          </g>
+          <circle class="splash-blip-ring" cx="256" cy="104" r="4.5" stroke="#E8431A" stroke-width="1.25" />
+          <circle class="splash-blip-dot" cx="256" cy="104" r="3.5" fill="#E8431A" />
+        </svg>
+
+        <div class="splash-wordmark">
+          <span class="splash-wordmark-dot" aria-hidden="true"></span>
+          <span>Scam Radar</span>
+        </div>
+        <div class="splash-tagline" id="splash-tagline">Check before you click.</div>
+      </div>
+    </div>
+
+    <!-- Part 2: First-Visit Language Choice -->
+    <div class="splash-stage is-hidden" id="splash-stage-2">
+      <div class="lang-stage-prompt">Choose your language</div>
+      <div class="lang-choice-list">
+        <button type="button" class="lang-choice-btn" data-choose-lang="en">English</button>
+        <button type="button" class="lang-choice-btn" data-choose-lang="hi">&#2361;&#2367;&#2306;&#2342;&#2368;</button>
+        <button type="button" class="lang-choice-btn" data-choose-lang="mr">&#2350;&#2352;&#2366;&#2336;&#2368;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle radar-sweep background arc -->
+  <svg class="radar-bg" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+    <circle cx="240" cy="160" r="70" stroke="#141414" stroke-opacity="0.06" stroke-width="1" />
+    <circle cx="240" cy="160" r="135" stroke="#141414" stroke-opacity="0.05" stroke-width="1" />
+    <circle cx="240" cy="160" r="200" stroke="#141414" stroke-opacity="0.04" stroke-width="1" stroke-dasharray="4 6" />
+    <path d="M 240 160 L 115 245" stroke="#E8431A" stroke-opacity="0.16" stroke-width="1.25" />
+    <path d="M 129 235 A 135 135 0 0 1 175 42" stroke="#E8431A" stroke-opacity="0.18" stroke-width="1.5" stroke-linecap="round" />
+  </svg>
+
+  <div class="app-shell">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <a href="/" class="wordmark" id="wordmark-link">
+        <span class="wordmark-dot" aria-hidden="true"></span>
+        <span>Scam Radar</span>
+      </a>
+
+      <div class="lang-pills" role="radiogroup" aria-label="Language">
+        <button type="button" class="lang-pill active" data-lang="en">EN</button>
+        <button type="button" class="lang-pill" data-lang="hi">&#2361;&#2367;&#2306;&#2342;&#2368;</button>
+        <button type="button" class="lang-pill" data-lang="mr">&#2350;&#2352;&#2366;&#2336;&#2368;</button>
+      </div>
+    </header>
+
+    <!-- HOME VIEW -->
+    <main class="home-view" id="home-view">
+      <div class="home-grid">
+
+        <!-- LEFT COLUMN: HEADLINE + COMPOSER + SMS SAMPLES -->
+        <div class="composer-col">
+          <h1 class="headline" id="headline-el">
+            Got a strange message? Let&rsquo;s <span class="hand-underline">check<svg viewBox="0 0 120 12" fill="none" preserveAspectRatio="none"><path d="M2 8.5C28 3.5 82 2.5 118 7.5" stroke="#E8431A" stroke-width="3" stroke-linecap="round"/></svg></span> it.
+          </h1>
+
+          <!-- Error Banner -->
+          <div class="error-banner" id="error-banner" role="alert">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div id="error-text"></div>
+          </div>
+
+          <!-- WhatsApp-style Unified Composer -->
+          <div class="composer" id="composer">
+            <!-- Attachment preview chip (image or audio) -->
+            <div class="attachment-bar" id="attachment-bar">
+              <img id="attachment-thumb" class="attachment-thumb" src="" alt="Attached screenshot" />
+              <div id="attachment-audio-icon" class="attachment-audio-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              </div>
+              <div class="attachment-info">
+                <div class="attachment-name" id="attachment-name">screenshot.png</div>
+                <div class="attachment-meta" id="attachment-meta">1.2 MB</div>
+                <audio id="attachment-audio-player" class="attachment-audio-player" controls></audio>
+              </div>
+              <button type="button" class="btn-remove-attachment" id="btn-remove-attachment" aria-label="Remove attachment">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+
+            <!-- Live Recording Bar -->
+            <div class="recording-bar" id="recording-bar">
+              <div class="rec-left">
+                <span class="rec-dot"></span>
+                <span id="rec-label">Recording</span>
+                <span id="rec-timer">00:00</span>
+              </div>
+              <button type="button" class="btn-stop-rec" id="btn-stop-rec">Stop</button>
+            </div>
+
+            <!-- Main Textarea -->
+            <textarea
+              class="composer-input"
+              id="message-input"
+              placeholder="Paste the message here"
+              rows="3"
+            ></textarea>
+
+            <!-- Hidden file inputs -->
+            <input type="file" id="image-file-input" accept="image/png,image/jpeg,image/jpg,image/webp" style="display:none;" />
+            <input type="file" id="audio-file-input" accept="audio/*,.mp3,.m4a,.webm,.wav,.ogg" style="display:none;" />
+
+            <!-- Bottom Toolbar inside Composer -->
+            <div class="composer-toolbar">
+              <div class="composer-tools">
+                <button type="button" class="tool-btn" id="btn-attach-image" title="Attach screenshot">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3" ry="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                  <span class="tool-label" id="lbl-tool-image">Screenshot</span>
+                </button>
+
+                <button type="button" class="tool-btn" id="btn-mic" title="Record voice note">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                  <span class="tool-label" id="lbl-tool-mic">Voice</span>
+                </button>
+
+                <button type="button" class="tool-btn" id="btn-upload-audio" title="Upload audio file">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span class="tool-label" id="lbl-tool-audio">Audio</span>
+                </button>
+              </div>
+
+              <button type="button" class="btn-send" id="btn-send" aria-label="Check message">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Progress Strip (shown while checking) -->
+          <div class="progress-view" id="progress-view" aria-live="polite">
+            <div class="progress-label" id="lbl-checking">Checking this message...</div>
+            <div class="progress-steps">
+              <div class="p-step" id="step-read">
+                <div class="p-step-head"><span class="spinner-dot"></span> <span id="lbl-s-read">READ</span></div>
+                <div class="p-step-sub" id="lbl-sd-read">Reading text</div>
+              </div>
+              <div class="p-step" id="step-judge">
+                <div class="p-step-head"><span class="spinner-dot"></span> <span id="lbl-s-judge">JUDGE</span></div>
+                <div class="p-step-sub" id="lbl-sd-judge">Spotting traps</div>
+              </div>
+              <div class="p-step" id="step-check">
+                <div class="p-step-head"><span class="spinner-dot"></span> <span id="lbl-s-check">CHECK</span></div>
+                <div class="p-step-sub" id="lbl-sd-check">Live reports</div>
+              </div>
+              <div class="p-step" id="step-act">
+                <div class="p-step-head"><span class="spinner-dot"></span> <span id="lbl-s-act">ACT</span></div>
+                <div class="p-step-sub" id="lbl-sd-act">Next steps</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Sample Messages as Realistic SMS Bubbles -->
+          <section class="samples-section" id="samples-section">
+            <div class="samples-heading" id="lbl-samples-heading">Not sure what to try?</div>
+            <div class="sms-grid">
+              <button type="button" class="sms-sample-btn" data-sample="electricity">
+                <div class="sms-sample-meta">
+                  <span class="sms-sender">VM-BESCOM</span>
+                  <span class="sms-time">9:14 PM</span>
+                </div>
+                <div class="sms-preview-text">Dear consumer your electricity power will be disconnected tonight at 9.30 pm because previous bill was not update. Call officer 9823412345.</div>
+              </button>
+
+              <button type="button" class="sms-sample-btn" data-sample="sbi_kyc">
+                <div class="sms-sample-meta">
+                  <span class="sms-sender">AD-SBIBNK</span>
+                  <span class="sms-time">11:02 AM</span>
+                </div>
+                <div class="sms-preview-text">Dear Customer, your SBI account is suspended due to pending KYC. Update PAN at http://sbi-kyc-verify.apk and enter OTP now.</div>
+              </button>
+
+              <button type="button" class="sms-sample-btn" data-sample="digital_arrest">
+                <div class="sms-sample-meta">
+                  <span class="sms-sender">+91 98114 72019</span>
+                  <span class="sms-time">Yesterday</span>
+                </div>
+                <div class="sms-preview-text">Mumbai Crime Branch &amp; CBI: Parcel in your Aadhaar name with narcotics seized. You are under digital arrest. Join video call now.</div>
+              </button>
+
+              <button type="button" class="sms-sample-btn" data-sample="telegram_job">
+                <div class="sms-sample-meta">
+                  <span class="sms-sender">+91 84319 00521</span>
+                  <span class="sms-time">2:40 PM</span>
+                </div>
+                <div class="sms-preview-text">Work from home: Earn Rs 3,500 to Rs 8,000 daily liking YouTube videos. Instant UPI payout. Message WhatsApp for Rs 150 bonus.</div>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- RIGHT COLUMN (DESKTOP 1200px+): PHONE PREVIEW -->
+        <aside class="preview-col" aria-hidden="true">
+          <div class="phone-frame">
+            <div class="phone-screen">
+              <div class="phone-notch-bar">
+                <span>9:41</span>
+                <div class="phone-pill"></div>
+                <span>5G</span>
+              </div>
+              <div class="phone-chat-header">
+                <div>
+                  <div class="phone-chat-sender">AD-SBIBNK</div>
+                  <div class="phone-chat-sub">SMS &middot; Today</div>
+                </div>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C857C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+              </div>
+              <div class="phone-chat-body">
+                <div class="phone-sms-bubble">
+                  Dear Customer, your SBI account will be <span class="phone-hl">blocked today</span> due to pending KYC. Download <span class="phone-hl">sbi-kyc-update.apk</span> and <span class="phone-hl">share OTP</span> to avoid suspension.
+                  <span class="phone-sms-time">9:38 AM</span>
+                </div>
+
+                <div class="phone-callout">
+                  <div class="phone-verdict-row">
+                    <span class="phone-score">96<span style="font-size:0.85rem;color:#8C857C;font-weight:700;">/100</span></span>
+                    <span class="phone-verdict-tag">SCAM</span>
+                  </div>
+                  <p class="phone-note">Real banks never send APK files or ask for your OTP. Delete this message and do not tap the link.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </main>
+
+    <!-- RESULT REPORT VIEW -->
+    <section class="report-view" id="report-view">
+      <button type="button" class="btn-back" id="btn-back">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span id="lbl-back">Check another message</span>
+      </button>
+
+      <div class="report-grid">
+        <!-- LEFT COLUMN: Score, Verdict, Red Flags, Reported Right Now, Steps -->
+        <div class="report-left">
+          <!-- Giant Score & Bold Verdict -->
+          <div class="report-hero">
+            <div class="score-row">
+              <div class="giant-score" id="report-score">0</div>
+              <div class="score-of">/ 100</div>
+            </div>
+            <div class="verdict-row">
+              <div class="verdict-word" id="report-verdict">SCAM</div>
+              <div class="scam-type-tag" id="report-scam-type">KYC/bank block</div>
+            </div>
+            <div class="risk-bar-track">
+              <div class="risk-bar-fill" id="risk-bar-fill"></div>
+            </div>
+            <p class="report-explanation" id="report-explanation"></p>
+          </div>
+
+          <!-- Red Flags List -->
+          <div class="report-block">
+            <h2 class="block-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+              <span id="lbl-red-flags">What looked suspicious</span>
+            </h2>
+            <div class="flags-list" id="flags-list-container"></div>
+          </div>
+
+          <!-- Reported Right Now (Google Search Grounding) -->
+          <div class="report-block">
+            <div class="check-header-row">
+              <h2 class="block-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <span id="lbl-reported-now">Reported right now</span>
+              </h2>
+              <span class="check-status-chip unclear" id="check-status-chip">Unclear</span>
+            </div>
+            <p class="grounding-text" id="grounding-summary"></p>
+            <div class="sources-list" id="grounding-sources"></div>
+          </div>
+
+          <!-- What to Do -->
+          <div class="report-block">
+            <h2 class="block-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span id="lbl-what-to-do">What to do now</span>
+            </h2>
+            <ol class="steps-list" id="action-steps-container"></ol>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN (Sticky on Desktop 1200px+): SMS Bubble, Extracted Chips, Family Warning -->
+        <aside class="report-right-sticky">
+          <div>
+            <div class="sms-bubble-sender" id="sms-sender-label"></div>
+            <div class="report-sms-bubble" id="message-highlight-viewer" style="margin-bottom:0;"></div>
+            <div class="extracted-chips" id="extracted-chips-container"></div>
+          </div>
+
+          <hr class="right-divider" />
+
+          <div>
+            <h2 class="block-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              <span id="lbl-family-warn">Warn your family</span>
+            </h2>
+            <div class="family-box" id="family-warning-text"></div>
+            <div class="family-btns">
+              <a href="#" target="_blank" rel="noopener noreferrer" class="pill-btn pill-btn-dark" id="btn-share-whatsapp">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                <span id="lbl-share-wa">Share on WhatsApp</span>
+              </a>
+              <button type="button" class="pill-btn pill-btn-outline" id="btn-copy-warning">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span id="lbl-copy-warn">Copy warning</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- QUIET FOOTER -->
+    <footer class="footer" id="lbl-footer">
+      Guidance, not a guarantee. When in doubt, don&rsquo;t pay or share OTP. We don&rsquo;t store your messages.
+    </footer>
+
+  </div>
+
+  <!-- STICKY BOTTOM BAR (SHOWN ON RESULT SCREEN) -->
+  <div class="sticky-bar" id="sticky-bar">
+    <div class="sticky-bar-inner">
+      <a href="tel:1930" class="sticky-call">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span id="lbl-sticky-call">Call 1930</span>
+      </a>
+      <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer" class="sticky-report">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        <span id="lbl-sticky-report">Report</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast">Copied</div>
+
+  <script>
+    const UNDERLINE_SVG = '<svg viewBox="0 0 120 12" fill="none" preserveAspectRatio="none"><path d="M2 8.5C28 3.5 82 2.5 118 7.5" stroke="#E8431A" stroke-width="3" stroke-linecap="round"/></svg>';
+
+    const I18N = {
+      en: {
+        headlineHtml: `Got a strange message? Let&rsquo;s <span class="hand-underline">check${UNDERLINE_SVG}</span> it.`,
+        placeholder: "Paste the message here",
+        toolImage: "Screenshot",
+        toolMic: "Voice",
+        toolAudio: "Audio",
+        recording: "Recording",
+        stop: "Stop",
+        samplesHeading: "Not sure what to try?",
+        checking: "Checking this message...",
+        sRead: "READ", sdRead: "Reading text",
+        sJudge: "JUDGE", sdJudge: "Spotting traps",
+        sCheck: "CHECK", sdCheck: "Live reports",
+        sAct: "ACT", sdAct: "Next steps",
+        back: "Check another message",
+        redFlags: "What looked suspicious",
+        reportedNow: "Reported right now",
+        whatToDo: "What to do now",
+        familyWarn: "Warn your family",
+        shareWa: "Share on WhatsApp",
+        copyWarn: "Copy warning",
+        copied: "Copied to clipboard",
+        stickyCall: "Call 1930",
+        stickyReport: "Report",
+        footer: "Guidance, not a guarantee. When in doubt, don\u2019t pay or share OTP. We don\u2019t store your messages.",
+        errEmpty: "Paste a message, attach a screenshot, or record a voice note first.",
+        errSize: "File is over 5 MB. Please pick a smaller image or shorter audio clip.",
+        errMic: "Couldn\u2019t access your microphone. You can upload an audio file instead.",
+        noSources: "No live reports found, but the pattern matches known scams.",
+        checkStatus: {
+          reported: "Reported right now",
+          not_found: "Not found",
+          unclear: "Unclear"
+        },
+        verdicts: {
+          SCAM: "SCAM",
+          LIKELY_SCAM: "LIKELY SCAM",
+          SUSPICIOUS: "SUSPICIOUS",
+          LIKELY_SAFE: "LIKELY SAFE"
+        }
+      },
+      hi: {
+        headlineHtml: `\u0915\u094b\u0908 \u0905\u091c\u0940\u092c \u092e\u0948\u0938\u0947\u091c \u0906\u092f\u093e \u0939\u0948? \u091a\u0932\u093f\u090f <span class="hand-underline">\u091c\u093e\u0902\u091a\u0947\u0902${UNDERLINE_SVG}</span>\u0964`,
+        placeholder: "\u092e\u0948\u0938\u0947\u091c \u092f\u0939\u093e\u0902 \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u0947\u0902",
+        toolImage: "\u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f",
+        toolMic: "\u0906\u0935\u093e\u091c\u093c",
+        toolAudio: "\u0911\u0921\u093f\u092f\u094b",
+        recording: "\u0930\u093f\u0915\u0949\u0930\u094d\u0921 \u0939\u094b \u0930\u0939\u093e \u0939\u0948",
+        stop: "\u0930\u094b\u0915\u0947\u0902",
+        samplesHeading: "\u0915\u094d\u092f\u093e \u091c\u093e\u0902\u091a\u0947\u0902? \u0907\u0928\u092e\u0947\u0902 \u0938\u0947 \u0915\u094b\u0908 \u091a\u0941\u0928\u0947\u0902:",
+        checking: "\u092e\u0948\u0938\u0947\u091c \u0915\u0940 \u091c\u093e\u0902\u091a \u0939\u094b \u0930\u0939\u0940 \u0939\u0948...",
+        sRead: "READ", sdRead: "\u092a\u0922\u093c \u0930\u0939\u0947 \u0939\u0948\u0902",
+        sJudge: "JUDGE", sdJudge: "\u0916\u0924\u0930\u093e \u092a\u0930\u0916\u0928\u093e",
+        sCheck: "CHECK", sdCheck: "\u0924\u093e\u091c\u093e \u0930\u093f\u092a\u094b\u0930\u094d\u091f",
+        sAct: "ACT", sdAct: "\u0905\u0917\u0932\u0947 \u0915\u0926\u092e",
+        back: "\u0926\u0942\u0938\u0930\u093e \u092e\u0948\u0938\u0947\u091c \u091c\u093e\u0902\u091a\u0947\u0902",
+        redFlags: "\u0915\u094d\u092f\u093e \u0938\u0902\u0926\u093f\u0917\u094d\u0927 \u0932\u0917\u093e",
+        reportedNow: "\u0905\u092d\u0940 \u0926\u0930\u094d\u091c \u092e\u093e\u092e\u0932\u0947",
+        whatToDo: "\u0905\u092c \u0915\u094d\u092f\u093e \u0915\u0930\u0947\u0902",
+        familyWarn: "\u092a\u0930\u093f\u0935\u093e\u0930 \u0915\u094b \u0938\u093e\u0935\u0927\u093e\u0928 \u0915\u0930\u0947\u0902",
+        shareWa: "\u0935\u0949\u091f\u094d\u0938\u0910\u092a \u092a\u0930 \u092d\u0947\u091c\u0947\u0902",
+        copyWarn: "\u0915\u0949\u092a\u0940 \u0915\u0930\u0947\u0902",
+        copied: "\u0915\u0949\u092a\u0940 \u0939\u094b \u0917\u092f\u093e",
+        stickyCall: "1930 \u092a\u0930 \u0915\u0949\u0932 \u0915\u0930\u0947\u0902",
+        stickyReport: "\u0930\u093f\u092a\u094b\u0930\u094d\u091f \u0915\u0930\u0947\u0902",
+        footer: "\u092f\u0939 \u092e\u093e\u0930\u094d\u0917\u0926\u0930\u094d\u0936\u0928 \u0939\u0948, \u0917\u093e\u0930\u0902\u091f\u0940 \u0928\u0939\u0940\u0902\u0964 \u0938\u0902\u0926\u0947\u0939 \u0939\u094b \u0924\u094b \u092a\u0948\u0938\u0947 \u092f\u093e OTP \u0928 \u0926\u0947\u0902\u0964 \u0939\u092e \u0906\u092a\u0915\u0947 \u092e\u0948\u0938\u0947\u091c \u0938\u094d\u091f\u094b\u0930 \u0928\u0939\u0940\u0902 \u0915\u0930\u0924\u0947\u0964",
+        errEmpty: "\u092a\u0939\u0932\u0947 \u0915\u094b\u0908 \u092e\u0948\u0938\u0947\u091c \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u0947\u0902, \u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f \u0932\u0917\u093e\u090f\u0902 \u092f\u093e \u0906\u0935\u093e\u091c\u093c \u0930\u093f\u0915\u0949\u0930\u094d\u0921 \u0915\u0930\u0947\u0902\u0964",
+        errSize: "\u092b\u093c\u093e\u0907\u0932 5 MB \u0938\u0947 \u092c\u0921\u093c\u0940 \u0939\u0948\u0964 \u091b\u094b\u091f\u0940 \u092b\u093c\u093e\u0907\u0932 \u091a\u0941\u0928\u0947\u0902\u0964",
+        errMic: "\u092e\u093e\u0907\u0915 \u0915\u0940 \u0905\u0928\u0941\u092e\u0924\u093f \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0940\u0964 \u0906\u092a \u0911\u0921\u093f\u092f\u094b \u092b\u093c\u093e\u0907\u0932 \u0905\u092a\u0932\u094b\u0921 \u0915\u0930 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964",
+        noSources: "\u0915\u094b\u0908 \u0932\u093e\u0907\u0935 \u0930\u093f\u092a\u094b\u0930\u094d\u091f \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0940, \u0932\u0947\u0915\u093f\u0928 \u092f\u0939 \u092a\u0948\u091f\u0930\u094d\u0928 \u092a\u094d\u0930\u091a\u0932\u093f\u0924 \u0927\u094b\u0916\u093e\u0927\u0921\u093c\u0940 \u0938\u0947 \u092e\u0947\u0932 \u0916\u093e\u0924\u093e \u0939\u0948\u0964",
+        checkStatus: {
+          reported: "\u0905\u092d\u0940 \u0926\u0930\u094d\u091c \u0939\u094b \u0930\u0939\u093e \u0939\u0948",
+          not_found: "\u0930\u093f\u092a\u094b\u0930\u094d\u091f \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0940",
+          unclear: "\u0905\u0938\u094d\u092a\u0937\u094d\u091f"
+        },
+        verdicts: {
+          SCAM: "\u0927\u094b\u0916\u093e\u0927\u0921\u093c\u0940 (SCAM)",
+          LIKELY_SCAM: "\u0938\u0902\u092d\u093e\u0935\u093f\u0924 \u0927\u094b\u0916\u093e\u0927\u0921\u093c\u0940",
+          SUSPICIOUS: "\u0938\u0902\u0926\u093f\u0917\u094d\u0927",
+          LIKELY_SAFE: "\u0938\u0941\u0930\u0915\u094d\u0937\u093f\u0924 \u0932\u0917\u0924\u093e \u0939\u0948"
+        }
+      },
+      mr: {
+        headlineHtml: `\u090f\u0916\u093e\u0926\u093e \u0935\u093f\u091a\u093f\u0924\u094d\u0930 \u092e\u0947\u0938\u0947\u091c \u0906\u0932\u093e\u092f \u0915\u093e? \u091a\u0932\u093e <span class="hand-underline">\u0924\u092a\u093e\u0938\u0942\u092f\u093e${UNDERLINE_SVG}</span>.`,
+        placeholder: "\u092e\u0947\u0938\u0947\u091c \u0907\u0925\u0947 \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u093e",
+        toolImage: "\u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f",
+        toolMic: "\u0906\u0935\u093e\u091c",
+        toolAudio: "\u0911\u0921\u093f\u0913",
+        recording: "\u0930\u0947\u0915\u0949\u0930\u094d\u0921\u093f\u0902\u0917 \u0938\u0941\u0930\u0942",
+        stop: "\u0925\u093e\u0902\u092c\u0935\u093e",
+        samplesHeading: "\u0915\u093e\u092f \u0924\u092a\u093e\u0938\u093e\u0935\u0947 \u0938\u0941\u091a\u0924 \u0928\u093e\u0939\u0940?",
+        checking: "\u092e\u0947\u0938\u0947\u091c \u0924\u092a\u093e\u0938\u0924 \u0906\u0939\u094b\u0924...",
+        sRead: "READ", sdRead: "\u0935\u093e\u091a\u0924 \u0906\u0939\u094b\u0924",
+        sJudge: "JUDGE", sdJudge: "\u0927\u094b\u0915\u093e \u0913\u0933\u0916\u0923\u0947",
+        sCheck: "CHECK", sdCheck: "\u0924\u093e\u091c\u094d\u092f\u093e \u0924\u0915\u094d\u0930\u093e\u0930\u0940",
+        sAct: "ACT", sdAct: "\u092a\u0941\u0922\u0940\u0932 \u092a\u093e\u0935\u0932\u0947",
+        back: "\u0926\u0941\u0938\u0930\u093e \u092e\u0947\u0938\u0947\u091c \u0924\u092a\u093e\u0938\u093e",
+        redFlags: "\u0915\u093e\u092f \u0938\u0902\u0936\u092f\u093e\u0938\u094d\u092a\u0926 \u0935\u093e\u091f\u0932\u0947",
+        reportedNow: "\u0938\u0927\u094d\u092f\u093e \u0928\u094b\u0902\u0926\u0935\u0932\u0947\u0932\u094d\u092f\u093e \u0924\u0915\u094d\u0930\u093e\u0930\u0940",
+        whatToDo: "\u0906\u0924\u093e \u0915\u093e\u092f \u0915\u0930\u093e\u0935\u0947",
+        familyWarn: "\u0915\u0941\u091f\u0941\u0902\u092c\u093e\u0932\u093e \u0938\u093e\u0935\u0927 \u0915\u0930\u093e",
+        shareWa: "\u0935\u094d\u0939\u0949\u091f\u094d\u0938\u0905\u0945\u092a\u0935\u0930 \u092a\u093e\u0920\u0935\u093e",
+        copyWarn: "\u0915\u0949\u092a\u0940 \u0915\u0930\u093e",
+        copied: "\u0915\u0949\u092a\u0940 \u091d\u093e\u0932\u0947",
+        stickyCall: "1930 \u0935\u0930 \u0915\u0949\u0932 \u0915\u0930\u093e",
+        stickyReport: "\u0924\u0915\u094d\u0930\u093e\u0930 \u0928\u094b\u0902\u0926\u0935\u093e",
+        footer: "\u0939\u0947 \u092e\u093e\u0930\u094d\u0917\u0926\u0930\u094d\u0936\u0928 \u0906\u0939\u0947, \u0939\u092e\u0940 \u0928\u093e\u0939\u0940. \u0936\u0902\u0915\u093e \u0905\u0938\u0932\u094d\u092f\u093e\u0938 \u092a\u0948\u0938\u0947 \u0915\u093f\u0902\u0935\u093e OTP \u0926\u0947\u090a \u0928\u0915\u093e. \u0906\u092e\u094d\u0939\u0940 \u0924\u0941\u092e\u091a\u0947 \u092e\u0947\u0938\u0947\u091c \u0938\u093e\u0920\u0935\u0924 \u0928\u093e\u0939\u0940.",
+        errEmpty: "\u0906\u0927\u0940 \u092e\u0947\u0938\u0947\u091c \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u093e, \u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f \u091c\u094b\u0921\u093e \u0915\u093f\u0902\u0935\u093e \u0906\u0935\u093e\u091c \u0930\u0947\u0915\u0949\u0930\u094d\u0921 \u0915\u0930\u093e.",
+        errSize: "\u092b\u093e\u0907\u0932 5 MB \u092a\u0947\u0915\u094d\u0937\u093e \u092e\u094b\u0920\u0940 \u0906\u0939\u0947. \u0915\u0943\u092a\u092f\u093e \u0932\u0939\u093e\u0928 \u092b\u093e\u0907\u0932 \u0928\u093f\u0935\u0921\u093e.",
+        errMic: "\u092e\u093e\u0907\u0915\u091a\u0940 \u092a\u0930\u0935\u093e\u0928\u0917\u0940 \u092e\u093f\u0933\u093e\u0932\u0940 \u0928\u093e\u0939\u0940. \u0924\u0941\u092e\u094d\u0939\u0940 \u0911\u0921\u093f\u0913 \u092b\u093e\u0907\u0932 \u0905\u092a\u0932\u094b\u0921 \u0915\u0930\u0942 \u0936\u0915\u0924\u093e.",
+        noSources: "\u0924\u093e\u091c\u094d\u092f\u093e \u0924\u0915\u094d\u0930\u093e\u0930\u0940 \u0906\u0922\u0933\u0932\u094d\u092f\u093e \u0928\u093e\u0939\u0940\u0924, \u092a\u0923 \u0939\u093e \u092a\u0945\u091f\u0930\u094d\u0928 \u092a\u094d\u0930\u091a\u0932\u093f\u0924 \u092b\u0938\u0935\u0923\u0941\u0915\u0940\u0936\u0940 \u091c\u0941\u0933\u0924\u094b.",
+        checkStatus: {
+          reported: "\u0938\u0927\u094d\u092f\u093e \u0928\u094b\u0902\u0926\u0935\u0932\u0947\u0932\u0947",
+          not_found: "\u0928\u094b\u0902\u0926 \u0906\u0922\u0933\u0932\u0940 \u0928\u093e\u0939\u0940",
+          unclear: "\u0905\u0938\u094d\u092a\u0937\u094d\u091f"
+        },
+        verdicts: {
+          SCAM: "\u092b\u0938\u0935\u0923\u0942\u0915 (SCAM)",
+          LIKELY_SCAM: "\u0938\u0902\u092d\u093e\u0935\u094d\u092f \u092b\u0938\u0935\u0923\u0942\u0915",
+          SUSPICIOUS: "\u0938\u0902\u0936\u092f\u093e\u0938\u094d\u092a\u0926",
+          LIKELY_SAFE: "\u0938\u0941\u0930\u0915\u094d\u0937\u093f\u0924 \u0926\u093f\u0938\u0924\u0947"
+        }
+      }
+    };
+
+    const SCAM_SAMPLES = {
+      electricity: "Dear consumer your electricity power will be disconnected tonight at 9.30 pm from electricity office because your previous month bill was not update. Please immediately contact with our electricity officer 9823412345. Thanks",
+      sbi_kyc: "Dear Customer, your SBI Bank account has been suspended due to pending KYC. Click here immediately to update PAN: http://sbi-kyc-verify.apk and verify OTP to avoid block.",
+      digital_arrest: "URGENT NOTICE: This is Mumbai Crime Branch and CBI Cyber Cell. A courier parcel sent in your Aadhaar name containing 5 fake passports and MDMA narcotics was seized at Mumbai Airport. You are placed under digital arrest. Join our WhatsApp video call immediately or police squad will arrest you at home within 2 hours.",
+      telegram_job: "Work from Home Opportunity: Earn Rs. 3,500 to Rs. 8,000 daily by simply liking YouTube videos and rating hotels on Google. No investment needed. Instant daily payout on UPI. Send message to WhatsApp +919876543210 to receive your first Rs 150 bonus."
+    };
+
+    /* --- STATE --- */
+    let currentLanguage = "en";
+    let attachedType = null; // null | "image" | "audio"
+    let attachedFile = null; // File or Blob
+    let attachedFileName = "";
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recTimer = null;
+    let recSeconds = 0;
+
+    /* --- DOM REFS --- */
+    const homeView = document.getElementById("home-view");
+    const reportView = document.getElementById("report-view");
+    const stickyBar = document.getElementById("sticky-bar");
+    const composer = document.getElementById("composer");
+    const messageInput = document.getElementById("message-input");
+    const imageFileInput = document.getElementById("image-file-input");
+    const audioFileInput = document.getElementById("audio-file-input");
+    const btnAttachImage = document.getElementById("btn-attach-image");
+    const btnMic = document.getElementById("btn-mic");
+    const btnUploadAudio = document.getElementById("btn-upload-audio");
+    const btnSend = document.getElementById("btn-send");
+
+    const attachmentBar = document.getElementById("attachment-bar");
+    const attachmentThumb = document.getElementById("attachment-thumb");
+    const attachmentAudioIcon = document.getElementById("attachment-audio-icon");
+    const attachmentName = document.getElementById("attachment-name");
+    const attachmentMeta = document.getElementById("attachment-meta");
+    const attachmentAudioPlayer = document.getElementById("attachment-audio-player");
+    const btnRemoveAttachment = document.getElementById("btn-remove-attachment");
+
+    const recordingBar = document.getElementById("recording-bar");
+    const recTimerEl = document.getElementById("rec-timer");
+    const btnStopRec = document.getElementById("btn-stop-rec");
+
+    const errorBanner = document.getElementById("error-banner");
+    const errorText = document.getElementById("error-text");
+    const progressView = document.getElementById("progress-view");
+    const samplesSection = document.getElementById("samples-section");
+    const toast = document.getElementById("toast");
+
+    /* --- LANGUAGE --- */
+    function setLanguage(lang) {
+      if (!I18N[lang]) return;
+      currentLanguage = lang;
+      const t = I18N[lang];
+
+      document.querySelectorAll(".lang-pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === lang);
+      });
+
+      document.getElementById("headline-el").innerHTML = t.headlineHtml;
+      messageInput.placeholder = t.placeholder;
+      document.getElementById("lbl-tool-image").textContent = t.toolImage;
+      document.getElementById("lbl-tool-mic").textContent = t.toolMic;
+      document.getElementById("lbl-tool-audio").textContent = t.toolAudio;
+      document.getElementById("rec-label").textContent = t.recording;
+      btnStopRec.textContent = t.stop;
+      document.getElementById("lbl-samples-heading").textContent = t.samplesHeading;
+      document.getElementById("lbl-checking").textContent = t.checking;
+      document.getElementById("lbl-s-read").textContent = t.sRead;
+      document.getElementById("lbl-sd-read").textContent = t.sdRead;
+      document.getElementById("lbl-s-judge").textContent = t.sJudge;
+      document.getElementById("lbl-sd-judge").textContent = t.sdJudge;
+      document.getElementById("lbl-s-check").textContent = t.sCheck;
+      document.getElementById("lbl-sd-check").textContent = t.sdCheck;
+      document.getElementById("lbl-s-act").textContent = t.sAct;
+      document.getElementById("lbl-sd-act").textContent = t.sdAct;
+      document.getElementById("lbl-back").textContent = t.back;
+      document.getElementById("lbl-red-flags").textContent = t.redFlags;
+      document.getElementById("lbl-reported-now").textContent = t.reportedNow;
+      document.getElementById("lbl-what-to-do").textContent = t.whatToDo;
+      document.getElementById("lbl-family-warn").textContent = t.familyWarn;
+      document.getElementById("lbl-share-wa").textContent = t.shareWa;
+      document.getElementById("lbl-copy-warn").textContent = t.copyWarn;
+      document.getElementById("lbl-sticky-call").textContent = t.stickyCall;
+      document.getElementById("lbl-sticky-report").textContent = t.stickyReport;
+      document.getElementById("lbl-footer").textContent = t.footer;
+    }
+
+    document.querySelectorAll(".lang-pill").forEach(btn => {
+      btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
+    });
+
+    /* --- ERRORS & TOAST --- */
+    function showError(msg) {
+      errorText.textContent = msg;
+      errorBanner.classList.add("active");
+    }
+
+    function hideError() {
+      errorBanner.classList.remove("active");
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    /* --- ATTACHMENTS (IMAGE / AUDIO) --- */
+    function clearAttachment() {
+      attachedType = null;
+      attachedFile = null;
+      attachedFileName = "";
+      imageFileInput.value = "";
+      audioFileInput.value = "";
+      attachmentBar.classList.remove("active");
+      attachmentThumb.classList.remove("visible");
+      attachmentAudioIcon.classList.remove("visible");
+      attachmentAudioPlayer.classList.remove("visible");
+      attachmentAudioPlayer.src = "";
+    }
+
+    function attachImage(file) {
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        showError(I18N[currentLanguage].errSize);
+        return;
+      }
+      clearAttachment();
+      hideError();
+      attachedType = "image";
+      attachedFile = file;
+      attachedFileName = file.name || "screenshot.png";
+
+      attachmentName.textContent = attachedFileName;
+      attachmentMeta.textContent = (file.size / (1024 * 1024)).toFixed(2) + " MB";
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        attachmentThumb.src = e.target.result;
+        attachmentThumb.classList.add("visible");
+        attachmentBar.classList.add("active");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function attachAudio(fileOrBlob, name) {
+      if (!fileOrBlob) return;
+      if (fileOrBlob.size > 5 * 1024 * 1024) {
+        showError(I18N[currentLanguage].errSize);
+        return;
+      }
+      clearAttachment();
+      hideError();
+      attachedType = "audio";
+      attachedFile = fileOrBlob;
+      attachedFileName = name || fileOrBlob.name || "voice-note.webm";
+
+      attachmentName.textContent = attachedFileName;
+      attachmentMeta.textContent = (fileOrBlob.size / 1024).toFixed(0) + " KB";
+      attachmentAudioIcon.classList.add("visible");
+      attachmentAudioPlayer.src = URL.createObjectURL(fileOrBlob);
+      attachmentAudioPlayer.classList.add("visible");
+      attachmentBar.classList.add("active");
+    }
+
+    btnAttachImage.addEventListener("click", () => imageFileInput.click());
+    btnUploadAudio.addEventListener("click", () => audioFileInput.click());
+    btnRemoveAttachment.addEventListener("click", clearAttachment);
+
+    imageFileInput.addEventListener("change", (e) => attachImage(e.target.files[0]));
+    audioFileInput.addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (f) attachAudio(f, f.name);
+    });
+
+    // Drag & drop onto composer
+    composer.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      composer.classList.add("dragover");
+    });
+    composer.addEventListener("dragleave", () => composer.classList.remove("dragover"));
+    composer.addEventListener("drop", (e) => {
+      e.preventDefault();
+      composer.classList.remove("dragover");
+      const file = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (!file) return;
+      if (file.type.startsWith("image/")) attachImage(file);
+      else if (file.type.startsWith("audio/")) attachAudio(file, file.name);
+    });
+
+    /* --- VOICE RECORDING --- */
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+      }
+      clearInterval(recTimer);
+      recordingBar.classList.remove("active");
+      btnMic.classList.remove("recording");
+    }
+
+    btnMic.addEventListener("click", async () => {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        stopRecording();
+        return;
+      }
+      hideError();
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+        recSeconds = 0;
+        recTimerEl.textContent = "00:00";
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(audioChunks, { type: "audio/webm" });
+          stream.getTracks().forEach(t => t.stop());
+          attachAudio(blob, "voice-note.webm");
+        };
+
+        mediaRecorder.start();
+        recordingBar.classList.add("active");
+        btnMic.classList.add("recording");
+
+        recTimer = setInterval(() => {
+          recSeconds++;
+          const m = String(Math.floor(recSeconds / 60)).padStart(2, "0");
+          const s = String(recSeconds % 60).padStart(2, "0");
+          recTimerEl.textContent = `${m}:${s}`;
+          if (recSeconds >= 60) stopRecording();
+        }, 1000);
+      } catch {
+        showError(I18N[currentLanguage].errMic);
+      }
+    });
+
+    btnStopRec.addEventListener("click", stopRecording);
+
+    /* --- SAMPLE SMS BUBBLES --- */
+    document.querySelectorAll(".sms-sample-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.sample;
+        if (!SCAM_SAMPLES[key]) return;
+        clearAttachment();
+        hideError();
+        messageInput.value = SCAM_SAMPLES[key];
+        messageInput.focus();
+        composer.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    });
+
+    /* --- PROGRESS STRIP --- */
+    function resetSteps() {
+      ["read", "judge", "check", "act"].forEach(s => {
+        document.getElementById(`step-${s}`).className = "p-step";
+      });
+    }
+
+    function setStep(stepName, status) {
+      const el = document.getElementById(`step-${stepName.toLowerCase()}`);
+      if (!el) return;
+      if (status === "running") el.className = "p-step running";
+      else if (status === "completed" || status === "done") el.className = "p-step done";
+    }
+
+    /* --- SUBMIT --- */
+    async function runAnalysis() {
+      hideError();
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        stopRecording();
+        await new Promise(r => setTimeout(r, 200));
+      }
+
+      const textVal = messageInput.value.trim();
+      const formData = new FormData();
+      formData.append("language", currentLanguage);
+
+      if (attachedType === "image" && attachedFile) {
+        formData.append("input_type", "image");
+        formData.append("file", attachedFile, attachedFileName);
+      } else if (attachedType === "audio" && attachedFile) {
+        formData.append("input_type", "audio");
+        formData.append("file", attachedFile, attachedFileName);
+      } else if (textVal) {
+        formData.append("input_type", "text");
+        formData.append("text", textVal);
+      } else {
+        showError(I18N[currentLanguage].errEmpty);
+        return;
+      }
+
+      btnSend.disabled = true;
+      resetSteps();
+      progressView.classList.add("active");
+      samplesSection.style.opacity = "0.4";
+
+      try {
+        const response = await fetch("/api/analyze/stream", {
+          method: "POST",
+          body: formData
+        });
+
+        if (!response.ok) {
+          const errData = await response.json().catch(() => ({}));
+          throw new Error(errData.detail || `Server error (${response.status})`);
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let buffer = "";
+        let finalData = null;
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop();
+
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith("data: ")) continue;
+            let event;
+            try {
+              event = JSON.parse(trimmed.slice(6));
+            } catch (parseErr) {
+              console.warn("Stream parse warning:", parseErr);
+              continue;
+            }
+            if (event.status === "error") {
+              throw new Error(event.detail || "Analysis failed.");
+            }
+            if (event.step && event.status) {
+              setStep(event.step, event.status);
+            }
+            if (event.step === "ACT" && event.status === "completed" && event.data) {
+              finalData = event.data;
+            }
+          }
+        }
+
+        if (!finalData) {
+          throw new Error("No response received from analysis engine.");
+        }
+
+        showReport(finalData);
+      } catch (err) {
+        showError(err.message || "Something went wrong. Please try again.");
+      } finally {
+        btnSend.disabled = false;
+        progressView.classList.remove("active");
+        samplesSection.style.opacity = "1";
+      }
+    }
+
+    btnSend.addEventListener("click", runAnalysis);
+    messageInput.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+        e.preventDefault();
+        runAnalysis();
+      }
+    });
+
+    /* --- RENDER RESULT REPORT --- */
+    function showReport(data) {
+      const judge = data.judge || {};
+      const check = data.check || {};
+      const act = data.act || {};
+      const rawMessage = data.message_text || (data.read && data.read.message_text) || "";
+      const sender = data.sender || (data.read && data.read.sender) || null;
+      const extracted = data.extracted || judge.extracted || {};
+
+      const score = Math.min(100, Math.max(0, judge.risk_score || 0));
+      const verdict = judge.verdict || "SUSPICIOUS";
+
+      let color = "var(--v-suspicious)";
+      if (verdict === "SCAM") color = "var(--v-scam)";
+      else if (verdict === "LIKELY_SCAM") color = "var(--v-likely)";
+      else if (verdict === "SUSPICIOUS") color = "var(--v-suspicious)";
+      else if (verdict === "LIKELY_SAFE") color = "var(--v-safe)";
+
+      document.documentElement.style.setProperty("--meter-color", color);
+      document.getElementById("report-score").textContent = score;
+      document.getElementById("report-verdict").textContent =
+        (I18N[currentLanguage].verdicts[verdict]) || verdict;
+      document.getElementById("report-scam-type").textContent = judge.scam_type || "Other";
+      document.getElementById("report-explanation").textContent = judge.explanation || "";
+
+      // Animate risk bar
+      const fill = document.getElementById("risk-bar-fill");
+      fill.style.width = "0%";
+      requestAnimationFrame(() => {
+        setTimeout(() => { fill.style.width = `${score}%`; }, 30);
+      });
+
+      // Sender label (ONLY if sender exists, never invent one)
+      const senderEl = document.getElementById("sms-sender-label");
+      if (sender && String(sender).trim()) {
+        senderEl.textContent = String(sender).trim();
+        senderEl.classList.add("visible");
+      } else {
+        senderEl.textContent = "";
+        senderEl.classList.remove("visible");
+      }
+
+      // Highlighted SMS bubble & red flags
+      renderRedFlags(rawMessage, judge.red_flags || []);
+
+      // Extracted URLs, phones, and UPI IDs as separate chips under the bubble
+      renderExtractedChips(extracted);
+
+      // Grounding status chip, summary & clickable sources
+      const checkStatus = ["reported", "not_found", "unclear"].includes(check.status)
+        ? check.status
+        : "unclear";
+      const chipEl = document.getElementById("check-status-chip");
+      chipEl.className = `check-status-chip ${checkStatus}`;
+      chipEl.textContent = I18N[currentLanguage].checkStatus[checkStatus] || checkStatus;
+
+      document.getElementById("grounding-summary").textContent =
+        check.summary || I18N[currentLanguage].noSources;
+
+      const sourcesEl = document.getElementById("grounding-sources");
+      sourcesEl.innerHTML = "";
+      const sources = check.sources || [];
+      if (sources.length === 0) {
+        const note = document.createElement("div");
+        note.className = "no-sources-note";
+        note.textContent = I18N[currentLanguage].noSources;
+        sourcesEl.appendChild(note);
+      } else {
+        sources.forEach(src => {
+          const a = document.createElement("a");
+          a.className = "source-link";
+          a.href = src.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.innerHTML = `<span>${escapeHtml(src.title || src.url)}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`;
+          sourcesEl.appendChild(a);
+        });
+      }
+
+      // Action checklist
+      const stepsEl = document.getElementById("action-steps-container");
+      stepsEl.innerHTML = "";
+      (judge.what_to_do || []).forEach((step, idx) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span class="step-index">${idx + 1}</span><span>${escapeHtml(step)}</span>`;
+        stepsEl.appendChild(li);
+      });
+
+      // Family warning
+      const warnText = judge.family_warning || "";
+      document.getElementById("family-warning-text").textContent = warnText;
+      document.getElementById("btn-share-whatsapp").href =
+        act.whatsapp_share_link || `https://wa.me/?text=${encodeURIComponent(warnText)}`;
+
+      // Switch screens
+      homeView.classList.add("hidden");
+      reportView.classList.add("active");
+      stickyBar.classList.add("active");
+      document.body.classList.add("has-sticky-bar");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderExtractedChips(extracted) {
+      const container = document.getElementById("extracted-chips-container");
+      container.innerHTML = "";
+
+      const iconLink = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+      const iconPhone = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+      const iconUpi = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg>';
+
+      const addChips = (items, icon) => {
+        (items || []).forEach(val => {
+          if (!val || !String(val).trim()) return;
+          const chip = document.createElement("span");
+          chip.className = "entity-chip";
+          chip.innerHTML = `${icon}<span>${escapeHtml(String(val).trim())}</span>`;
+          container.appendChild(chip);
+        });
+      };
+
+      addChips(extracted.urls, iconLink);
+      addChips(extracted.phones, iconPhone);
+      addChips(extracted.upi_ids, iconUpi);
+
+      if (container.children.length > 0) {
+        container.classList.add("visible");
+      } else {
+        container.classList.remove("visible");
+      }
+    }
+
+    function renderRedFlags(message, redFlags) {
+      const viewer = document.getElementById("message-highlight-viewer");
+      const list = document.getElementById("flags-list-container");
+      list.innerHTML = "";
+
+      if (!message) {
+        viewer.textContent = "";
+        return;
+      }
+
+      let html = escapeHtml(message);
+      const sorted = [...redFlags].sort((a, b) => (b.quote || "").length - (a.quote || "").length);
+
+      sorted.forEach(flag => {
+        const q = (flag.quote || "").trim();
+        if (!q) return;
+        const regex = new RegExp(`(${escapeRegex(escapeHtml(q))})`, "gi");
+        html = html.replace(regex, (m) =>
+          `<mark class="scam-highlight" title="${escapeHtml(flag.why || "")}">${m}</mark>`
+        );
+
+        const row = document.createElement("div");
+        row.className = "flag-row";
+        row.innerHTML = `
+          <div class="flag-quote">&ldquo;${escapeHtml(q)}&rdquo;</div>
+          <div class="flag-why">${escapeHtml(flag.why || "")}</div>
+        `;
+        list.appendChild(row);
+      });
+
+      viewer.innerHTML = html;
+    }
+
+    /* --- BACK TO HOME --- */
+    function goHome() {
+      reportView.classList.remove("active");
+      stickyBar.classList.remove("active");
+      document.body.classList.remove("has-sticky-bar");
+      homeView.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("btn-back").addEventListener("click", goHome);
+    document.getElementById("wordmark-link").addEventListener("click", (e) => {
+      if (reportView.classList.contains("active")) {
+        e.preventDefault();
+        goHome();
+      }
+    });
+
+    /* --- COPY WARNING --- */
+    document.getElementById("btn-copy-warning").addEventListener("click", () => {
+      const text = document.getElementById("family-warning-text").textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(I18N[currentLanguage].copied);
+      }).catch(() => {
+        showToast("Select and copy the message above");
+      });
+    });
+
+    function escapeHtml(str) {
+      return (str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    /* --- SPLASH & FIRST-VISIT LANGUAGE CHOICE (IN-MEMORY STATE, NO LOCALSTORAGE) --- */
+    const SPLASH_TAGLINES = {
+      en: "Check before you click.",
+      hi: "\u0915\u094d\u0932\u093f\u0915 \u0915\u0930\u0928\u0947 \u0938\u0947 \u092a\u0939\u0932\u0947 \u091c\u093e\u0901\u091a\u0947\u0902\u0964",
+      mr: "\u0915\u094d\u0932\u093f\u0915 \u0915\u0930\u0923\u094d\u092f\u093e\u092a\u0942\u0930\u094d\u0935\u0940 \u0924\u092a\u093e\u0938\u093e."
+    };
+
+    let sessionLanguageChosen = false;
+
+    function initSplash() {
+      const overlay = document.getElementById("splash-overlay");
+      const stage1 = document.getElementById("splash-stage-1");
+      const stage2 = document.getElementById("splash-stage-2");
+      const taglineEl = document.getElementById("splash-tagline");
+
+      if (!overlay || !stage1 || !stage2) return;
+
+      const dismissOverlay = () => {
+        overlay.classList.add("fade-out");
+        setTimeout(() => {
+          overlay.classList.add("hidden");
+        }, 380);
+      };
+
+      try {
+        if (taglineEl) {
+          taglineEl.textContent = SPLASH_TAGLINES[currentLanguage] || SPLASH_TAGLINES.en;
+        }
+
+        // Bind language choice buttons (Part 2)
+        document.querySelectorAll("[data-choose-lang]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const chosen = btn.dataset.chooseLang;
+            sessionLanguageChosen = true;
+            setLanguage(chosen);
+            if (taglineEl && SPLASH_TAGLINES[chosen]) {
+              taglineEl.textContent = SPLASH_TAGLINES[chosen];
+            }
+            dismissOverlay();
+          });
+        });
+
+        // Also mark chosen if user switches via top bar
+        document.querySelectorAll(".lang-pill").forEach(pill => {
+          pill.addEventListener("click", () => {
+            sessionLanguageChosen = true;
+          });
+        });
+
+        // Part 1 duration (~1.8s), then fade to Part 2 (or home if already chosen)
+        setTimeout(() => {
+          try {
+            if (sessionLanguageChosen) {
+              dismissOverlay();
+              return;
+            }
+            stage1.classList.add("fade-out");
+            setTimeout(() => {
+              stage1.classList.add("is-hidden");
+              stage2.classList.remove("is-hidden");
+            }, 300);
+          } catch {
+            dismissOverlay();
+          }
+        }, 1800);
+      } catch {
+        overlay.classList.add("hidden");
+      }
+    }
+
+    setLanguage("en");
+    initSplash();
+  </script>
+</body>
+</html>
