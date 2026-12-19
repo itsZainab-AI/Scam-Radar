@@ -1,18 +1,22 @@
 import os
 import re
+import copy
 import json
+import sqlite3
 import asyncio
 import urllib.parse
 from typing import Optional, List, Dict, Any, Literal
 from pydantic import BaseModel, Field
 
-from fastapi import FastAPI, File, UploadFile, Form, HTTPException, Request
+from fastapi import FastAPI, File, UploadFile, Form, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 
 from google import genai
 from google.genai import types
+
+import db
 
 try:
     load_dotenv()
@@ -33,6 +37,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+db.init_db()
+
+SESSION_COOKIE_NAME = "scam_radar_session"
+SESSION_MAX_AGE = db.SESSION_DAYS * 24 * 60 * 60
+EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB limit
 DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
@@ -41,6 +51,21 @@ LANGUAGE_NAMES = {
     "hi": "Hindi (हिंदी)",
     "mr": "Marathi (मराठी)"
 }
+
+
+def normalize_language(language: Optional[str]) -> str:
+    lang = (language or "en").strip().lower()
+    return lang if lang in LANGUAGE_NAMES else "en"
+
+
+def build_language_rule(language: str) -> str:
+    lang_name = LANGUAGE_NAMES.get(normalize_language(language), "English")
+    return (
+        f"Write every human readable field in {lang_name}. "
+        "Use very simple everyday words, short sentences, the way you would explain to a parent. "
+        "Keep JSON keys, enum values (verdict, scam_type codes), URLs, phone numbers, UPI IDs "
+        "and the exact quoted phrases from the message unchanged."
+    )
 
 # --- Pydantic Schemas ---
 class ReadSchema(BaseModel):
@@ -82,6 +107,70 @@ class JudgeSchema(BaseModel):
     what_to_do: List[str] = Field(description="3 to 4 actionable steps to stay safe")
     explanation: str = Field(description="3 short sentences, simple words")
     family_warning: str = Field(description="short WhatsApp-ready message")
+
+
+class TranslateRequest(BaseModel):
+    result: Dict[str, Any]
+    target_language: Literal["en", "hi", "mr"]
+
+
+class TranslateOutputSchema(BaseModel):
+    explanation: str = Field(description="Translated explanation in simple everyday words")
+    red_flags_why: List[str] = Field(default_factory=list, description="Translated list of red flag reasons in the exact same order and count")
+    what_to_do: List[str] = Field(default_factory=list, description="Translated list of action steps in the exact same order and count")
+    family_warning: str = Field(description="Translated short WhatsApp-ready warning message")
+    check_summary: str = Field(default="", description="Translated live check summary, or empty string if input was empty")
+
+
+class RegisterRequest(BaseModel):
+    name: str
+    email: str
+    password: str
+    preferred_language: Literal["en", "hi", "mr"] = "en"
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+class ProfileUpdateRequest(BaseModel):
+    name: Optional[str] = None
+    preferred_language: Optional[Literal["en", "hi", "mr"]] = None
+
+
+class PasswordChangeRequest(BaseModel):
+    current_password: str
+    new_password: str
+
+
+def set_session_cookie(response: Response, raw_token: str, request: Request) -> None:
+    is_https = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
+    response.set_cookie(
+        key=SESSION_COOKIE_NAME,
+        value=raw_token,
+        max_age=SESSION_MAX_AGE,
+        httponly=True,
+        samesite="lax",
+        secure=is_https,
+        path="/",
+    )
+
+
+def clear_session_cookie(response: Response) -> None:
+    response.delete_cookie(key=SESSION_COOKIE_NAME, path="/")
+
+
+def get_optional_user(request: Request) -> Optional[Dict[str, Any]]:
+    raw_token = request.cookies.get(SESSION_COOKIE_NAME)
+    return db.get_user_by_session_token(raw_token)
+
+
+def require_user(request: Request) -> Dict[str, Any]:
+    user = get_optional_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Please sign in to continue.")
+    return user
 
 
 def get_genai_client() -> genai.Client:
@@ -295,7 +384,9 @@ async def step_judge(
     message_text: str,
     language: str
 ) -> Dict[str, Any]:
-    lang_name = LANGUAGE_NAMES.get(language, "English")
+    language = normalize_language(language)
+    lang_name = LANGUAGE_NAMES[language]
+    lang_rule = build_language_rule(language)
 
     system_instruction = (
         "You are Scam Radar, a fraud analyst for everyday Indian users, many of them first-time smartphone users.\n"
@@ -304,20 +395,21 @@ async def step_judge(
         "fake courier or customs parcel, digital arrest and fake police or CBI calls, task and part-time job scams, "
         "Telegram investment groups, loan app harassment, lottery and KBC prizes, fake customer care numbers.\n"
         "Rules:\n"
-        "- Quote red flags exactly as written in the message.\n"
+        "- Quote red flags (red_flags[].quote) verbatim, exactly as written in the original message.\n"
         "- Real banks never ask for OTP, PIN, CVV or UPI PIN. Receiving money never needs you to enter a PIN. "
         "If the message asks for OTP, PIN, CVV, or a UPI collect approval, always rate at least LIKELY_SCAM.\n"
         "- Urgency, threats, shortened or odd links, personal mobile numbers claiming to be a bank, "
         "and requests to install apps (AnyDesk, TeamViewer, APK files) are strong signals.\n"
         "- If there is not enough information, say SUSPICIOUS and explain what is missing. Do not guess.\n"
-        "- Write in the requested language in very simple words, short sentences, like explaining to a parent.\n"
+        f"- {lang_rule}\n"
+        "- Fields that MUST be in the requested language: explanation, red_flags[].why, what_to_do[], and family_warning.\n"
         "- Check spelling and grammar carefully. Use plain text only: never use markdown, asterisks, or numbered templates.\n"
-        "- Keep JSON keys strictly in English. Write all human-readable values (explanation, what_to_do, family_warning, and red_flags[].why) in the requested language.\n"
         "- what_to_do must be concrete: what to ignore, what to block, who to call (1930), and what to do if money was already sent (call 1930 immediately, within the first hour matters most).\n"
         "- Output only valid JSON matching the schema."
     )
 
     judge_prompt = f"""Requested language: {lang_name} (code: {language})
+{lang_rule}
 
 --- BEGIN MESSAGE ---
 {message_text}
@@ -362,7 +454,8 @@ async def step_check(
     merged_extracted: Dict[str, List[str]],
     language: str
 ) -> Dict[str, Any]:
-    lang_name = LANGUAGE_NAMES.get(language, "English")
+    language = normalize_language(language)
+    lang_rule = build_language_rule(language)
 
     scam_type = judge_data.get("scam_type", "Other")
     red_flags = judge_data.get("red_flags", [])
@@ -384,8 +477,10 @@ async def step_check(
         f"Scam type: {scam_type}\n"
         f"Key phrases: {top_red_flags}\n"
         f"Links / phones / UPI IDs: {extracted_str}\n"
-        f"Write the summary in {lang_name} with correct spelling and plain sentences (no markdown, no asterisks, no bullet numbers).\n"
-        "Respond in EXACTLY this two-line format and nothing else. Do not invent sources.\n"
+        f"{lang_rule}\n"
+        "Use plain sentences only (no markdown, no asterisks, no bullet numbers). Do not invent sources.\n"
+        "Keep the STATUS keyword and its enum value strictly in English (reported, not_found, or unclear), and write SUMMARY in the requested language.\n"
+        "Respond in EXACTLY this two-line format and nothing else:\n"
         "STATUS: reported | not_found | unclear\n"
         "SUMMARY: <2 short plain sentences of what recent reports say>"
     )
@@ -407,9 +502,13 @@ async def step_check(
         summary = ""
 
         # Parse STATUS and SUMMARY lines cleanly
-        status_match = re.search(r"STATUS\s*:\s*(reported|not_found|unclear|yes|no)", raw_text, flags=re.IGNORECASE)
+        status_match = re.search(
+            r"STATUS\s*:\s*(reported|not[\s_-]?found|unclear|yes|no)",
+            raw_text,
+            flags=re.IGNORECASE
+        )
         if status_match:
-            val = status_match.group(1).lower()
+            val = re.sub(r"[\s-]+", "_", status_match.group(1).lower())
             if val in ("reported", "yes"):
                 status = "reported"
             elif val in ("not_found", "no"):
@@ -444,13 +543,13 @@ async def step_check(
 
         return {
             "status": status,
-            "summary": summary or "No live reports found, but the pattern matches known scams.",
+            "summary": summary,
             "sources": sources[:6]
         }
     except Exception as e:
         return {
             "status": "unclear",
-            "summary": "No live reports found, but the pattern matches known scams.",
+            "summary": "",
             "sources": [],
             "error": str(e)
         }
@@ -487,6 +586,129 @@ def step_act(
     }
 
 
+# --- Auth, Profile & History Endpoints ---
+@app.post("/api/auth/register")
+async def auth_register(req: RegisterRequest, request: Request, response: Response):
+    name = (req.name or "").strip()
+    email = (req.email or "").strip().lower()
+    password = req.password or ""
+
+    if len(name) < 2:
+        raise HTTPException(status_code=400, detail="Please enter your name (at least 2 characters).")
+    if not EMAIL_REGEX.match(email):
+        raise HTTPException(status_code=400, detail="Please enter a valid email address.")
+    if len(password) < 6:
+        raise HTTPException(status_code=400, detail="Password must be at least 6 characters long.")
+
+    try:
+        user = db.create_user(name, email, password, normalize_language(req.preferred_language))
+    except sqlite3.IntegrityError:
+        raise HTTPException(status_code=409, detail="An account with this email already exists. Try signing in.")
+
+    token = db.create_session(user["id"])
+    set_session_cookie(response, token, request)
+    user["scan_count"] = 0
+    return {"user": user}
+
+
+@app.post("/api/auth/login")
+async def auth_login(req: LoginRequest, request: Request, response: Response):
+    email = (req.email or "").strip().lower()
+    password = req.password or ""
+
+    if not email or not password:
+        raise HTTPException(status_code=400, detail="Please enter both email and password.")
+
+    user = db.authenticate_user(email, password)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid email or password.")
+
+    token = db.create_session(user["id"])
+    set_session_cookie(response, token, request)
+    user["scan_count"] = db.count_scans(user["id"])
+    return {"user": user}
+
+
+@app.post("/api/auth/logout")
+async def auth_logout(request: Request, response: Response):
+    raw_token = request.cookies.get(SESSION_COOKIE_NAME)
+    db.delete_session(raw_token)
+    clear_session_cookie(response)
+    return {"ok": True}
+
+
+@app.get("/api/auth/me")
+async def auth_me(request: Request):
+    user = get_optional_user(request)
+    if not user:
+        return {"user": None}
+    user["scan_count"] = db.count_scans(user["id"])
+    return {"user": user}
+
+
+@app.patch("/api/auth/profile")
+async def auth_update_profile(req: ProfileUpdateRequest, request: Request):
+    user = require_user(request)
+    new_name = req.name.strip() if req.name is not None else None
+    if new_name is not None and len(new_name) < 2:
+        raise HTTPException(status_code=400, detail="Name must be at least 2 characters.")
+
+    updated = db.update_user_profile(
+        user["id"],
+        name=new_name,
+        preferred_language=normalize_language(req.preferred_language) if req.preferred_language else None,
+    )
+    if not updated:
+        raise HTTPException(status_code=404, detail="User not found.")
+    updated["scan_count"] = db.count_scans(user["id"])
+    return {"user": updated}
+
+
+@app.post("/api/auth/password")
+async def auth_change_password(req: PasswordChangeRequest, request: Request):
+    user = require_user(request)
+    if len(req.new_password or "") < 6:
+        raise HTTPException(status_code=400, detail="New password must be at least 6 characters long.")
+
+    current_hash = db.get_token_hash(request.cookies.get(SESSION_COOKIE_NAME))
+    ok = db.change_user_password(user["id"], req.current_password, req.new_password, keep_token_hash=current_hash)
+    if not ok:
+        raise HTTPException(status_code=400, detail="Current password is incorrect.")
+    return {"ok": True}
+
+
+@app.get("/api/history")
+async def history_list(request: Request):
+    user = require_user(request)
+    scans = db.list_scans(user["id"], limit=50)
+    return {"scans": scans}
+
+
+@app.get("/api/history/{scan_id}")
+async def history_detail(scan_id: int, request: Request):
+    user = require_user(request)
+    scan = db.get_scan(user["id"], scan_id)
+    if not scan:
+        raise HTTPException(status_code=404, detail="Scan not found.")
+    return {"scan": scan}
+
+
+@app.delete("/api/history/{scan_id}")
+async def history_delete(scan_id: int, request: Request):
+    user = require_user(request)
+    deleted = db.delete_scan(user["id"], scan_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Scan not found.")
+    return {"ok": True}
+
+
+@app.delete("/api/history")
+async def history_clear(request: Request):
+    user = require_user(request)
+    db.clear_scans(user["id"])
+    return {"ok": True}
+
+
 # --- API Endpoints ---
 @app.get("/api/health")
 def health_check():
@@ -502,6 +724,7 @@ def health_check():
 
 @app.post("/api/analyze")
 async def analyze_message(
+    request: Request,
     input_type: str = Form(...),
     text: Optional[str] = Form(None),
     file: Optional[UploadFile] = File(None),
@@ -521,6 +744,8 @@ async def analyze_message(
     else:
         raise HTTPException(status_code=400, detail=f"Invalid input type: {input_type}")
 
+    language = normalize_language(language)
+    user = get_optional_user(request)
     client = get_genai_client()
     model_name = os.environ.get("GEMINI_MODEL", DEFAULT_MODEL)
 
@@ -543,11 +768,106 @@ async def analyze_message(
 
     # 4. ACT
     result = step_act(read_data, judge_data, check_data, merged_extracted, language)
+    if user:
+        try:
+            result["scan_id"] = db.save_scan(user["id"], input_type, result)
+        except Exception:
+            pass
     return JSONResponse(content=result)
+
+
+@app.post("/api/translate")
+async def translate_result(req: TranslateRequest):
+    """
+    Lightweight translation endpoint for switching language on the result screen.
+    Translates ONLY the human-readable fields using Gemini JSON mode without
+    re-running analysis or Google Search.
+    """
+    target_lang = normalize_language(req.target_language)
+    lang_name = LANGUAGE_NAMES[target_lang]
+    lang_rule = build_language_rule(target_lang)
+
+    updated = copy.deepcopy(req.result or {})
+    judge = updated.get("judge") or {}
+    check = updated.get("check") or {}
+    red_flags = judge.get("red_flags") or []
+
+    payload = {
+        "explanation": judge.get("explanation") or "",
+        "red_flags_why": [rf.get("why") or "" for rf in red_flags],
+        "what_to_do": list(judge.get("what_to_do") or []),
+        "family_warning": judge.get("family_warning") or "",
+        "check_summary": check.get("summary") or ""
+    }
+
+    client = get_genai_client()
+    model_name = os.environ.get("GEMINI_MODEL", DEFAULT_MODEL)
+
+    prompt = (
+        f"Translate the following JSON values into {lang_name}.\n"
+        f"{lang_rule}\n"
+        "- Keep helpline numbers (like 1930), URLs, phone numbers, and UPI IDs unchanged.\n"
+        "- Keep the exact same array lengths and order for red_flags_why and what_to_do.\n"
+        "- If check_summary is an empty string, return an empty string.\n"
+        "- Use plain text only: no markdown, no asterisks.\n"
+        "- Output valid JSON matching the schema.\n\n"
+        f"Input JSON:\n{json.dumps(payload, ensure_ascii=False)}"
+    )
+
+    config = types.GenerateContentConfig(
+        response_mime_type="application/json",
+        response_schema=TranslateOutputSchema,
+        temperature=0.1
+    )
+
+    try:
+        response = await client.aio.models.generate_content(
+            model=model_name,
+            contents=prompt,
+            config=config
+        )
+        raw_json = (response.text or "{}").strip()
+        try:
+            translated = json.loads(raw_json)
+        except Exception:
+            translated = json.loads(raw_json.strip("` \n").replace("```json", "").replace("```", ""))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Translation failed: {str(e)}")
+
+    if "judge" not in updated or not isinstance(updated["judge"], dict):
+        updated["judge"] = {}
+    if "check" not in updated or not isinstance(updated["check"], dict):
+        updated["check"] = {}
+    if "act" not in updated or not isinstance(updated["act"], dict):
+        updated["act"] = {}
+
+    if translated.get("explanation"):
+        updated["judge"]["explanation"] = strip_markdown(translated["explanation"])
+
+    translated_whys = translated.get("red_flags_why") or []
+    for idx, rf in enumerate(updated["judge"].get("red_flags") or []):
+        if idx < len(translated_whys) and translated_whys[idx]:
+            rf["why"] = strip_markdown(translated_whys[idx])
+
+    translated_steps = [strip_markdown(s) for s in (translated.get("what_to_do") or []) if strip_markdown(s)]
+    if translated_steps:
+        updated["judge"]["what_to_do"] = translated_steps
+
+    if translated.get("family_warning"):
+        warn = strip_markdown(translated["family_warning"])
+        updated["judge"]["family_warning"] = warn
+        updated["act"]["whatsapp_share_link"] = f"https://wa.me/?text={urllib.parse.quote(warn)}"
+
+    if payload["check_summary"] and translated.get("check_summary"):
+        updated["check"]["summary"] = strip_markdown(translated["check_summary"])
+
+    updated["language"] = target_lang
+    return JSONResponse(content=updated)
 
 
 @app.post("/api/analyze/stream")
 async def analyze_message_stream(
+    request: Request,
     input_type: str = Form(...),
     text: Optional[str] = Form(None),
     file: Optional[UploadFile] = File(None),
@@ -567,6 +887,8 @@ async def analyze_message_stream(
     else:
         raise HTTPException(status_code=400, detail=f"Invalid input type: {input_type}")
 
+    language = normalize_language(language)
+    user = get_optional_user(request)
     client = get_genai_client()
     model_name = os.environ.get("GEMINI_MODEL", DEFAULT_MODEL)
 
@@ -609,6 +931,11 @@ async def analyze_message_stream(
 
             # Step 4: ACT
             final_result = step_act(read_data, judge_data, check_data, merged_extracted, language)
+            if user:
+                try:
+                    final_result["scan_id"] = db.save_scan(user["id"], input_type, final_result)
+                except Exception:
+                    pass
             yield f"data: {json.dumps({'step': 'ACT', 'status': 'completed', 'data': final_result})}\n\n"
 
         except HTTPException as he:

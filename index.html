@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Scam Radar</title>
   <meta name="description" content="Got a strange message? Check if an SMS, WhatsApp forward, UPI request, or voice note is a scam." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600&family=Montserrat:wght@300;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #F6F1EA;
@@ -30,6 +30,7 @@
 
       --font-head: 'Montserrat', 'Noto Sans Devanagari', sans-serif;
       --font-body: 'Inter', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-hand: 'Caveat', 'Noto Sans Devanagari', cursive;
 
       --shadow-composer: 0 8px 28px rgba(20, 20, 20, 0.06), 0 1px 3px rgba(20, 20, 20, 0.04);
       --shadow-phone: 0 24px 60px rgba(20, 20, 20, 0.12), 0 4px 14px rgba(20, 20, 20, 0.06);
@@ -46,6 +47,13 @@
       color: var(--ink);
       font-family: var(--font-body);
       -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
     }
 
     body {
@@ -57,7 +65,43 @@
     }
 
     body.has-sticky-bar {
-      padding-bottom: 88px;
+      padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Devanagari typography: comfortable vertical rhythm for Hindi & Marathi */
+    html[lang="hi"] body,
+    html[lang="mr"] body {
+      line-height: 1.65;
+    }
+
+    html[lang="hi"] .headline,
+    html[lang="mr"] .headline {
+      line-height: 1.32;
+    }
+
+    html[lang="hi"] .verdict-word,
+    html[lang="mr"] .verdict-word {
+      line-height: 1.25;
+    }
+
+    html[lang="hi"] .report-explanation,
+    html[lang="mr"] .report-explanation,
+    html[lang="hi"] .flag-why,
+    html[lang="mr"] .flag-why,
+    html[lang="hi"] .grounding-text,
+    html[lang="mr"] .grounding-text,
+    html[lang="hi"] .steps-list li,
+    html[lang="mr"] .steps-list li,
+    html[lang="hi"] .family-box,
+    html[lang="mr"] .family-box {
+      line-height: 1.75;
+    }
+
+    html[lang="hi"] .splash-tagline,
+    html[lang="mr"] .splash-tagline {
+      font-family: var(--font-body);
+      font-size: 1.05rem;
+      line-height: 1.5;
     }
 
     /* Subtle radar-sweep background detail */
@@ -1133,6 +1177,51 @@
       white-space: pre-line;
     }
 
+    .grounding-text:empty {
+      display: none;
+    }
+
+    .sources-heading {
+      display: none;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .sources-heading.visible {
+      display: block;
+    }
+
+    /* Text-block-only skeleton while translating result screen */
+    .translate-skel-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 4px 0;
+    }
+
+    .translate-skel-line {
+      height: 13px;
+      border-radius: 6px;
+      background: var(--surface-muted);
+      animation: skelPulse 1.1s ease-in-out infinite alternate;
+    }
+
+    @keyframes skelPulse {
+      from { opacity: 0.45; }
+      to { opacity: 0.95; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .translate-skel-line {
+        animation: none;
+        opacity: 0.7;
+      }
+    }
+
     .sources-list {
       display: flex;
       flex-wrap: wrap;
@@ -1264,7 +1353,7 @@
       z-index: 50;
       background: var(--bg);
       border-top: 1px solid var(--line);
-      padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
     }
 
     .sticky-bar.active {
@@ -1284,15 +1373,24 @@
       color: #FFFFFF;
       border: none;
       border-radius: 999px;
-      padding: 13px 16px;
+      min-height: 48px;
+      padding: 11px 14px;
       font-family: var(--font-body);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
+      line-height: 1.3;
+      text-align: center;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
+      white-space: normal;
+    }
+
+    .sticky-call svg,
+    .sticky-report svg {
+      flex-shrink: 0;
     }
 
     .sticky-call:hover {
@@ -1304,15 +1402,19 @@
       color: var(--bg);
       border: none;
       border-radius: 999px;
-      padding: 13px 16px;
+      min-height: 48px;
+      padding: 11px 14px;
       font-family: var(--font-body);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
+      line-height: 1.3;
+      text-align: center;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
+      white-space: normal;
     }
 
     .sticky-report:hover {
@@ -1321,11 +1423,334 @@
 
     /* --- FOOTER --- */
     .footer {
-      padding: 20px 0 28px;
+      padding: 28px 0 36px;
       border-top: 1px solid var(--line);
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       color: var(--ink-faint);
-      line-height: 1.5;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .footer-link {
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+
+    .footer-link:hover {
+      color: var(--accent);
+    }
+
+    .footer-credit {
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .footer-privacy {
+      color: var(--ink-faint);
+      font-size: 0.78rem;
+      max-width: 68ch;
+    }
+
+    /* --- SINGLE-PAGE HOME SECTIONS --- */
+    .home-section {
+      margin-top: 64px;
+      padding-top: 48px;
+      border-top: 1px solid var(--line);
+    }
+
+    @media (min-width: 960px) {
+      .home-section {
+        margin-top: 84px;
+        padding-top: 64px;
+      }
+    }
+
+    .section-eyebrow {
+      font-family: var(--font-head);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .section-heading {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 1.65rem;
+      line-height: 1.18;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      margin-bottom: 28px;
+      text-wrap: balance;
+    }
+
+    @media (min-width: 960px) {
+      .section-heading {
+        font-size: 2.05rem;
+        margin-bottom: 36px;
+      }
+    }
+
+    html[lang="hi"] .section-heading,
+    html[lang="mr"] .section-heading {
+      line-height: 1.35;
+    }
+
+    /* 1. How it works — 4 steps with big thin numbers & thin dividers */
+    .how-steps {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .how-step {
+      padding: 20px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .how-step:first-child {
+      border-top: none;
+      padding-top: 4px;
+    }
+
+    .how-num {
+      font-family: var(--font-head);
+      font-weight: 300;
+      font-size: 2.6rem;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .how-title {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 1.02rem;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .how-desc {
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--ink-muted);
+    }
+
+    @media (min-width: 900px) {
+      .how-steps {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .how-step {
+        border-top: none;
+        border-left: 1px solid var(--line);
+        padding: 4px 24px 8px 24px;
+      }
+      .how-step:first-child {
+        border-left: none;
+        padding-left: 0;
+      }
+      .how-step:last-child {
+        padding-right: 0;
+      }
+      .how-num {
+        font-size: 3rem;
+        margin-bottom: 16px;
+      }
+    }
+
+    /* 2. Why we built this — two columns */
+    .why-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    @media (min-width: 960px) {
+      .why-grid {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: 64px;
+      }
+    }
+
+    .why-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--ink-muted);
+      max-width: 52ch;
+    }
+
+    .why-copy p:first-child {
+      color: var(--ink);
+      font-size: 1.06rem;
+    }
+
+    html[lang="hi"] .why-copy,
+    html[lang="mr"] .why-copy,
+    html[lang="hi"] .how-desc,
+    html[lang="mr"] .how-desc,
+    html[lang="hi"] .inside-item-desc,
+    html[lang="mr"] .inside-item-desc {
+      line-height: 1.78;
+    }
+
+    .why-phone-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .why-phone-wrap .phone-frame {
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .phone-example-badge {
+      font-family: var(--font-body);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+      display: inline-block;
+    }
+
+    /* 3. What's inside — simple list with line icons & thin dividers */
+    .inside-list {
+      list-style: none;
+      max-width: 760px;
+    }
+
+    .inside-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 18px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .inside-item:last-child {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .inside-icon {
+      width: 22px;
+      height: 22px;
+      color: var(--accent);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .inside-item-title {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .inside-item-desc {
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--ink-muted);
+    }
+
+    /* 4. Final Call to Action */
+    .cta-section {
+      margin-top: 64px;
+      padding: 56px 0 40px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    @media (min-width: 960px) {
+      .cta-section {
+        margin-top: 84px;
+        padding: 72px 0 48px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+      }
+    }
+
+    .cta-heading {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 1.65rem;
+      line-height: 1.18;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      max-width: 22ch;
+      text-wrap: balance;
+    }
+
+    @media (min-width: 960px) {
+      .cta-heading {
+        font-size: 2.15rem;
+      }
+    }
+
+    html[lang="hi"] .cta-heading,
+    html[lang="mr"] .cta-heading {
+      line-height: 1.35;
+    }
+
+    .btn-cta-top {
+      background: var(--ink);
+      color: var(--bg);
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      padding: 14px 24px;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s, transform 0.12s;
+    }
+
+    .btn-cta-top:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .btn-cta-top:active {
+      transform: scale(0.98);
     }
 
     /* --- TOAST --- */
@@ -1351,18 +1776,36 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* --- SPLASH & FIRST-VISIT LANGUAGE OVERLAY --- */
+    /* --- SPLASH & FIRST-VISIT LANGUAGE OVERLAY ("THE RED PEN") --- */
     .splash-overlay {
       position: fixed;
       inset: 0;
       z-index: 200;
-      background: var(--bg);
+      background-color: var(--bg);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 24px;
       opacity: 1;
       transition: opacity 0.38s ease;
+      overflow: hidden;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Subtle tactile paper grain, flat and non-interactive */
+    .splash-overlay::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+    }
+
+    .splash-overlay.show-lang {
+      cursor: default;
     }
 
     .splash-overlay.fade-out {
@@ -1374,82 +1817,196 @@
       display: none;
     }
 
-    .splash-stage {
+    .splash-inner {
       position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
+      z-index: 1;
       width: 100%;
-      max-width: 380px;
-      transition: opacity 0.32s ease;
-    }
-
-    .splash-stage.is-hidden {
-      display: none;
-    }
-
-    .splash-stage.fade-out {
-      opacity: 0;
-    }
-
-    .splash-radar-wrap {
-      position: relative;
-      width: 320px;
-      height: 320px;
+      max-width: 420px;
+      min-height: 360px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
     }
 
-    .splash-radar-svg {
+    /* Beat 1 & 2 (0.0s - 1.6s): Hand-placed SMS bubble + red marker annotations */
+    .splash-sms-stage {
       position: absolute;
       inset: 0;
-      width: 100%;
-      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       pointer-events: none;
     }
 
-    .splash-sweep {
-      transform-origin: 180px 180px;
-      animation: splashSweep 2.6s linear infinite;
-    }
-
-    @keyframes splashSweep {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    .splash-blip-dot {
+    .splash-sms-bubble {
+      width: min(100%, 336px);
+      background: #E8E3DC;
+      border: 1px solid #D7CFC4;
+      border-radius: 18px 18px 18px 5px;
+      padding: 15px 18px 18px;
+      text-align: left;
       opacity: 0;
-      animation: blipDotIn 0.8s ease-out 0.9s 1 forwards;
+      transform: translateY(38px) rotate(var(--bubble-rot, -2deg)) scale(0.96);
+      animation:
+        smsBounceIn 0.48s cubic-bezier(0.22, 1.28, 0.36, 1) 0.04s forwards,
+        smsFadeOut 0.44s ease-in-out 1.60s forwards;
+      will-change: transform, opacity;
     }
 
-    .splash-blip-ring {
+    .splash-sms-sender {
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .splash-sms-text {
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+      line-height: 1.65;
+      color: var(--ink);
+      font-weight: 400;
+    }
+
+    .red-mark-underline {
+      position: relative;
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .red-mark-underline svg {
+      position: absolute;
+      left: -3px;
+      bottom: -5px;
+      width: calc(100% + 6px);
+      height: 12px;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .red-mark-underline path {
+      stroke-dasharray: 104;
+      stroke-dashoffset: 104;
+      animation: redPenDraw 0.36s cubic-bezier(0.32, 0.04, 0.22, 1) 0.54s forwards;
+    }
+
+    .red-mark-circle {
+      position: relative;
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .red-mark-circle svg {
+      position: absolute;
+      left: -10px;
+      top: -8px;
+      width: calc(100% + 21px);
+      height: calc(100% + 16px);
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .red-mark-circle path {
+      stroke-dasharray: 104;
+      stroke-dashoffset: 104;
+      animation: redPenDraw 0.56s cubic-bezier(0.3, 0.05, 0.2, 1) 0.86s forwards;
+    }
+
+    .red-mark-no {
+      position: absolute;
+      left: calc(100% + 4px);
+      top: calc(100% - 4px);
+      font-family: var(--font-hand);
+      font-size: 1.48rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+      transform: rotate(var(--no-rot, -8deg)) scale(0.75);
       opacity: 0;
-      transform-origin: 256px 104px;
-      animation: blipRingPulse 0.85s ease-out 0.9s 1 forwards;
+      white-space: nowrap;
+      pointer-events: none;
+      animation: noScribbleIn 0.24s cubic-bezier(0.22, 1.3, 0.36, 1) 1.34s forwards;
     }
 
-    @keyframes blipDotIn {
-      0% { opacity: 0; }
-      25% { opacity: 1; }
-      100% { opacity: 0.9; }
+    @keyframes smsBounceIn {
+      0% {
+        opacity: 0;
+        transform: translateY(38px) rotate(var(--bubble-rot, -2deg)) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) rotate(var(--bubble-rot, -2deg)) scale(1);
+      }
     }
 
-    @keyframes blipRingPulse {
-      0% { opacity: 0.7; transform: scale(1); }
-      100% { opacity: 0; transform: scale(3.4); }
+    @keyframes smsFadeOut {
+      0% {
+        opacity: 1;
+        transform: translateY(0) rotate(var(--bubble-rot, -2deg)) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-8px) rotate(calc(var(--bubble-rot, -2deg) - 1deg)) scale(0.89);
+      }
+    }
+
+    @keyframes redPenDraw {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    @keyframes noScribbleIn {
+      0% {
+        opacity: 0;
+        transform: rotate(var(--no-rot, -8deg)) scale(0.72) translateY(3px);
+      }
+      100% {
+        opacity: 1;
+        transform: rotate(var(--no-rot, -8deg)) scale(1) translateY(0);
+      }
+    }
+
+    /* Beat 3, 4 & 5 (1.6s - 3.0s+): Wordmark + marker underline + handwritten tagline + language choice */
+    .splash-final-stage {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .splash-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translateY(68px);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .splash-overlay.show-lang .splash-brand {
+      transform: translateY(0);
+    }
+
+    .splash-wordmark-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      transform: translateY(8px);
+      animation: brandReveal 0.38s ease-out 1.82s forwards;
     }
 
     .splash-wordmark {
-      position: relative;
-      z-index: 1;
       font-family: var(--font-head);
       font-weight: 800;
-      font-size: 2rem;
+      font-size: 2.1rem;
+      line-height: 1.1;
       letter-spacing: -0.04em;
       color: var(--ink);
       display: inline-flex;
@@ -1465,30 +2022,102 @@
       flex-shrink: 0;
     }
 
+    .splash-wordmark-underline {
+      width: 106%;
+      height: 14px;
+      margin-top: 2px;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .splash-wordmark-underline path {
+      stroke-dasharray: 104;
+      stroke-dashoffset: 104;
+      animation: redPenDraw 0.42s cubic-bezier(0.32, 0.04, 0.22, 1) 2.00s forwards;
+    }
+
     .splash-tagline {
-      position: relative;
-      z-index: 1;
       margin-top: 10px;
-      font-size: 0.95rem;
-      font-weight: 500;
+      font-family: var(--font-hand);
+      font-size: 1.55rem;
+      font-weight: 600;
+      line-height: 1.25;
       color: var(--ink-muted);
       opacity: 0;
-      animation: splashTagFade 0.55s ease 0.35s forwards;
+      transform: translateY(6px);
+      animation: taglineReveal 0.42s ease-out 2.42s forwards;
     }
 
-    @keyframes splashTagFade {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
+    @keyframes brandReveal {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
-    /* Part 2: Language Picker */
+    @keyframes taglineReveal {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Language Picker */
+    .splash-lang {
+      margin-top: 34px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.34s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .splash-overlay.show-lang .splash-lang {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .splash-overlay.show-lang .splash-sms-stage,
+    .splash-overlay.is-skipped .splash-sms-stage {
+      display: none;
+    }
+
+    /* Tap-to-skip: snap directly to final frame + language choice */
+    .splash-overlay.is-skipped .splash-brand {
+      transition: none;
+      transform: translateY(0);
+    }
+
+    .splash-overlay.is-skipped .splash-wordmark-wrap,
+    .splash-overlay.is-skipped .splash-tagline {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+
+    .splash-overlay.is-skipped .splash-wordmark-underline path {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+
+    .splash-overlay.is-skipped .splash-lang {
+      transition: none;
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+
     .lang-stage-prompt {
       font-family: var(--font-head);
       font-weight: 700;
-      font-size: 1.05rem;
+      font-size: 1rem;
       letter-spacing: -0.02em;
       color: var(--ink);
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     .lang-choice-list {
@@ -1524,62 +2153,888 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .splash-sweep {
-        animation: none;
-        transform: rotate(45deg);
+      .splash-sms-stage {
+        display: none;
       }
-      .splash-blip-dot {
-        animation: none;
-        opacity: 0.85;
+      .splash-brand {
+        transform: translateY(0);
+        transition: none;
       }
-      .splash-blip-ring {
-        animation: none;
-        opacity: 0;
-      }
+      .splash-wordmark-wrap,
       .splash-tagline {
         animation: none;
         opacity: 1;
+        transform: none;
       }
-      .splash-overlay,
-      .splash-stage {
+      .splash-wordmark-underline path {
+        animation: none;
+        stroke-dashoffset: 0;
+      }
+      .splash-lang {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
         transition: none;
       }
+      .splash-overlay {
+        transition: none;
+        cursor: default;
+      }
+    }
+
+    /* --- TOPBAR ACCOUNT CONTROLS & MODALS --- */
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .topbar-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--line);
+    }
+
+    .btn-auth-open {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .btn-auth-open:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+    }
+
+    .user-controls {
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .user-controls.visible {
+      display: inline-flex;
+    }
+
+    .btn-history-open {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-history-open:hover {
+      background: var(--surface);
+      border-color: var(--ink);
+    }
+
+    .btn-profile-open {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 10px 3px 4px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s;
+    }
+
+    .btn-profile-open:hover {
+      border-color: var(--ink);
+    }
+
+    .user-avatar-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--bg);
+      font-family: var(--font-head);
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .user-name-short {
+      max-width: 84px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 440px) {
+      .user-name-short,
+      .btn-history-open .history-btn-text {
+        display: none;
+      }
+      .btn-profile-open {
+        padding: 3px;
+      }
+      .btn-history-open {
+        padding: 6px 8px;
+      }
+      .lang-pill {
+        padding: 5px 8px;
+        font-size: 0.74rem;
+      }
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 180;
+      background: rgba(20, 20, 20, 0.46);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 410px;
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 24px 22px;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(20, 20, 20, 0.18);
+    }
+
+    .modal-card.modal-wide {
+      max-width: 520px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .modal-close {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--ink-muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .modal-sub {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: var(--surface-muted);
+      padding: 4px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .auth-tab {
+      background: transparent;
+      border: none;
+      color: var(--ink-muted);
+      font-family: var(--font-body);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .auth-tab.active {
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .form-field {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+
+    .form-input,
+    .form-select {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+      border-color: var(--ink);
+    }
+
+    .modal-error {
+      display: none;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #991B1B;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .modal-error.active {
+      display: block;
+    }
+
+    .modal-success {
+      display: none;
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      color: #166534;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .modal-success.active {
+      display: block;
+    }
+
+    .btn-primary-full {
+      width: 100%;
+      background: var(--ink);
+      color: var(--bg);
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      margin-top: 4px;
+    }
+
+    .btn-primary-full:hover {
+      background: #2C2A28;
+    }
+
+    .btn-primary-full:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-guest-link {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--ink-muted);
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 10px 8px 2px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .btn-guest-link:hover {
+      color: var(--ink);
+    }
+
+    /* History List */
+    .history-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .history-count {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .btn-clear-history {
+      background: transparent;
+      border: none;
+      color: var(--v-scam);
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-clear-history:hover {
+      text-decoration: underline;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+      position: relative;
+    }
+
+    .history-item:hover {
+      border-color: var(--ink);
+    }
+
+    .history-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .history-badges {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .history-verdict {
+      font-family: var(--font-head);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #FFFFFF;
+    }
+
+    .history-verdict.SCAM { background: var(--v-scam); }
+    .history-verdict.LIKELY_SCAM { background: var(--v-likely); }
+    .history-verdict.SUSPICIOUS { background: var(--v-suspicious); }
+    .history-verdict.LIKELY_SAFE { background: var(--v-safe); }
+
+    .history-score {
+      font-family: var(--font-head);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .history-type {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .history-del-btn {
+      background: transparent;
+      border: none;
+      color: var(--ink-faint);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .history-del-btn:hover {
+      background: #FEF2F2;
+      color: var(--v-scam);
+    }
+
+    .history-preview {
+      font-size: 0.86rem;
+      line-height: 1.48;
+      color: var(--ink);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .history-meta {
+      font-size: 0.74rem;
+      color: var(--ink-faint);
+    }
+
+    .history-empty {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    /* Profile Modal */
+    .profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .profile-avatar-lg {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--bg);
+      font-family: var(--font-head);
+      font-size: 1.15rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .profile-meta-name {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--ink);
+    }
+
+    .profile-meta-email {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .profile-section-title {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--ink);
+      margin: 18px 0 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .btn-danger-outline {
+      width: 100%;
+      background: transparent;
+      border: 1px solid #FECACA;
+      color: var(--v-scam);
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 16px;
+      transition: background 0.15s;
+    }
+
+    .btn-danger-outline:hover {
+      background: #FEF2F2;
+    }
+
+    /* --- RESULT TOP ROW & READ ALOUD --- */
+    .report-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .report-top-row .btn-back {
+      margin-bottom: 0;
+    }
+
+    .btn-read-aloud {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .btn-read-aloud.available {
+      display: inline-flex;
+    }
+
+    .btn-read-aloud:hover {
+      border-color: var(--ink);
+    }
+
+    .btn-read-aloud.speaking {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+    }
+
+    /* --- RESULT HELPER ACTIONS & REPORT HELPER PANEL --- */
+    .report-helper-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+    }
+
+    .report-helper-panel {
+      display: none;
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .report-helper-panel.open {
+      display: block;
+    }
+
+    .helper-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .helper-panel-title {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--ink);
+    }
+
+    .complaint-lang-toggle {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-muted);
+      padding: 3px;
+      border-radius: 999px;
+    }
+
+    .complaint-lang-toggle.visible {
+      display: inline-flex;
+    }
+
+    .complaint-lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--ink-muted);
+      font-family: var(--font-body);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .complaint-lang-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .complaint-textarea {
+      width: 100%;
+      min-height: 210px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      line-height: 1.6;
+      color: var(--ink);
+      resize: vertical;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .complaint-textarea:focus {
+      border-color: var(--ink);
+    }
+
+    .helper-panel-btns {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .helper-privacy-note {
+      font-size: 0.76rem;
+      color: var(--ink-faint);
+      margin-top: 10px;
+    }
+
+    /* --- CALM FULL-SCREEN CHECKLIST ("I ALREADY CLICKED OR PAID") --- */
+    .recovery-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 170;
+      background: var(--bg);
+      overflow-y: auto;
+      display: none;
+      padding: 20px 20px calc(48px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .recovery-overlay.open {
+      display: block;
+    }
+
+    .recovery-inner {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .recovery-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 28px;
+    }
+
+    .recovery-progress {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .recovery-title {
+      font-family: var(--font-head);
+      font-weight: 800;
+      font-size: 1.75rem;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      margin-bottom: 10px;
+      text-wrap: balance;
+    }
+
+    html[lang="hi"] .recovery-title,
+    html[lang="mr"] .recovery-title {
+      line-height: 1.35;
+    }
+
+    .recovery-sub {
+      font-size: 0.96rem;
+      line-height: 1.65;
+      color: var(--ink-muted);
+      margin-bottom: 28px;
+    }
+
+    .recovery-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .recovery-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 18px 0;
+      border-top: 1px solid var(--line);
+      transition: opacity 0.15s;
+    }
+
+    .recovery-item:last-child {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .recovery-item.checked {
+      opacity: 0.55;
+    }
+
+    .recovery-item.checked .recovery-step-title {
+      text-decoration: line-through;
+    }
+
+    .recovery-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink-muted);
+      background: var(--surface);
+      color: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .recovery-item.checked .recovery-check {
+      background: var(--v-safe);
+      border-color: var(--v-safe);
+      color: #FFFFFF;
+    }
+
+    .recovery-step-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .recovery-step-title {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--ink);
+      margin-bottom: 4px;
+      cursor: pointer;
+    }
+
+    .recovery-step-desc {
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: var(--ink-muted);
+    }
+
+    html[lang="hi"] .recovery-step-desc,
+    html[lang="mr"] .recovery-step-desc {
+      line-height: 1.75;
+    }
+
+    .recovery-step-action {
+      margin-top: 10px;
+      display: inline-flex;
     }
   </style>
 </head>
 <body>
 
-  <!-- Splash & First-Visit Language Overlay -->
+  <!-- Splash & First-Visit Language Overlay ("The Red Pen") -->
   <div class="splash-overlay" id="splash-overlay" aria-live="polite">
-    <!-- Part 1: Radar Splash -->
-    <div class="splash-stage" id="splash-stage-1">
-      <div class="splash-radar-wrap">
-        <svg class="splash-radar-svg" viewBox="0 0 360 360" fill="none" aria-hidden="true">
-          <circle cx="180" cy="180" r="56" stroke="#E8431A" stroke-opacity="0.16" stroke-width="1" />
-          <circle cx="180" cy="180" r="108" stroke="#E8431A" stroke-opacity="0.12" stroke-width="1" />
-          <circle cx="180" cy="180" r="160" stroke="#E8431A" stroke-opacity="0.08" stroke-width="1" />
-          <g class="splash-sweep">
-            <line x1="180" y1="180" x2="180" y2="20" stroke="#E8431A" stroke-opacity="0.3" stroke-width="1.5" stroke-linecap="round" />
-          </g>
-          <circle class="splash-blip-ring" cx="256" cy="104" r="4.5" stroke="#E8431A" stroke-width="1.25" />
-          <circle class="splash-blip-dot" cx="256" cy="104" r="3.5" fill="#E8431A" />
-        </svg>
-
-        <div class="splash-wordmark">
-          <span class="splash-wordmark-dot" aria-hidden="true"></span>
-          <span>Scam Radar</span>
+    <div class="splash-inner">
+      <!-- Beat 1 & 2: Suspicious SMS + red pen markings -->
+      <div class="splash-sms-stage" id="splash-sms-stage" aria-hidden="true">
+        <div class="splash-sms-bubble" id="splash-sms-bubble">
+          <div class="splash-sms-sender">AD-SBIBNK</div>
+          <div class="splash-sms-text">Dear Customer, your account will be <span class="red-mark-underline">blocked today<svg viewBox="0 0 130 14" fill="none" preserveAspectRatio="none"><path d="M 3 9.5 C 24 12.2, 48 6.8, 76 8.2 C 98 9.2, 114 6.2, 127 7.8" stroke="#E8431A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pathLength="100" /></svg></span>. <span class="red-mark-circle">Share OTP<svg viewBox="0 0 120 48" fill="none" preserveAspectRatio="none"><path d="M 24 11 C 48 3.5, 96 4.5, 111 16.5 C 120 24.5, 112 38.5, 84 42.5 C 52 46.5, 14 42.5, 7.5 31 C 2.5 21.5, 14 9.5, 38 7.5" stroke="#E8431A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" pathLength="100" /></svg><span class="red-mark-no" aria-hidden="true">NO!</span></span> to avoid suspension.</div>
         </div>
-        <div class="splash-tagline" id="splash-tagline">Check before you click.</div>
       </div>
-    </div>
 
-    <!-- Part 2: First-Visit Language Choice -->
-    <div class="splash-stage is-hidden" id="splash-stage-2">
-      <div class="lang-stage-prompt">Choose your language</div>
-      <div class="lang-choice-list">
-        <button type="button" class="lang-choice-btn" data-choose-lang="en">English</button>
-        <button type="button" class="lang-choice-btn" data-choose-lang="hi">&#2361;&#2367;&#2306;&#2342;&#2368;</button>
-        <button type="button" class="lang-choice-btn" data-choose-lang="mr">&#2350;&#2352;&#2366;&#2336;&#2368;</button>
+      <!-- Beat 3, 4 & 5: Wordmark + red pen underline + handwritten tagline + language choice -->
+      <div class="splash-final-stage" id="splash-final-stage">
+        <div class="splash-brand">
+          <div class="splash-wordmark-wrap">
+            <div class="splash-wordmark">
+              <span class="splash-wordmark-dot" aria-hidden="true"></span>
+              <span>Scam Radar</span>
+            </div>
+            <svg class="splash-wordmark-underline" viewBox="0 0 220 16" fill="none" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M 4 11.5 C 46 6.2, 102 12.8, 156 7.4 C 182 5.2, 202 8.2, 216 6.8" stroke="#E8431A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" pathLength="100" />
+            </svg>
+          </div>
+          <div class="splash-tagline" id="splash-tagline">Check before you click.</div>
+        </div>
+
+        <div class="splash-lang" id="splash-lang">
+          <div class="lang-stage-prompt">Choose your language</div>
+          <div class="lang-choice-list">
+            <button type="button" class="lang-choice-btn" data-choose-lang="en">English</button>
+            <button type="button" class="lang-choice-btn" data-choose-lang="hi">&#2361;&#2367;&#2306;&#2342;&#2368;</button>
+            <button type="button" class="lang-choice-btn" data-choose-lang="mr">&#2350;&#2352;&#2366;&#2336;&#2368;</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1602,10 +3057,27 @@
         <span>Scam Radar</span>
       </a>
 
-      <div class="lang-pills" role="radiogroup" aria-label="Language">
-        <button type="button" class="lang-pill active" data-lang="en">EN</button>
-        <button type="button" class="lang-pill" data-lang="hi">&#2361;&#2367;&#2306;&#2342;&#2368;</button>
-        <button type="button" class="lang-pill" data-lang="mr">&#2350;&#2352;&#2366;&#2336;&#2368;</button>
+      <div class="topbar-right">
+        <div class="lang-pills" role="radiogroup" aria-label="Language">
+          <button type="button" class="lang-pill active" data-lang="en">EN</button>
+          <button type="button" class="lang-pill" data-lang="hi">&#2361;&#2367;&#2306;&#2342;&#2368;</button>
+          <button type="button" class="lang-pill" data-lang="mr">&#2350;&#2352;&#2366;&#2336;&#2368;</button>
+        </div>
+
+        <span class="topbar-divider" aria-hidden="true"></span>
+
+        <button type="button" class="btn-auth-open" id="btn-open-auth">Sign in</button>
+
+        <div class="user-controls" id="user-controls">
+          <button type="button" class="btn-history-open" id="btn-open-history" title="Scan history">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span class="history-btn-text" id="lbl-history-btn">History</span>
+          </button>
+          <button type="button" class="btn-profile-open" id="btn-open-profile" title="Account settings">
+            <span class="user-avatar-dot" id="user-avatar-initial">U</span>
+            <span class="user-name-short" id="user-name-short">User</span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -1787,14 +3259,159 @@
         </aside>
 
       </div>
+
+      <!-- SECTION 1: HOW IT WORKS -->
+      <section class="home-section" id="how-it-works" aria-labelledby="lbl-how-heading">
+        <h2 class="section-heading" id="lbl-how-heading">
+          How it <span class="hand-underline">works<svg viewBox="0 0 120 12" fill="none" preserveAspectRatio="none"><path d="M2 8.5C28 3.5 82 2.5 118 7.5" stroke="#E8431A" stroke-width="3" stroke-linecap="round"/></svg></span>
+        </h2>
+
+        <div class="how-steps">
+          <div class="how-step">
+            <div class="how-num">01</div>
+            <h3 class="how-title" id="lbl-how-t1">Read</h3>
+            <p class="how-desc" id="lbl-how-d1">We read the text, screenshot, or voice note and pull out links, phone numbers, and UPI IDs.</p>
+          </div>
+
+          <div class="how-step">
+            <div class="how-num">02</div>
+            <h3 class="how-title" id="lbl-how-t2">Judge</h3>
+            <p class="how-desc" id="lbl-how-d2">We spot common scam traps like fake urgency, APK links, and requests for your OTP or PIN.</p>
+          </div>
+
+          <div class="how-step">
+            <div class="how-num">03</div>
+            <h3 class="how-title" id="lbl-how-t3">Check</h3>
+            <p class="how-desc" id="lbl-how-d3">We search live reports across India to see if the same pattern or number is active right now.</p>
+          </div>
+
+          <div class="how-step">
+            <div class="how-num">04</div>
+            <h3 class="how-title" id="lbl-how-t4">Act</h3>
+            <p class="how-desc" id="lbl-how-d4">You get clear next steps, a one-tap 1930 helpline button, and a warning ready to forward to family.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: WHY WE BUILT THIS -->
+      <section class="home-section" id="about" aria-labelledby="lbl-why-heading">
+        <div class="why-grid">
+          <div>
+            <h2 class="section-heading" id="lbl-why-heading">
+              Why we <span class="hand-underline">built<svg viewBox="0 0 120 12" fill="none" preserveAspectRatio="none"><path d="M2 8.5C28 3.5 82 2.5 118 7.5" stroke="#E8431A" stroke-width="3" stroke-linecap="round"/></svg></span> this
+            </h2>
+            <div class="why-copy">
+              <p id="lbl-why-p1">One convincing fake KYC message or a rushed phone call can empty a family&rsquo;s savings in minutes. Scammers dress up threats to look like your bank, your electricity board, or even the police.</p>
+              <p id="lbl-why-p2">The people who get hit hardest are often parents, elders, and anyone who is newer to smartphones &mdash; the exact people who deserve a calm, plain-language second opinion before they tap a link or share an OTP.</p>
+            </div>
+          </div>
+
+          <div class="why-phone-wrap">
+            <div class="phone-frame">
+              <div class="phone-screen">
+                <div class="phone-notch-bar">
+                  <span>9:41</span>
+                  <div class="phone-pill"></div>
+                  <span>5G</span>
+                </div>
+                <div class="phone-chat-header">
+                  <div>
+                    <div class="phone-chat-sender">AD-SBIBNK</div>
+                    <div class="phone-chat-sub" id="lbl-why-sms-meta">SMS &middot; Example</div>
+                  </div>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C857C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                </div>
+                <div class="phone-chat-body">
+                  <div class="phone-sms-bubble">
+                    Dear Customer, your SBI account will be <span class="phone-hl">blocked today</span> due to pending KYC. Download <span class="phone-hl">sbi-kyc-update.apk</span> and <span class="phone-hl">share OTP</span> to avoid suspension.
+                    <span class="phone-sms-time">9:38 AM</span>
+                  </div>
+
+                  <div class="phone-callout">
+                    <span class="phone-example-badge" id="lbl-why-example">Example</span>
+                    <div class="phone-verdict-row">
+                      <span class="phone-score">96<span style="font-size:0.85rem;color:#8C857C;font-weight:700;">/100</span></span>
+                      <span class="phone-verdict-tag" id="lbl-why-verdict">SCAM</span>
+                    </div>
+                    <p class="phone-note" id="lbl-why-note">Real banks never send APK files or ask for your OTP. Delete this message and do not tap the link.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: WHAT'S INSIDE -->
+      <section class="home-section" id="whats-inside" aria-labelledby="lbl-inside-heading">
+        <h2 class="section-heading" id="lbl-inside-heading">What&rsquo;s inside</h2>
+
+        <ul class="inside-list">
+          <li class="inside-item">
+            <svg class="inside-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" ry="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <div>
+              <div class="inside-item-title" id="lbl-in-t1">Screenshot, text and voice notes</div>
+              <div class="inside-item-desc" id="lbl-in-d1">Paste an SMS, drop a WhatsApp screenshot, or record a suspicious call or voice forward.</div>
+            </div>
+          </li>
+
+          <li class="inside-item">
+            <svg class="inside-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <div>
+              <div class="inside-item-title" id="lbl-in-t2">Hindi, Marathi and English</div>
+              <div class="inside-item-desc" id="lbl-in-d2">Every explanation, warning, and action step is written in simple everyday language you can switch anytime.</div>
+            </div>
+          </li>
+
+          <li class="inside-item">
+            <svg class="inside-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <div>
+              <div class="inside-item-title" id="lbl-in-t3">Live check against current scam reports</div>
+              <div class="inside-item-desc" id="lbl-in-d3">Checks active cybercrime alerts and news reports with clickable sources when available.</div>
+            </div>
+          </li>
+
+          <li class="inside-item">
+            <svg class="inside-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            <div>
+              <div class="inside-item-title" id="lbl-in-t4">A WhatsApp warning for your family</div>
+              <div class="inside-item-desc" id="lbl-in-d4">One tap generates a short, calm alert you can forward to parents or family groups right away.</div>
+            </div>
+          </li>
+
+          <li class="inside-item">
+            <svg class="inside-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <div>
+              <div class="inside-item-title" id="lbl-in-t5">Nothing is stored</div>
+              <div class="inside-item-desc" id="lbl-in-d5">Use it as a guest without creating an account &mdash; your messages are checked and never kept.</div>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- SECTION 4: FINAL CALL TO ACTION -->
+      <section class="cta-section" aria-labelledby="lbl-cta-heading">
+        <h2 class="cta-heading" id="lbl-cta-heading">Got a message you&rsquo;re unsure about?</h2>
+        <button type="button" class="btn-cta-top" id="btn-cta-top">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+          <span id="lbl-cta-btn">Check a message now</span>
+        </button>
+      </section>
     </main>
 
     <!-- RESULT REPORT VIEW -->
     <section class="report-view" id="report-view">
-      <button type="button" class="btn-back" id="btn-back">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-        <span id="lbl-back">Check another message</span>
-      </button>
+      <div class="report-top-row">
+        <button type="button" class="btn-back" id="btn-back">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <span id="lbl-back">Check another message</span>
+        </button>
+
+        <button type="button" class="btn-read-aloud" id="btn-read-aloud" aria-pressed="false">
+          <svg id="icon-read-aloud" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <span id="lbl-read-aloud">Read aloud</span>
+        </button>
+      </div>
 
       <div class="report-grid">
         <!-- LEFT COLUMN: Score, Verdict, Red Flags, Reported Right Now, Steps -->
@@ -1834,6 +3451,7 @@
               <span class="check-status-chip unclear" id="check-status-chip">Unclear</span>
             </div>
             <p class="grounding-text" id="grounding-summary"></p>
+            <div class="sources-heading" id="lbl-sources-heading">Sources</div>
             <div class="sources-list" id="grounding-sources"></div>
           </div>
 
@@ -1844,6 +3462,42 @@
               <span id="lbl-what-to-do">What to do now</span>
             </h2>
             <ol class="steps-list" id="action-steps-container"></ol>
+
+            <!-- Secondary helper buttons under the result -->
+            <div class="report-helper-actions">
+              <button type="button" class="pill-btn pill-btn-outline" id="btn-open-recovery">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span id="lbl-already-clicked">I already clicked or paid</span>
+              </button>
+
+              <button type="button" class="pill-btn pill-btn-outline" id="btn-prepare-report" aria-expanded="false">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span id="lbl-prepare-report">Prepare my report</span>
+              </button>
+            </div>
+
+            <!-- Inline Report Helper Panel -->
+            <div class="report-helper-panel" id="report-helper-panel">
+              <div class="helper-panel-head">
+                <div class="helper-panel-title" id="lbl-complaint-title">Ready-to-copy complaint</div>
+                <div class="complaint-lang-toggle" id="complaint-lang-toggle" role="group" aria-label="Complaint language">
+                  <button type="button" class="complaint-lang-btn active" id="btn-complaint-en" data-complaint-lang="en">English</button>
+                  <button type="button" class="complaint-lang-btn" id="btn-complaint-local" data-complaint-lang="local">Selected</button>
+                </div>
+              </div>
+              <textarea class="complaint-textarea" id="complaint-textarea" readonly></textarea>
+              <div class="helper-panel-btns">
+                <button type="button" class="pill-btn pill-btn-dark" id="btn-copy-complaint">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span id="lbl-copy-complaint">Copy</span>
+                </button>
+                <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer" class="pill-btn pill-btn-outline">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                  <span id="lbl-open-portal">Open cybercrime.gov.in</span>
+                </a>
+              </div>
+              <div class="helper-privacy-note" id="lbl-complaint-privacy">Nothing is stored. You can edit or copy this text straight into the portal.</div>
+            </div>
           </div>
         </div>
 
@@ -1879,8 +3533,17 @@
     </section>
 
     <!-- QUIET FOOTER -->
-    <footer class="footer" id="lbl-footer">
-      Guidance, not a guarantee. When in doubt, don&rsquo;t pay or share OTP. We don&rsquo;t store your messages.
+    <footer class="footer">
+      <div class="footer-top">
+        <nav class="footer-links" aria-label="Footer">
+          <a href="#about" class="footer-link" id="lbl-footer-about">About</a>
+          <a href="https://github.com/itsZainab-AI/Scam-Radar" target="_blank" rel="noopener noreferrer" class="footer-link" id="lbl-footer-github">GitHub</a>
+        </nav>
+        <div class="footer-credit" id="lbl-footer-credit">Made by Zainab Shaikh for Gemini 4 Sprints, Pune</div>
+      </div>
+      <div class="footer-privacy" id="lbl-footer">
+        Guidance, not a guarantee. When in doubt, don&rsquo;t pay or share OTP. We don&rsquo;t store your messages.
+      </div>
     </footer>
 
   </div>
@@ -1896,6 +3559,200 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
         <span id="lbl-sticky-report">Report</span>
       </a>
+    </div>
+  </div>
+
+  <!-- CALM FULL-SCREEN CHECKLIST ("I ALREADY CLICKED OR PAID") -->
+  <div class="recovery-overlay" id="recovery-overlay" role="dialog" aria-modal="true" aria-labelledby="lbl-rec-title">
+    <div class="recovery-inner">
+      <div class="recovery-top">
+        <button type="button" class="btn-back" id="btn-close-recovery" style="margin-bottom:0;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <span id="lbl-rec-back">Back to result</span>
+        </button>
+        <span class="recovery-progress" id="recovery-progress">0 / 5</span>
+      </div>
+
+      <h2 class="recovery-title" id="lbl-rec-title">Take a breath. Let&rsquo;s handle this step by step.</h2>
+      <p class="recovery-sub" id="lbl-rec-sub">You are not alone, and acting calmly right now helps the most. Tick off each step as you go.</p>
+
+      <ol class="recovery-list" id="recovery-list">
+        <li class="recovery-item" data-rec-step="1">
+          <button type="button" class="recovery-check" aria-pressed="false" aria-label="Mark step 1 done">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+          <div class="recovery-step-body">
+            <div class="recovery-step-title" id="lbl-rec-t1">1. Call 1930 now</div>
+            <p class="recovery-step-desc" id="lbl-rec-d1">The first hour matters most. Calling the national cybercrime helpline right away gives banks the best chance to freeze the money.</p>
+            <div class="recovery-step-action">
+              <a href="tel:1930" class="pill-btn pill-btn-dark">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span id="lbl-rec-call">Call 1930</span>
+              </a>
+            </div>
+          </div>
+        </li>
+
+        <li class="recovery-item" data-rec-step="2">
+          <button type="button" class="recovery-check" aria-pressed="false" aria-label="Mark step 2 done">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+          <div class="recovery-step-body">
+            <div class="recovery-step-title" id="lbl-rec-t2">2. Call your bank and block the card or UPI</div>
+            <p class="recovery-step-desc" id="lbl-rec-d2">Use the official customer care number on the back of your card or inside your banking app to freeze your card, UPI, or account.</p>
+          </div>
+        </li>
+
+        <li class="recovery-item" data-rec-step="3">
+          <button type="button" class="recovery-check" aria-pressed="false" aria-label="Mark step 3 done">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+          <div class="recovery-step-body">
+            <div class="recovery-step-title" id="lbl-rec-t3">3. Change passwords and log out of other devices</div>
+            <p class="recovery-step-desc" id="lbl-rec-d3">Update your banking, UPI, and email passwords. If you installed any app or APK they sent, uninstall it right away.</p>
+          </div>
+        </li>
+
+        <li class="recovery-item" data-rec-step="4">
+          <button type="button" class="recovery-check" aria-pressed="false" aria-label="Mark step 4 done">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+          <div class="recovery-step-body">
+            <div class="recovery-step-title" id="lbl-rec-t4">4. Screenshot the message and payment details</div>
+            <p class="recovery-step-desc" id="lbl-rec-d4">Keep clear screenshots of the chat, sender number, transaction ID (UTR), bank SMS, and amount before deleting anything.</p>
+          </div>
+        </li>
+
+        <li class="recovery-item" data-rec-step="5">
+          <button type="button" class="recovery-check" aria-pressed="false" aria-label="Mark step 5 done">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+          <div class="recovery-step-body">
+            <div class="recovery-step-title" id="lbl-rec-t5">5. Report at cybercrime.gov.in</div>
+            <p class="recovery-step-desc" id="lbl-rec-d5">File an official complaint online with your screenshots and transaction ID so the case gets an acknowledgement number.</p>
+            <div class="recovery-step-action">
+              <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer" class="pill-btn pill-btn-outline">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                <span id="lbl-rec-portal">Open cybercrime.gov.in</span>
+              </a>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL (SIGN IN / REGISTER) -->
+  <div class="modal-backdrop" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="auth-modal-title">Your Scam Radar account</h2>
+        <button type="button" class="modal-close" data-close-modal="auth-modal" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p class="modal-sub" id="lbl-auth-sub">Save your scam checks and remember your preferred language. You can also continue as a guest.</p>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tab-login">Sign in</button>
+        <button type="button" class="auth-tab" id="tab-register">Create account</button>
+      </div>
+
+      <div class="modal-error" id="auth-error" role="alert"></div>
+
+      <form id="auth-form">
+        <div class="form-field" id="auth-name-field" style="display:none;">
+          <label class="form-label" for="auth-name" id="lbl-auth-name">Full name</label>
+          <input type="text" class="form-input" id="auth-name" autocomplete="name" placeholder="e.g. Zainab" />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="auth-email" id="lbl-auth-email">Email</label>
+          <input type="email" class="form-input" id="auth-email" autocomplete="email" required placeholder="you@example.com" />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="auth-password" id="lbl-auth-password">Password</label>
+          <input type="password" class="form-input" id="auth-password" autocomplete="current-password" required minlength="6" placeholder="At least 6 characters" />
+        </div>
+
+        <button type="submit" class="btn-primary-full" id="auth-submit-btn">Sign in</button>
+      </form>
+
+      <button type="button" class="btn-guest-link" data-close-modal="auth-modal" id="lbl-continue-guest">Continue as guest</button>
+    </div>
+  </div>
+
+  <!-- SCAN HISTORY MODAL -->
+  <div class="modal-backdrop" id="history-modal" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <h2 class="modal-title" id="history-modal-title">Your scan history</h2>
+        <button type="button" class="modal-close" data-close-modal="history-modal" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="history-toolbar" id="history-toolbar" style="display:none;">
+        <span class="history-count" id="history-count-label"></span>
+        <button type="button" class="btn-clear-history" id="btn-clear-history">Clear all</button>
+      </div>
+
+      <div class="history-list" id="history-list"></div>
+    </div>
+  </div>
+
+  <!-- PROFILE & ACCOUNT SETTINGS MODAL -->
+  <div class="modal-backdrop" id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="profile-modal-title">Account settings</h2>
+        <button type="button" class="modal-close" data-close-modal="profile-modal" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="profile-summary">
+        <div class="profile-avatar-lg" id="profile-avatar-lg">U</div>
+        <div>
+          <div class="profile-meta-name" id="profile-meta-name">User</div>
+          <div class="profile-meta-email" id="profile-meta-email">you@example.com</div>
+        </div>
+      </div>
+
+      <div class="modal-error" id="profile-error" role="alert"></div>
+      <div class="modal-success" id="profile-success"></div>
+
+      <form id="profile-form">
+        <div class="form-field">
+          <label class="form-label" for="profile-name" id="lbl-profile-name">Display name</label>
+          <input type="text" class="form-input" id="profile-name" required minlength="2" />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="profile-lang" id="lbl-profile-lang">Preferred language</label>
+          <select class="form-select" id="profile-lang">
+            <option value="en">English</option>
+            <option value="hi">&#2361;&#2367;&#2306;&#2342;&#2368; (Hindi)</option>
+            <option value="mr">&#2350;&#2352;&#2366;&#2336;&#2368; (Marathi)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary-full" id="btn-save-profile">Save changes</button>
+      </form>
+
+      <div class="profile-section-title" id="lbl-change-pw-title">Change password</div>
+      <form id="password-form">
+        <div class="form-field">
+          <label class="form-label" for="pw-current" id="lbl-pw-current">Current password</label>
+          <input type="password" class="form-input" id="pw-current" autocomplete="current-password" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="pw-new" id="lbl-pw-new">New password</label>
+          <input type="password" class="form-input" id="pw-new" autocomplete="new-password" required minlength="6" placeholder="At least 6 characters" />
+        </div>
+        <button type="submit" class="btn-primary-full" id="btn-change-pw">Update password</button>
+      </form>
+
+      <button type="button" class="btn-danger-outline" id="btn-logout">Sign out</button>
     </div>
   </div>
 
@@ -1934,17 +3791,131 @@
         errEmpty: "Paste a message, attach a screenshot, or record a voice note first.",
         errSize: "File is over 5 MB. Please pick a smaller image or shorter audio clip.",
         errMic: "Couldn\u2019t access your microphone. You can upload an audio file instead.",
+        errTranslate: "Could not translate right now. Showing previous language.",
+        copyFallback: "Select and copy the message above",
+        sourcesLabel: "Sources",
         noSources: "No live reports found, but the pattern matches known scams.",
         checkStatus: {
-          reported: "Reported right now",
+          reported: "Reported",
           not_found: "Not found",
           unclear: "Unclear"
+        },
+        scamTypes: {
+          "KYC/bank block": "KYC / bank block",
+          "UPI collect request": "UPI collect request",
+          "Fake job/task": "Fake job / task",
+          "Lottery/prize": "Lottery / prize",
+          "Courier/customs": "Courier / customs",
+          "Electricity bill": "Electricity bill",
+          "Investment/crypto": "Investment / crypto",
+          "Loan app": "Loan app",
+          "Digital arrest": "Digital arrest",
+          "Other": "Other"
         },
         verdicts: {
           SCAM: "SCAM",
           LIKELY_SCAM: "LIKELY SCAM",
           SUSPICIOUS: "SUSPICIOUS",
           LIKELY_SAFE: "LIKELY SAFE"
+        },
+        auth: {
+          signIn: "Sign in",
+          createAccount: "Create account",
+          historyBtn: "History",
+          modalTitle: "Your Scam Radar account",
+          modalSub: "Save your scam checks and remember your preferred language. You can also continue as a guest.",
+          fullName: "Full name",
+          email: "Email",
+          password: "Password",
+          continueGuest: "Continue as guest",
+          historyTitle: "Your scan history",
+          historyEmpty: "No saved checks yet. Any message you check while signed in will appear here.",
+          clearAll: "Clear all",
+          clearConfirm: "Delete all saved checks from your history?",
+          profileTitle: "Account settings",
+          displayName: "Display name",
+          prefLang: "Preferred language",
+          saveChanges: "Save changes",
+          changePwTitle: "Change password",
+          currentPw: "Current password",
+          newPw: "New password",
+          updatePw: "Update password",
+          signOut: "Sign out",
+          savedProfile: "Profile updated",
+          savedPw: "Password updated",
+          signedOut: "Signed out",
+          welcomeBack: "Welcome back",
+          accountCreated: "Account created"
+        },
+        home: {
+          howHeadingHtml: `How it <span class="hand-underline">works${UNDERLINE_SVG}</span>`,
+          howT1: "Read",
+          howD1: "We read the text, screenshot, or voice note and pull out links, phone numbers, and UPI IDs.",
+          howT2: "Judge",
+          howD2: "We spot common scam traps like fake urgency, APK links, and requests for your OTP or PIN.",
+          howT3: "Check",
+          howD3: "We search live reports across India to see if the same pattern or number is active right now.",
+          howT4: "Act",
+          howD4: "You get clear next steps, a one-tap 1930 helpline button, and a warning ready to forward to family.",
+          whyHeadingHtml: `Why we <span class="hand-underline">built${UNDERLINE_SVG}</span> this`,
+          whyP1: "One convincing fake KYC message or a rushed phone call can empty a family\u2019s savings in minutes. Scammers dress up threats to look like your bank, your electricity board, or even the police.",
+          whyP2: "The people who get hit hardest are often parents, elders, and anyone who is newer to smartphones \u2014 the exact people who deserve a calm, plain-language second opinion before they tap a link or share an OTP.",
+          whySmsMeta: "SMS \u00b7 Example",
+          whyExample: "Example",
+          whyNote: "Real banks never send APK files or ask for your OTP. Delete this message and do not tap the link.",
+          insideHeading: "What\u2019s inside",
+          inT1: "Screenshot, text and voice notes",
+          inD1: "Paste an SMS, drop a WhatsApp screenshot, or record a suspicious call or voice forward.",
+          inT2: "Hindi, Marathi and English",
+          inD2: "Every explanation, warning, and action step is written in simple everyday language you can switch anytime.",
+          inT3: "Live check against current scam reports",
+          inD3: "Checks active cybercrime alerts and news reports with clickable sources when available.",
+          inT4: "A WhatsApp warning for your family",
+          inD4: "One tap generates a short, calm alert you can forward to parents or family groups right away.",
+          inT5: "Nothing is stored",
+          inD5: "Use it as a guest without creating an account \u2014 your messages are checked and never kept.",
+          ctaHeading: "Got a message you\u2019re unsure about?",
+          ctaBtn: "Check a message now",
+          footerAbout: "About",
+          footerGithub: "GitHub",
+          footerCredit: "Made by Zainab Shaikh for Gemini 4 Sprints, Pune"
+        },
+        tools: {
+          readAloud: "Read aloud",
+          stopReading: "Stop",
+          alreadyClicked: "I already clicked or paid",
+          prepareReport: "Prepare my report",
+          complaintTitle: "Ready-to-copy complaint",
+          copyComplaint: "Copy",
+          openPortal: "Open cybercrime.gov.in",
+          complaintPrivacy: "Nothing is stored. You can copy this text straight into the portal.",
+          langLabel: "English",
+          recBack: "Back to result",
+          recTitle: "Take a breath. Let\u2019s handle this step by step.",
+          recSub: "You are not alone, and acting calmly right now helps the most. Tick off each step as you go.",
+          recT1: "1. Call 1930 now",
+          recD1: "The first hour matters most. Calling the national cybercrime helpline right away gives banks the best chance to freeze the money.",
+          recCall: "Call 1930",
+          recT2: "2. Call your bank and block the card or UPI",
+          recD2: "Use the official customer care number on the back of your card or inside your banking app to freeze your card, UPI, or account.",
+          recT3: "3. Change passwords and log out of other devices",
+          recD3: "Update your banking, UPI, and email passwords. If you installed any app or APK they sent, uninstall it right away.",
+          recT4: "4. Screenshot the message and payment details",
+          recD4: "Keep clear screenshots of the chat, sender number, transaction ID (UTR), bank SMS, and amount before deleting anything.",
+          recT5: "5. Report at cybercrime.gov.in",
+          recD5: "File an official complaint online with your screenshots and transaction ID so the case gets an acknowledgement number.",
+          recPortal: "Open cybercrime.gov.in",
+          cHeader: "CYBERCRIME COMPLAINT DRAFT",
+          cDate: "Date",
+          cSender: "Sender / Number",
+          cNotShown: "Not shown",
+          cScamType: "Suspected scam type",
+          cLinks: "Links",
+          cPhones: "Phone numbers",
+          cUpi: "UPI IDs",
+          cAmounts: "Amount mentioned",
+          cSummary: "Summary",
+          cMessage: "Suspicious message"
         }
       },
       hi: {
@@ -1975,17 +3946,131 @@
         errEmpty: "\u092a\u0939\u0932\u0947 \u0915\u094b\u0908 \u092e\u0948\u0938\u0947\u091c \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u0947\u0902, \u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f \u0932\u0917\u093e\u090f\u0902 \u092f\u093e \u0906\u0935\u093e\u091c\u093c \u0930\u093f\u0915\u0949\u0930\u094d\u0921 \u0915\u0930\u0947\u0902\u0964",
         errSize: "\u092b\u093c\u093e\u0907\u0932 5 MB \u0938\u0947 \u092c\u0921\u093c\u0940 \u0939\u0948\u0964 \u091b\u094b\u091f\u0940 \u092b\u093c\u093e\u0907\u0932 \u091a\u0941\u0928\u0947\u0902\u0964",
         errMic: "\u092e\u093e\u0907\u0915 \u0915\u0940 \u0905\u0928\u0941\u092e\u0924\u093f \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0940\u0964 \u0906\u092a \u0911\u0921\u093f\u092f\u094b \u092b\u093c\u093e\u0907\u0932 \u0905\u092a\u0932\u094b\u0921 \u0915\u0930 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964",
+        errTranslate: "\u0905\u092d\u0940 \u0905\u0928\u0941\u0935\u093e\u0926 \u0928\u0939\u0940\u0902 \u0939\u094b \u0938\u0915\u093e\u0964 \u092a\u093f\u091b\u0932\u0940 \u092d\u093e\u0937\u093e \u0926\u093f\u0916\u093e\u0908 \u091c\u093e \u0930\u0939\u0940 \u0939\u0948\u0964",
+        copyFallback: "\u090a\u092a\u0930 \u0926\u093f\u092f\u093e \u092e\u0948\u0938\u0947\u091c \u091a\u0941\u0928\u0915\u0930 \u0915\u0949\u092a\u0940 \u0915\u0930\u0947\u0902",
+        sourcesLabel: "\u0938\u094d\u0930\u094b\u0924",
         noSources: "\u0915\u094b\u0908 \u0932\u093e\u0907\u0935 \u0930\u093f\u092a\u094b\u0930\u094d\u091f \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0940, \u0932\u0947\u0915\u093f\u0928 \u092f\u0939 \u092a\u0948\u091f\u0930\u094d\u0928 \u092a\u094d\u0930\u091a\u0932\u093f\u0924 \u0927\u094b\u0916\u093e\u0927\u0921\u093c\u0940 \u0938\u0947 \u092e\u0947\u0932 \u0916\u093e\u0924\u093e \u0939\u0948\u0964",
         checkStatus: {
-          reported: "\u0905\u092d\u0940 \u0926\u0930\u094d\u091c \u0939\u094b \u0930\u0939\u093e \u0939\u0948",
+          reported: "\u0930\u093f\u092a\u094b\u0930\u094d\u091f \u0926\u0930\u094d\u091c \u0939\u0948",
           not_found: "\u0930\u093f\u092a\u094b\u0930\u094d\u091f \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0940",
           unclear: "\u0905\u0938\u094d\u092a\u0937\u094d\u091f"
+        },
+        scamTypes: {
+          "KYC/bank block": "\u0915\u0947\u0935\u093e\u0908\u0938\u0940 / \u092c\u0948\u0902\u0915 \u0916\u093e\u0924\u093e \u092c\u094d\u0932\u0949\u0915",
+          "UPI collect request": "\u092f\u0942\u092a\u0940\u0906\u0908 \u0915\u0932\u0947\u0915\u094d\u091f \u0930\u093f\u0915\u094d\u0935\u0947\u0938\u094d\u091f",
+          "Fake job/task": "\u0928\u0915\u0932\u0940 \u0928\u094c\u0915\u0930\u0940 / \u091f\u093e\u0938\u094d\u0915",
+          "Lottery/prize": "\u0932\u0949\u091f\u0930\u0940 / \u0907\u0928\u093e\u092e",
+          "Courier/customs": "\u0915\u0942\u0930\u093f\u092f\u0930 / \u0915\u0938\u094d\u091f\u092e \u092a\u093e\u0930\u094d\u0938\u0932",
+          "Electricity bill": "\u092c\u093f\u091c\u0932\u0940 \u092c\u093f\u0932",
+          "Investment/crypto": "\u0928\u093f\u0935\u0947\u0936 / \u0915\u094d\u0930\u093f\u092a\u094d\u091f\u094b",
+          "Loan app": "\u0932\u094b\u0928 \u0910\u092a",
+          "Digital arrest": "\u0921\u093f\u091c\u093f\u091f\u0932 \u0905\u0930\u0947\u0938\u094d\u091f",
+          "Other": "\u0905\u0928\u094d\u092f"
         },
         verdicts: {
           SCAM: "\u0927\u094b\u0916\u093e\u0927\u0921\u093c\u0940 (SCAM)",
           LIKELY_SCAM: "\u0938\u0902\u092d\u093e\u0935\u093f\u0924 \u0927\u094b\u0916\u093e\u0927\u0921\u093c\u0940",
           SUSPICIOUS: "\u0938\u0902\u0926\u093f\u0917\u094d\u0927",
           LIKELY_SAFE: "\u0938\u0941\u0930\u0915\u094d\u0937\u093f\u0924 \u0932\u0917\u0924\u093e \u0939\u0948"
+        },
+        auth: {
+          signIn: "\u0938\u093e\u0907\u0928 \u0907\u0928",
+          createAccount: "\u0916\u093e\u0924\u093e \u092c\u0928\u093e\u090f\u0902",
+          historyBtn: "\u0907\u0924\u093f\u0939\u093e\u0938",
+          modalTitle: "\u0906\u092a\u0915\u093e Scam Radar \u0916\u093e\u0924\u093e",
+          modalSub: "\u0905\u092a\u0928\u0940 \u091c\u093e\u0902\u091a \u0938\u0947\u0935 \u0930\u0916\u0947\u0902 \u0914\u0930 \u092a\u0938\u0902\u0926\u0940\u0926\u093e \u092d\u093e\u0937\u093e \u092f\u093e\u0926 \u0930\u0916\u0947\u0902\u0964 \u0906\u092a \u092c\u093f\u0928\u093e \u0938\u093e\u0907\u0928 \u0907\u0928 \u0915\u093f\u090f \u092d\u0940 \u0907\u0938\u094d\u0924\u0947\u092e\u093e\u0932 \u0915\u0930 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964",
+          fullName: "\u092a\u0942\u0930\u093e \u0928\u093e\u092e",
+          email: "\u0908\u092e\u0947\u0932",
+          password: "\u092a\u093e\u0938\u0935\u0930\u094d\u0921",
+          continueGuest: "\u0917\u0947\u0938\u094d\u091f \u0915\u0947 \u0930\u0942\u092a \u092e\u0947\u0902 \u091c\u093e\u0930\u0940 \u0930\u0916\u0947\u0902",
+          historyTitle: "\u0906\u092a\u0915\u0940 \u092a\u093f\u091b\u0932\u0940 \u091c\u093e\u0902\u091a",
+          historyEmpty: "\u0905\u092d\u0940 \u0915\u094b\u0908 \u0938\u0947\u0935 \u0915\u0940 \u0917\u0908 \u091c\u093e\u0902\u091a \u0928\u0939\u0940\u0902 \u0939\u0948\u0964 \u0938\u093e\u0907\u0928 \u0907\u0928 \u0930\u0939\u0924\u0947 \u0939\u0941\u090f \u0906\u092a \u091c\u094b \u092d\u0940 \u092e\u0948\u0938\u0947\u091c \u091c\u093e\u0902\u091a\u0947\u0902\u0917\u0947, \u0935\u0939 \u092f\u0939\u093e\u0902 \u0926\u093f\u0916\u0947\u0917\u093e\u0964",
+          clearAll: "\u0938\u092c \u0939\u091f\u093e\u090f\u0902",
+          clearConfirm: "\u0915\u094d\u092f\u093e \u0906\u092a \u0938\u092d\u0940 \u0938\u0947\u0935 \u0915\u0940 \u0917\u0908 \u091c\u093e\u0902\u091a \u0939\u091f\u093e\u0928\u093e \u091a\u093e\u0939\u0924\u0947 \u0939\u0948\u0902?",
+          profileTitle: "\u0916\u093e\u0924\u093e \u0938\u0947\u091f\u093f\u0902\u0917\u094d\u0938",
+          displayName: "\u0928\u093e\u092e",
+          prefLang: "\u092a\u0938\u0902\u0926\u0940\u0926\u093e \u092d\u093e\u0937\u093e",
+          saveChanges: "\u092c\u0926\u0932\u093e\u0935 \u0938\u0947\u0935 \u0915\u0930\u0947\u0902",
+          changePwTitle: "\u092a\u093e\u0938\u0935\u0930\u094d\u0921 \u092c\u0926\u0932\u0947\u0902",
+          currentPw: "\u092e\u094c\u091c\u0942\u0926\u093e \u092a\u093e\u0938\u0935\u0930\u094d\u0921",
+          newPw: "\u0928\u092f\u093e \u092a\u093e\u0938\u0935\u0930\u094d\u0921",
+          updatePw: "\u092a\u093e\u0938\u0935\u0930\u094d\u0921 \u0905\u092a\u0921\u0947\u091f \u0915\u0930\u0947\u0902",
+          signOut: "\u0938\u093e\u0907\u0928 \u0906\u0909\u091f",
+          savedProfile: "\u092a\u094d\u0930\u094b\u092b\u093c\u093e\u0907\u0932 \u0905\u092a\u0921\u0947\u091f \u0939\u094b \u0917\u092f\u093e",
+          savedPw: "\u092a\u093e\u0938\u0935\u0930\u094d\u0921 \u092c\u0926\u0932 \u0917\u092f\u093e",
+          signedOut: "\u0938\u093e\u0907\u0928 \u0906\u0909\u091f \u0939\u094b \u0917\u090f",
+          welcomeBack: "\u0935\u093e\u092a\u0938 \u0938\u094d\u0935\u093e\u0917\u0924 \u0939\u0948",
+          accountCreated: "\u0916\u093e\u0924\u093e \u092c\u0928 \u0917\u092f\u093e"
+        },
+        home: {
+          howHeadingHtml: `\u092f\u0939 \u0915\u0948\u0938\u0947 <span class="hand-underline">\u0915\u093e\u092e${UNDERLINE_SVG}</span> \u0915\u0930\u0924\u093e \u0939\u0948`,
+          howT1: "\u092a\u0922\u093c\u0947\u0902 (Read)",
+          howD1: "\u0939\u092e \u092e\u0948\u0938\u0947\u091c, \u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f \u092f\u093e \u0935\u0949\u0907\u0938 \u0928\u094b\u091f \u092a\u0922\u093c\u0915\u0930 \u0932\u093f\u0902\u0915, \u092b\u093c\u094b\u0928 \u0928\u0902\u092c\u0930 \u0914\u0930 UPI ID \u0905\u0932\u0917 \u0915\u0930\u0924\u0947 \u0939\u0948\u0902\u0964",
+          howT2: "\u092a\u0930\u0916\u0947\u0902 (Judge)",
+          howD2: "\u0939\u092e \u0928\u0915\u0932\u0940 \u091c\u0932\u094d\u0926\u092c\u093e\u091c\u093c\u0940, APK \u0932\u093f\u0902\u0915 \u0914\u0930 OTP \u092f\u093e PIN \u092e\u093e\u0902\u0917\u0928\u0947 \u091c\u0948\u0938\u0947 \u0916\u0924\u0930\u094b\u0902 \u0915\u094b \u092a\u0939\u091a\u093e\u0928\u0924\u0947 \u0939\u0948\u0902\u0964",
+          howT3: "\u091c\u093e\u0902\u091a\u0947\u0902 (Check)",
+          howD3: "\u0939\u092e \u092d\u093e\u0930\u0924 \u092e\u0947\u0902 \u0924\u093e\u091c\u093e \u0930\u093f\u092a\u094b\u0930\u094d\u091f \u0916\u094b\u091c\u0924\u0947 \u0939\u0948\u0902 \u0915\u093f \u0915\u094d\u092f\u093e \u092f\u0939\u0940 \u0927\u094b\u0916\u093e\u0927\u0921\u093c\u0940 \u0905\u092d\u0940 \u091a\u0932 \u0930\u0939\u0940 \u0939\u0948\u0964",
+          howT4: "\u0915\u0926\u092e \u0909\u0920\u093e\u090f\u0902 (Act)",
+          howD4: "\u0906\u092a\u0915\u094b \u0938\u0930\u0932 \u0905\u0917\u0932\u0947 \u0915\u0926\u092e, 1930 \u0939\u0947\u0932\u094d\u092a\u0932\u093e\u0907\u0928 \u092c\u091f\u0928 \u0914\u0930 \u092a\u0930\u093f\u0935\u093e\u0930 \u0915\u094b \u092d\u0947\u091c\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u091a\u0947\u0924\u093e\u0935\u0928\u0940 \u092e\u093f\u0932\u0924\u0940 \u0939\u0948\u0964",
+          whyHeadingHtml: `\u0939\u092e\u0928\u0947 \u0907\u0938\u0947 <span class="hand-underline">\u0915\u094d\u092f\u094b\u0902${UNDERLINE_SVG}</span> \u092c\u0928\u093e\u092f\u093e`,
+          whyP1: "\u090f\u0915 \u092d\u0930\u094b\u0938\u0947\u092e\u0902\u0926 \u0926\u093f\u0916\u0928\u0947 \u0935\u093e\u0932\u093e \u0928\u0915\u0932\u0940 KYC \u092e\u0948\u0938\u0947\u091c \u092f\u093e \u091c\u0932\u094d\u0926\u092c\u093e\u091c\u093c\u0940 \u092e\u0947\u0902 \u0906\u092f\u093e \u0915\u0949\u0932 \u0915\u0941\u091b \u0939\u0940 \u092e\u093f\u0928\u091f\u094b\u0902 \u092e\u0947\u0902 \u092a\u0942\u0930\u0947 \u092a\u0930\u093f\u0935\u093e\u0930 \u0915\u0940 \u091c\u092e\u093e\u092a\u0942\u0902\u091c\u0940 \u0916\u093e\u0932\u0940 \u0915\u0930 \u0938\u0915\u0924\u093e \u0939\u0948\u0964 \u0920\u0917 \u092c\u0948\u0902\u0915, \u092c\u093f\u091c\u0932\u0940 \u0935\u093f\u092d\u093e\u0917 \u092f\u093e \u092a\u0941\u0932\u093f\u0938 \u0915\u0947 \u0928\u093e\u092e \u092a\u0930 \u0921\u0930\u093e\u0924\u0947 \u0939\u0948\u0902\u0964",
+          whyP2: "\u0907\u0938\u0915\u093e \u0938\u092c\u0938\u0947 \u091c\u093c\u094d\u092f\u093e\u0926\u093e \u0905\u0938\u0930 \u092e\u093e\u0924\u093e-\u092a\u093f\u0924\u093e, \u092c\u0941\u091c\u093c\u0941\u0930\u094d\u0917\u094b\u0902 \u0914\u0930 \u0938\u094d\u092e\u093e\u0930\u094d\u091f\u092b\u093c\u094b\u0928 \u0928\u092f\u093e-\u0928\u092f\u093e \u091a\u0932\u093e\u0928\u0947 \u0935\u093e\u0932\u0947 \u0932\u094b\u0917\u094b\u0902 \u092a\u0930 \u092a\u0921\u093c\u0924\u093e \u0939\u0948 \u2014 \u091c\u093f\u0928\u094d\u0939\u0947\u0902 \u0915\u093f\u0938\u0940 \u0932\u093f\u0902\u0915 \u092a\u0930 \u0915\u094d\u0932\u093f\u0915 \u0915\u0930\u0928\u0947 \u092f\u093e OTP \u092c\u0924\u093e\u0928\u0947 \u0938\u0947 \u092a\u0939\u0932\u0947 \u0938\u0930\u0932 \u092d\u093e\u0937\u093e \u092e\u0947\u0902 \u0938\u0939\u0940 \u0938\u0932\u093e\u0939 \u091a\u093e\u0939\u093f\u090f\u0964",
+          whySmsMeta: "SMS \u00b7 \u0909\u0926\u093e\u0939\u0930\u0923",
+          whyExample: "\u0909\u0926\u093e\u0939\u0930\u0923",
+          whyNote: "\u0905\u0938\u0932\u0940 \u092c\u0948\u0902\u0915 \u0915\u092d\u0940 APK \u092b\u093c\u093e\u0907\u0932 \u0928\u0939\u0940\u0902 \u092d\u0947\u091c\u0924\u0947 \u0914\u0930 \u0928 OTP \u092e\u093e\u0902\u0917\u0924\u0947 \u0939\u0948\u0902\u0964 \u0907\u0938 \u092e\u0948\u0938\u0947\u091c \u0915\u094b \u0921\u093f\u0932\u0940\u091f \u0915\u0930\u0947\u0902\u0964",
+          insideHeading: "\u0907\u0938\u092e\u0947\u0902 \u0915\u094d\u092f\u093e \u0939\u0948",
+          inT1: "\u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f, \u091f\u0947\u0915\u094d\u0938\u094d\u091f \u0914\u0930 \u0935\u0949\u0907\u0938 \u0928\u094b\u091f",
+          inD1: "SMS \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u0947\u0902, \u0935\u0949\u091f\u094d\u0938\u0910\u092a \u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f \u0932\u0917\u093e\u090f\u0902 \u092f\u093e \u0938\u0902\u0926\u093f\u0917\u094d\u0927 \u0906\u0935\u093e\u091c\u093c \u0930\u093f\u0915\u0949\u0930\u094d\u0921 \u0915\u0930\u0947\u0902\u0964",
+          inT2: "\u0939\u093f\u0902\u0926\u0940, \u092e\u0930\u093e\u0920\u0940 \u0914\u0930 \u0905\u0902\u0917\u094d\u0930\u0947\u091c\u093c\u0940",
+          inD2: "\u0939\u0930 \u091c\u0935\u093e\u092c, \u091a\u0947\u0924\u093e\u0935\u0928\u0940 \u0914\u0930 \u0938\u0932\u093e\u0939 \u0906\u0938\u093e\u0928 \u0930\u094b\u091c\u093c\u092e\u0930\u094d\u0930\u093e \u0915\u0940 \u092d\u093e\u0937\u093e \u092e\u0947\u0902 \u0939\u094b\u0924\u0940 \u0939\u0948, \u091c\u093f\u0938\u0947 \u0906\u092a \u0915\u092d\u0940 \u092d\u0940 \u092c\u0926\u0932 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964",
+          inT3: "\u0924\u093e\u091c\u093e \u0927\u094b\u0916\u093e\u0927\u0921\u093c\u0940 \u0930\u093f\u092a\u094b\u0930\u094d\u091f \u0938\u0947 \u0932\u093e\u0907\u0935 \u091c\u093e\u0902\u091a",
+          inD3: "\u092e\u094c\u091c\u0942\u0926\u093e \u0938\u093e\u0907\u092c\u0930 \u0915\u094d\u0930\u093e\u0907\u092e \u0905\u0932\u0930\u094d\u091f \u0914\u0930 \u0916\u092c\u0930\u094b\u0902 \u0938\u0947 \u092e\u093f\u0932\u093e\u0928 \u0915\u0930\u0924\u093e \u0939\u0948 \u0914\u0930 \u0938\u094d\u0930\u094b\u0924 \u0926\u093f\u0916\u093e\u0924\u093e \u0939\u0948\u0964",
+          inT4: "\u092a\u0930\u093f\u0935\u093e\u0930 \u0915\u0947 \u0932\u093f\u090f \u0935\u0949\u091f\u094d\u0938\u0910\u092a \u091a\u0947\u0924\u093e\u0935\u0928\u0940",
+          inD4: "\u090f\u0915 \u091f\u0948\u092a \u092e\u0947\u0902 \u091b\u094b\u091f\u093e \u0938\u093e\u0935\u0927\u093e\u0928\u0940 \u092e\u0948\u0938\u0947\u091c \u0924\u0948\u092f\u093e\u0930 \u0939\u094b\u0924\u093e \u0939\u0948 \u091c\u093f\u0938\u0947 \u0906\u092a \u092a\u0930\u093f\u0935\u093e\u0930 \u0915\u0947 \u0917\u094d\u0930\u0941\u092a \u092e\u0947\u0902 \u092d\u0947\u091c \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964",
+          inT5: "\u0915\u0941\u091b \u092d\u0940 \u0938\u094d\u091f\u094b\u0930 \u0928\u0939\u0940\u0902 \u0939\u094b\u0924\u093e",
+          inD5: "\u092c\u093f\u0928\u093e \u0916\u093e\u0924\u093e \u092c\u0928\u093e\u090f \u0917\u0947\u0938\u094d\u091f \u0915\u0947 \u0930\u0942\u092a \u092e\u0947\u0902 \u0907\u0938\u094d\u0924\u0947\u092e\u093e\u0932 \u0915\u0930\u0947\u0902 \u2014 \u0906\u092a\u0915\u0947 \u092e\u0948\u0938\u0947\u091c \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0915\u093f\u090f \u091c\u093e\u0924\u0947\u0964",
+          ctaHeading: "\u0915\u094b\u0908 \u0910\u0938\u093e \u092e\u0948\u0938\u0947\u091c \u0906\u092f\u093e \u0939\u0948 \u091c\u093f\u0938 \u092a\u0930 \u0936\u0915 \u0939\u0948?",
+          ctaBtn: "\u0905\u092d\u0940 \u092e\u0948\u0938\u0947\u091c \u091c\u093e\u0902\u091a\u0947\u0902",
+          footerAbout: "\u0939\u092e\u093e\u0930\u0947 \u092c\u093e\u0930\u0947 \u092e\u0947\u0902",
+          footerGithub: "GitHub",
+          footerCredit: "Gemini 4 Sprints, \u092a\u0941\u0923\u0947 \u0915\u0947 \u0932\u093f\u090f \u091c\u093c\u0948\u0928\u092c \u0936\u0947\u0916 \u0926\u094d\u0935\u093e\u0930\u093e \u0928\u093f\u0930\u094d\u092e\u093f\u0924"
+        },
+        tools: {
+          readAloud: "\u0938\u0941\u0928\u0947\u0902",
+          stopReading: "\u0930\u094b\u0915\u0947\u0902",
+          alreadyClicked: "\u092e\u0948\u0902\u0928\u0947 \u092a\u0939\u0932\u0947 \u0939\u0940 \u0915\u094d\u0932\u093f\u0915 \u092f\u093e \u092d\u0941\u0917\u0924\u093e\u0928 \u0915\u0930 \u0926\u093f\u092f\u093e",
+          prepareReport: "\u092e\u0947\u0930\u0940 \u0930\u093f\u092a\u094b\u0930\u094d\u091f \u0924\u0948\u092f\u093e\u0930 \u0915\u0930\u0947\u0902",
+          complaintTitle: "\u0915\u0949\u092a\u0940 \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0936\u093f\u0915\u093e\u092f\u0924",
+          copyComplaint: "\u0915\u0949\u092a\u0940 \u0915\u0930\u0947\u0902",
+          openPortal: "cybercrime.gov.in \u0916\u094b\u0932\u0947\u0902",
+          complaintPrivacy: "\u0915\u0941\u091b \u092d\u0940 \u0938\u094d\u091f\u094b\u0930 \u0928\u0939\u0940\u0902 \u0939\u094b\u0924\u093e\u0964 \u0906\u092a \u0907\u0938\u0947 \u0938\u0940\u0927\u0947 \u092a\u094b\u0930\u094d\u091f\u0932 \u092e\u0947\u0902 \u092a\u0947\u0938\u094d\u091f \u0915\u0930 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964",
+          langLabel: "\u0939\u093f\u0902\u0926\u0940",
+          recBack: "\u0930\u093f\u091c\u093c\u0932\u094d\u091f \u092a\u0930 \u0935\u093e\u092a\u0938 \u091c\u093e\u090f\u0902",
+          recTitle: "\u0918\u092c\u0930\u093e\u090f\u0902 \u0928\u0939\u0940\u0902\u0964 \u091a\u0932\u093f\u090f \u090f\u0915-\u090f\u0915 \u0915\u0926\u092e \u0938\u0947 \u0907\u0938\u0947 \u0938\u0902\u092d\u093e\u0932\u0924\u0947 \u0939\u0948\u0902\u0964",
+          recSub: "\u0906\u092a \u0905\u0915\u0947\u0932\u0947 \u0928\u0939\u0940\u0902 \u0939\u0948\u0902\u0964 \u0905\u092d\u0940 \u0936\u093e\u0902\u0924 \u0930\u0939\u0915\u0930 \u0938\u0939\u0940 \u0915\u0926\u092e \u0909\u0920\u093e\u0928\u093e \u0938\u092c\u0938\u0947 \u091c\u093c\u094d\u092f\u093e\u0926\u093e \u092e\u0926\u0926 \u0915\u0930\u0924\u093e \u0939\u0948\u0964 \u091c\u0948\u0938\u0947-\u091c\u0948\u0938\u0947 \u0915\u0930\u0947\u0902, \u091f\u093f\u0915 \u0932\u0917\u093e\u0924\u0947 \u091c\u093e\u090f\u0902\u0964",
+          recT1: "1. \u0905\u092d\u0940 1930 \u092a\u0930 \u0915\u0949\u0932 \u0915\u0930\u0947\u0902",
+          recD1: "\u092a\u0939\u0932\u093e \u0918\u0902\u091f\u093e \u0938\u092c\u0938\u0947 \u0905\u0939\u092e \u0939\u094b\u0924\u093e \u0939\u0948\u0964 \u0924\u0941\u0930\u0902\u0924 \u0939\u0947\u0932\u094d\u092a\u0932\u093e\u0907\u0928 \u092a\u0930 \u0915\u0949\u0932 \u0915\u0930\u0928\u0947 \u0938\u0947 \u092c\u0948\u0902\u0915 \u092a\u0948\u0938\u0947 \u0930\u094b\u0915 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964",
+          recCall: "1930 \u092a\u0930 \u0915\u0949\u0932 \u0915\u0930\u0947\u0902",
+          recT2: "2. \u0905\u092a\u0928\u0947 \u092c\u0948\u0902\u0915 \u0915\u094b \u0915\u0949\u0932 \u0915\u0930\u0947\u0902 \u0914\u0930 \u0915\u093e\u0930\u094d\u0921 \u092f\u093e UPI \u092c\u094d\u0932\u0949\u0915 \u0915\u0930\u0935\u093e\u090f\u0902",
+          recD2: "\u0915\u093e\u0930\u094d\u0921 \u0915\u0947 \u092a\u0940\u091b\u0947 \u0932\u093f\u0916\u0947 \u0928\u0902\u092c\u0930 \u092f\u093e \u0905\u0938\u0932\u0940 \u092c\u0948\u0902\u0915 \u0910\u092a \u0938\u0947 \u0915\u093e\u0930\u094d\u0921, UPI \u092f\u093e \u0916\u093e\u0924\u093e \u092c\u0902\u0926 \u0915\u0930\u0935\u093e\u090f\u0902\u0964",
+          recT3: "3. \u092a\u093e\u0938\u0935\u0930\u094d\u0921 \u092c\u0926\u0932\u0947\u0902 \u0914\u0930 \u0926\u0942\u0938\u0930\u0947 \u0921\u093f\u0935\u093e\u0907\u0938 \u0938\u0947 \u0932\u0949\u0917 \u0906\u0909\u091f \u0915\u0930\u0947\u0902",
+          recD3: "\u092c\u0948\u0902\u0915\u093f\u0902\u0917, UPI \u0914\u0930 \u0908\u092e\u0947\u0932 \u0915\u093e \u092a\u093e\u0938\u0935\u0930\u094d\u0921 \u092c\u0926\u0932\u0947\u0902\u0964 \u0905\u0917\u0930 \u0915\u094b\u0908 \u0905\u0902\u091c\u093e\u0928 \u0910\u092a \u092f\u093e APK \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0915\u093f\u092f\u093e \u0939\u0948, \u0924\u094b \u0905\u092d\u0940 \u0939\u091f\u093e\u090f\u0902\u0964",
+          recT4: "4. \u092e\u0948\u0938\u0947\u091c \u0914\u0930 \u092d\u0941\u0917\u0924\u093e\u0928 \u0915\u093e \u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f \u0932\u0947\u0902",
+          recD4: "\u0915\u0941\u091b \u092d\u0940 \u0921\u093f\u0932\u0940\u091f \u0915\u0930\u0928\u0947 \u0938\u0947 \u092a\u0939\u0932\u0947 \u091a\u0948\u091f, \u0928\u0902\u092c\u0930, \u091f\u094d\u0930\u093e\u0902\u091c\u093c\u0948\u0915\u094d\u0936\u0928 ID (UTR), \u092c\u0948\u0902\u0915 SMS \u0914\u0930 \u0930\u093e\u0936\u093f \u0915\u093e \u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f \u0938\u0902\u092d\u093e\u0932 \u0932\u0947\u0902\u0964",
+          recT5: "5. cybercrime.gov.in \u092a\u0930 \u0936\u093f\u0915\u093e\u092f\u0924 \u0926\u0930\u094d\u091c \u0915\u0930\u0947\u0902",
+          recD5: "\u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f \u0914\u0930 \u091f\u094d\u0930\u093e\u0902\u091c\u093c\u0948\u0915\u094d\u0936\u0928 ID \u0915\u0947 \u0938\u093e\u0925 \u0911\u0928\u0932\u093e\u0907\u0928 \u0936\u093f\u0915\u093e\u092f\u0924 \u0926\u0930\u094d\u091c \u0915\u0930\u0947\u0902 \u0924\u093e\u0915\u093f \u0906\u092a\u0915\u094b \u0936\u093f\u0915\u093e\u092f\u0924 \u0928\u0902\u092c\u0930 \u092e\u093f\u0932 \u0938\u0915\u0947\u0964",
+          recPortal: "cybercrime.gov.in \u0916\u094b\u0932\u0947\u0902",
+          cHeader: "\u0938\u093e\u0907\u092c\u0930 \u0915\u094d\u0930\u093e\u0907\u092e \u0936\u093f\u0915\u093e\u092f\u0924 \u0921\u094d\u0930\u093e\u092b\u094d\u091f",
+          cDate: "\u0924\u093e\u0930\u0940\u0916",
+          cSender: "\u092d\u0947\u091c\u0928\u0947 \u0935\u093e\u0932\u093e / \u0928\u0902\u092c\u0930",
+          cNotShown: "\u0909\u092a\u0932\u092c\u094d\u0927 \u0928\u0939\u0940\u0902",
+          cScamType: "\u0938\u0902\u0926\u093f\u0917\u094d\u0927 \u0927\u094b\u0916\u093e\u0927\u0921\u093c\u0940 \u0915\u093e \u092a\u094d\u0930\u0915\u093e\u0930",
+          cLinks: "\u0932\u093f\u0902\u0915",
+          cPhones: "\u092b\u093c\u094b\u0928 \u0928\u0902\u092c\u0930",
+          cUpi: "UPI ID",
+          cAmounts: "\u0930\u093e\u0936\u093f",
+          cSummary: "\u0938\u093e\u0930\u093e\u0902\u0936",
+          cMessage: "\u0938\u0902\u0926\u093f\u0917\u094d\u0927 \u092e\u0948\u0938\u0947\u091c"
         }
       },
       mr: {
@@ -2016,17 +4101,131 @@
         errEmpty: "\u0906\u0927\u0940 \u092e\u0947\u0938\u0947\u091c \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u093e, \u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f \u091c\u094b\u0921\u093e \u0915\u093f\u0902\u0935\u093e \u0906\u0935\u093e\u091c \u0930\u0947\u0915\u0949\u0930\u094d\u0921 \u0915\u0930\u093e.",
         errSize: "\u092b\u093e\u0907\u0932 5 MB \u092a\u0947\u0915\u094d\u0937\u093e \u092e\u094b\u0920\u0940 \u0906\u0939\u0947. \u0915\u0943\u092a\u092f\u093e \u0932\u0939\u093e\u0928 \u092b\u093e\u0907\u0932 \u0928\u093f\u0935\u0921\u093e.",
         errMic: "\u092e\u093e\u0907\u0915\u091a\u0940 \u092a\u0930\u0935\u093e\u0928\u0917\u0940 \u092e\u093f\u0933\u093e\u0932\u0940 \u0928\u093e\u0939\u0940. \u0924\u0941\u092e\u094d\u0939\u0940 \u0911\u0921\u093f\u0913 \u092b\u093e\u0907\u0932 \u0905\u092a\u0932\u094b\u0921 \u0915\u0930\u0942 \u0936\u0915\u0924\u093e.",
+        errTranslate: "\u0938\u0927\u094d\u092f\u093e \u092d\u093e\u0937\u093e\u0902\u0924\u0930 \u091d\u093e\u0932\u0947 \u0928\u093e\u0939\u0940. \u0906\u0927\u0940\u091a\u0940 \u092d\u093e\u0937\u093e \u0926\u093e\u0916\u0935\u0924 \u0906\u0939\u094b\u0924.",
+        copyFallback: "\u0935\u0930\u0940\u0932 \u092e\u0947\u0938\u0947\u091c \u0928\u093f\u0935\u0921\u0942\u0928 \u0915\u0949\u092a\u0940 \u0915\u0930\u093e",
+        sourcesLabel: "\u0938\u094d\u0930\u094b\u0924",
         noSources: "\u0924\u093e\u091c\u094d\u092f\u093e \u0924\u0915\u094d\u0930\u093e\u0930\u0940 \u0906\u0922\u0933\u0932\u094d\u092f\u093e \u0928\u093e\u0939\u0940\u0924, \u092a\u0923 \u0939\u093e \u092a\u0945\u091f\u0930\u094d\u0928 \u092a\u094d\u0930\u091a\u0932\u093f\u0924 \u092b\u0938\u0935\u0923\u0941\u0915\u0940\u0936\u0940 \u091c\u0941\u0933\u0924\u094b.",
         checkStatus: {
-          reported: "\u0938\u0927\u094d\u092f\u093e \u0928\u094b\u0902\u0926\u0935\u0932\u0947\u0932\u0947",
+          reported: "\u0924\u0915\u094d\u0930\u093e\u0930 \u0928\u094b\u0902\u0926\u0935\u0932\u0940 \u0906\u0939\u0947",
           not_found: "\u0928\u094b\u0902\u0926 \u0906\u0922\u0933\u0932\u0940 \u0928\u093e\u0939\u0940",
           unclear: "\u0905\u0938\u094d\u092a\u0937\u094d\u091f"
+        },
+        scamTypes: {
+          "KYC/bank block": "\u0915\u0947\u0935\u093e\u092f\u0938\u0940 / \u092c\u0901\u0915 \u0916\u093e\u0924\u0947 \u092c\u094d\u0932\u0949\u0915",
+          "UPI collect request": "\u092f\u0942\u092a\u0940\u0906\u092f \u0915\u0932\u0947\u0915\u094d\u091f \u0930\u093f\u0915\u094d\u0935\u0947\u0938\u094d\u091f",
+          "Fake job/task": "\u092c\u0928\u093e\u0935\u091f \u0928\u094b\u0915\u0930\u0940 / \u091f\u093e\u0938\u094d\u0915",
+          "Lottery/prize": "\u0932\u0949\u091f\u0930\u0940 / \u092c\u0915\u094d\u0937\u0940\u0938",
+          "Courier/customs": "\u0915\u0941\u0930\u093f\u0905\u0930 / \u0915\u0938\u094d\u091f\u092e \u092a\u093e\u0930\u094d\u0938\u0932",
+          "Electricity bill": "\u0935\u0940\u091c \u092c\u093f\u0932",
+          "Investment/crypto": "\u0917\u0941\u0902\u0924\u0935\u0923\u0942\u0915 / \u0915\u094d\u0930\u093f\u092a\u094d\u091f\u094b",
+          "Loan app": "\u0932\u094b\u0928 \u0905\u0945\u092a",
+          "Digital arrest": "\u0921\u093f\u091c\u093f\u091f\u0932 \u0905\u0930\u0947\u0938\u094d\u091f",
+          "Other": "\u0907\u0924\u0930"
         },
         verdicts: {
           SCAM: "\u092b\u0938\u0935\u0923\u0942\u0915 (SCAM)",
           LIKELY_SCAM: "\u0938\u0902\u092d\u093e\u0935\u094d\u092f \u092b\u0938\u0935\u0923\u0942\u0915",
           SUSPICIOUS: "\u0938\u0902\u0936\u092f\u093e\u0938\u094d\u092a\u0926",
           LIKELY_SAFE: "\u0938\u0941\u0930\u0915\u094d\u0937\u093f\u0924 \u0926\u093f\u0938\u0924\u0947"
+        },
+        auth: {
+          signIn: "\u0938\u093e\u0907\u0928 \u0907\u0928",
+          createAccount: "\u0916\u093e\u0924\u0947 \u0924\u092f\u093e\u0930 \u0915\u0930\u093e",
+          historyBtn: "\u0907\u0924\u093f\u0939\u093e\u0938",
+          modalTitle: "\u0924\u0941\u092e\u091a\u0947 Scam Radar \u0916\u093e\u0924\u0947",
+          modalSub: "\u0924\u0941\u092e\u091a\u094d\u092f\u093e \u0924\u092a\u093e\u0938\u0923\u094d\u092f\u093e \u0938\u093e\u0920\u0935\u093e \u0906\u0923\u093f \u0906\u0935\u0921\u0924\u0940 \u092d\u093e\u0937\u093e \u0932\u0915\u094d\u0937\u093e\u0924 \u0920\u0947\u0935\u093e. \u0924\u0941\u092e\u094d\u0939\u0940 \u0917\u0947\u0938\u094d\u091f \u092e\u094d\u0939\u0923\u0942\u0928\u0939\u0940 \u0935\u093e\u092a\u0930 \u0915\u0930\u0942 \u0936\u0915\u0924\u093e.",
+          fullName: "\u092a\u0942\u0930\u094d\u0923 \u0928\u093e\u0935",
+          email: "\u0908\u092e\u0947\u0932",
+          password: "\u092a\u093e\u0938\u0935\u0930\u094d\u0921",
+          continueGuest: "\u0917\u0947\u0938\u094d\u091f \u092e\u094d\u0939\u0923\u0942\u0928 \u092a\u0941\u0922\u0947 \u091c\u093e",
+          historyTitle: "\u0924\u0941\u092e\u091a\u094d\u092f\u093e \u092e\u093e\u0917\u0940\u0932 \u0924\u092a\u093e\u0938\u0923\u094d\u092f\u093e",
+          historyEmpty: "\u0905\u091c\u0942\u0928 \u0915\u094b\u0923\u0924\u0940\u0939\u0940 \u0924\u092a\u093e\u0938\u0923\u0940 \u0938\u093e\u0920\u0935\u0932\u0947\u0932\u0940 \u0928\u093e\u0939\u0940. \u0938\u093e\u0907\u0928 \u0907\u0928 \u0905\u0938\u0924\u093e\u0928\u093e \u0924\u092a\u093e\u0938\u0932\u0947\u0932\u0947 \u092e\u0947\u0938\u0947\u091c \u0907\u0925\u0947 \u0926\u093f\u0938\u0924\u0940\u0932.",
+          clearAll: "\u0938\u0930\u094d\u0935 \u0939\u091f\u0935\u093e",
+          clearConfirm: "\u0924\u0941\u092e\u091a\u094d\u092f\u093e \u0907\u0924\u093f\u0939\u093e\u0938\u093e\u0924\u0940\u0932 \u0938\u0930\u094d\u0935 \u0924\u092a\u093e\u0938\u0923\u094d\u092f\u093e \u0939\u091f\u0935\u093e\u092f\u091a\u094d\u092f\u093e \u0915\u093e?",
+          profileTitle: "\u0916\u093e\u0924\u0947 \u0938\u0947\u091f\u093f\u0902\u0917\u094d\u091c",
+          displayName: "\u0928\u093e\u0935",
+          prefLang: "\u0906\u0935\u0921\u0924\u0940 \u092d\u093e\u0937\u093e",
+          saveChanges: "\u092c\u0926\u0932 \u0938\u093e\u0920\u0935\u093e",
+          changePwTitle: "\u092a\u093e\u0938\u0935\u0930\u094d\u0921 \u092c\u0926\u0932\u093e",
+          currentPw: "\u0938\u0927\u094d\u092f\u093e\u091a\u093e \u092a\u093e\u0938\u0935\u0930\u094d\u0921",
+          newPw: "\u0928\u0935\u0940\u0928 \u092a\u093e\u0938\u0935\u0930\u094d\u0921",
+          updatePw: "\u092a\u093e\u0938\u0935\u0930\u094d\u0921 \u0905\u092a\u0921\u0947\u091f \u0915\u0930\u093e",
+          signOut: "\u0938\u093e\u0907\u0928 \u0906\u0909\u091f",
+          savedProfile: "\u092a\u094d\u0930\u094b\u092b\u093e\u0907\u0932 \u0905\u092a\u0921\u0947\u091f \u091d\u093e\u0932\u0947",
+          savedPw: "\u092a\u093e\u0938\u0935\u0930\u094d\u0921 \u092c\u0926\u0932\u0932\u093e",
+          signedOut: "\u0938\u093e\u0907\u0928 \u0906\u0909\u091f \u091d\u093e\u0932\u0947",
+          welcomeBack: "\u092a\u0941\u0928\u094d\u0939\u093e \u0938\u094d\u0935\u093e\u0917\u0924 \u0906\u0939\u0947",
+          accountCreated: "\u0916\u093e\u0924\u0947 \u0924\u092f\u093e\u0930 \u091d\u093e\u0932\u0947"
+        },
+        home: {
+          howHeadingHtml: `\u0939\u0947 \u0915\u0938\u0947 <span class="hand-underline">\u0915\u093e\u092e${UNDERLINE_SVG}</span> \u0915\u0930\u0924\u0947`,
+          howT1: "\u0935\u093e\u091a\u093e (Read)",
+          howD1: "\u0906\u092e\u094d\u0939\u0940 \u092e\u0947\u0938\u0947\u091c, \u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f \u0915\u093f\u0902\u0935\u093e \u0935\u094d\u0939\u0949\u0907\u0938 \u0928\u094b\u091f \u0935\u093e\u091a\u0942\u0928 \u0932\u093f\u0902\u0915\u094d\u0938, \u092b\u094b\u0928 \u0928\u0902\u092c\u0930 \u0906\u0923\u093f UPI ID \u0935\u0947\u0917\u0933\u0947 \u0915\u0930\u0924\u094b.",
+          howT2: "\u0913\u0933\u0916\u093e (Judge)",
+          howD2: "\u0916\u094b\u091f\u0940 \u0918\u093e\u0908, APK \u0932\u093f\u0902\u0915\u094d\u0938 \u0906\u0923\u093f OTP \u0915\u093f\u0902\u0935\u093e PIN \u092e\u093e\u0917\u0923\u093e\u0930\u0947 \u092b\u0938\u0935\u0947 \u0938\u093e\u092a\u0933\u0947 \u0906\u092e\u094d\u0939\u0940 \u0932\u0917\u0947\u091a \u0913\u0933\u0916\u0924\u094b.",
+          howT3: "\u0924\u092a\u093e\u0938\u093e (Check)",
+          howD3: "\u0939\u093e\u091a \u092b\u0938\u0935\u0923\u0941\u0915\u0940\u091a\u093e \u092a\u094d\u0930\u0915\u093e\u0930 \u0915\u093f\u0902\u0935\u093e \u0928\u0902\u092c\u0930 \u0938\u0927\u094d\u092f\u093e \u092d\u093e\u0930\u0924\u093e\u0924 \u0938\u0915\u094d\u0930\u093f\u092f \u0906\u0939\u0947 \u0915\u093e \u0939\u0947 \u0906\u092e\u094d\u0939\u0940 \u0924\u093e\u091c\u094d\u092f\u093e \u0924\u0915\u094d\u0930\u093e\u0930\u0940\u0902\u092e\u0927\u094d\u092f\u0947 \u0936\u094b\u0927\u0924\u094b.",
+          howT4: "\u0915\u0943\u0924\u0940 \u0915\u0930\u093e (Act)",
+          howD4: "\u0924\u0941\u092e\u094d\u0939\u093e\u0932\u093e \u0938\u094b\u092a\u0940 \u092a\u0941\u0922\u0940\u0932 \u092a\u093e\u0935\u0932\u0947, 1930 \u0939\u0947\u0932\u094d\u092a\u0932\u093e\u0907\u0928 \u092c\u091f\u0923 \u0906\u0923\u093f \u0915\u0941\u091f\u0941\u0902\u092c\u093e\u0932\u093e \u092a\u093e\u0920\u0935\u0923\u094d\u092f\u093e\u0938\u093e\u0920\u0940 \u0907\u0936\u093e\u0930\u093e \u092e\u0947\u0938\u0947\u091c \u092e\u093f\u0933\u0924\u094b.",
+          whyHeadingHtml: `\u0906\u092e\u094d\u0939\u0940 \u0939\u0947 <span class="hand-underline">\u0915\u093e${UNDERLINE_SVG}</span> \u092c\u0928\u0935\u0932\u0947`,
+          whyP1: "\u0916\u0930\u093e \u0935\u093e\u091f\u0923\u093e\u0930\u093e \u090f\u0915 \u092c\u0928\u093e\u0935\u091f KYC \u092e\u0947\u0938\u0947\u091c \u0915\u093f\u0902\u0935\u093e \u0918\u093e\u0908\u091a\u093e \u0915\u0949\u0932 \u0915\u093e\u0939\u0940 \u092e\u093f\u0928\u093f\u091f\u093e\u0902\u0924 \u0938\u0902\u092a\u0942\u0930\u094d\u0923 \u0915\u0941\u091f\u0941\u0902\u092c\u093e\u091a\u0940 \u092c\u091a\u0924 \u0938\u0902\u092a\u0935\u0942 \u0936\u0915\u0924\u094b. \u092b\u0938\u0935\u0923\u093e\u0930\u0947 \u092c\u0901\u0915, \u0935\u0940\u091c \u092e\u0902\u0921\u0933 \u0915\u093f\u0902\u0935\u093e \u092a\u094b\u0932\u093f\u0938\u093e\u0902\u091a\u094d\u092f\u093e \u0928\u093e\u0935\u093e\u0928\u0947 \u092d\u0940\u0924\u0940 \u0918\u093e\u0932\u0924\u093e\u0924.",
+          whyP2: "\u092f\u093e\u091a\u093e \u0938\u0930\u094d\u0935\u093e\u0924 \u091c\u093e\u0938\u094d\u0924 \u092b\u091f\u0915\u093e \u0906\u0908-\u0935\u0921\u0940\u0932, \u091c\u094d\u092f\u0947\u0937\u094d\u0920 \u0928\u093e\u0917\u0930\u093f\u0915 \u0906\u0923\u093f \u0938\u094d\u092e\u093e\u0930\u094d\u091f\u092b\u094b\u0928 \u0928\u0935\u094d\u092f\u093e\u0928\u0947 \u0935\u093e\u092a\u0930\u0923\u093e\u0931\u094d\u092f\u093e\u0902\u0928\u093e \u092c\u0938\u0924\u094b \u2014 \u091c\u094d\u092f\u093e\u0902\u0928\u093e \u0932\u093f\u0902\u0915\u0935\u0930 \u0915\u094d\u0932\u093f\u0915 \u0915\u0930\u0923\u094d\u092f\u093e\u092a\u0942\u0930\u094d\u0935\u0940 \u0915\u093f\u0902\u0935\u093e OTP \u0926\u0947\u0923\u094d\u092f\u093e\u092a\u0942\u0930\u094d\u0935\u0940 \u0938\u094b\u092a\u094d\u092f\u093e \u092d\u093e\u0937\u0947\u0924 \u092f\u094b\u0917\u094d\u092f \u0938\u0932\u094d\u0932\u093e \u0939\u0935\u093e \u0905\u0938\u0924\u094b.",
+          whySmsMeta: "SMS \u00b7 \u0909\u0926\u093e\u0939\u0930\u0923",
+          whyExample: "\u0909\u0926\u093e\u0939\u0930\u0923",
+          whyNote: "\u0916\u0931\u094d\u092f\u093e \u092c\u0901\u0915\u093e \u0915\u0927\u0940\u0939\u0940 APK \u092b\u093e\u0907\u0932 \u092a\u093e\u0920\u0935\u0924 \u0928\u093e\u0939\u0940\u0924 \u0915\u093f\u0902\u0935\u093e OTP \u092e\u093e\u0917\u0924 \u0928\u093e\u0939\u0940\u0924. \u0939\u093e \u092e\u0947\u0938\u0947\u091c \u0921\u093f\u0932\u0940\u091f \u0915\u0930\u093e.",
+          insideHeading: "\u092f\u093e\u0924 \u0915\u093e\u092f \u0906\u0939\u0947",
+          inT1: "\u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f, \u091f\u0947\u0915\u094d\u0938\u094d\u091f \u0906\u0923\u093f \u0935\u094d\u0939\u0949\u0907\u0938 \u0928\u094b\u091f\u094d\u0938",
+          inD1: "SMS \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u093e, \u0935\u094d\u0939\u0949\u091f\u094d\u0938\u0905\u0945\u092a \u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f \u091c\u094b\u0921\u093e \u0915\u093f\u0902\u0935\u093e \u0938\u0902\u0936\u092f\u093e\u0938\u094d\u092a\u0926 \u0906\u0935\u093e\u091c \u0930\u0947\u0915\u0949\u0930\u094d\u0921 \u0915\u0930\u093e.",
+          inT2: "\u0939\u093f\u0902\u0926\u0940, \u092e\u0930\u093e\u0920\u0940 \u0906\u0923\u093f \u0907\u0902\u0917\u094d\u0930\u091c\u0940",
+          inD2: "\u092a\u094d\u0930\u0924\u094d\u092f\u0947\u0915 \u0938\u094d\u092a\u0937\u094d\u091f\u0940\u0915\u0930\u0923, \u0907\u0936\u093e\u0930\u093e \u0906\u0923\u093f \u0938\u0932\u094d\u0932\u093e \u0938\u094b\u092a\u094d\u092f\u093e \u0930\u094b\u091c\u091a\u094d\u092f\u093e \u092d\u093e\u0937\u0947\u0924 \u092e\u093f\u0933\u0924\u094b \u0906\u0923\u093f \u0915\u0927\u0940\u0939\u0940 \u092c\u0926\u0932\u0924\u093e \u092f\u0947\u0924\u094b.",
+          inT3: "\u0924\u093e\u091c\u094d\u092f\u093e \u092b\u0938\u0935\u0923\u0942\u0915 \u0924\u0915\u094d\u0930\u093e\u0930\u0940\u0902\u0936\u0940 \u0932\u093e\u0907\u0935\u094d\u0939 \u0924\u092a\u093e\u0938\u0923\u0940",
+          inD3: "\u0938\u0927\u094d\u092f\u093e\u091a\u094d\u092f\u093e \u0938\u093e\u092f\u092c\u0930 \u0917\u0941\u0928\u094d\u0939\u094d\u092f\u093e\u0902\u091a\u094d\u092f\u093e \u0907\u0936\u093e\u0931\u094d\u092f\u093e\u0902\u0936\u0940 \u0906\u0923\u093f \u092c\u093e\u0924\u092e\u094d\u092f\u093e\u0902\u0936\u0940 \u0924\u092a\u093e\u0938\u0923\u0940 \u0915\u0930\u0942\u0928 \u0938\u094d\u0930\u094b\u0924 \u0926\u093e\u0916\u0935\u0924\u094b.",
+          inT4: "\u0915\u0941\u091f\u0941\u0902\u092c\u093e\u0938\u093e\u0920\u0940 \u0935\u094d\u0939\u0949\u091f\u094d\u0938\u0905\u0945\u092a \u0907\u0936\u093e\u0930\u093e",
+          inD4: "\u090f\u0915\u093e \u091f\u0945\u092a\u092e\u0927\u094d\u092f\u0947 \u0932\u0939\u093e\u0928 \u0938\u093e\u0935\u0927\u093e\u0928\u0924\u093e \u092e\u0947\u0938\u0947\u091c \u0924\u092f\u093e\u0930 \u0939\u094b\u0924\u094b \u091c\u094b \u0924\u0941\u092e\u094d\u0939\u0940 \u0915\u0941\u091f\u0941\u0902\u092c\u093e\u091a\u094d\u092f\u093e \u0917\u094d\u0930\u0941\u092a\u0935\u0930 \u092a\u093e\u0920\u0935\u0942 \u0936\u0915\u0924\u093e.",
+          inT5: "\u0915\u093e\u0939\u0940\u0939\u0940 \u0938\u093e\u0920\u0935\u0932\u0947 \u091c\u093e\u0924 \u0928\u093e\u0939\u0940",
+          inD5: "\u0916\u093e\u0924\u0947 \u0928 \u092c\u0928\u0935\u0924\u093e \u0917\u0947\u0938\u094d\u091f \u092e\u094d\u0939\u0923\u0942\u0928 \u0935\u093e\u092a\u0930\u093e \u2014 \u0924\u0941\u092e\u091a\u0947 \u092e\u0947\u0938\u0947\u091c \u0924\u092a\u093e\u0938\u0932\u0947 \u091c\u093e\u0924\u093e\u0924 \u0906\u0923\u093f \u0938\u093e\u0920\u0935\u0932\u0947 \u091c\u093e\u0924 \u0928\u093e\u0939\u0940\u0924.",
+          ctaHeading: "\u090f\u0916\u093e\u0926\u094d\u092f\u093e \u092e\u0947\u0938\u0947\u091c\u092c\u0926\u094d\u0926\u0932 \u0936\u0902\u0915\u093e \u0906\u0939\u0947 \u0915\u093e?",
+          ctaBtn: "\u0906\u0924\u093e \u092e\u0947\u0938\u0947\u091c \u0924\u092a\u093e\u0938\u093e",
+          footerAbout: "\u0906\u092e\u091a\u094d\u092f\u093e\u092c\u0926\u094d\u0926\u0932",
+          footerGithub: "GitHub",
+          footerCredit: "Gemini 4 Sprints, \u092a\u0941\u0923\u0947 \u0938\u093e\u0920\u0940 \u091d\u0948\u0928\u092c \u0936\u0947\u0916 \u092f\u093e\u0902\u0928\u0940 \u0924\u092f\u093e\u0930 \u0915\u0947\u0932\u0947"
+        },
+        tools: {
+          readAloud: "\u0910\u0915\u093e",
+          stopReading: "\u0925\u093e\u0902\u092c\u0935\u093e",
+          alreadyClicked: "\u092e\u0940 \u0906\u0927\u0940\u091a \u0915\u094d\u0932\u093f\u0915 \u0915\u093f\u0902\u0935\u093e \u092a\u0948\u0938\u0947 \u092a\u093e\u0920\u0935\u0932\u0947",
+          prepareReport: "\u092e\u093e\u091d\u0940 \u0924\u0915\u094d\u0930\u093e\u0930 \u0924\u092f\u093e\u0930 \u0915\u0930\u093e",
+          complaintTitle: "\u0915\u0949\u092a\u0940 \u0915\u0930\u0923\u094d\u092f\u093e\u0938\u093e\u0920\u0940 \u0924\u0915\u094d\u0930\u093e\u0930",
+          copyComplaint: "\u0915\u0949\u092a\u0940 \u0915\u0930\u093e",
+          openPortal: "cybercrime.gov.in \u0909\u0918\u0921\u093e",
+          complaintPrivacy: "\u0915\u093e\u0939\u0940\u0939\u0940 \u0938\u093e\u0920\u0935\u0932\u0947 \u091c\u093e\u0924 \u0928\u093e\u0939\u0940. \u0924\u0941\u092e\u094d\u0939\u0940 \u0939\u093e \u092e\u091c\u0915\u0942\u0930 \u0925\u0947\u091f \u092a\u094b\u0930\u094d\u091f\u0932\u0935\u0930 \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u0942 \u0936\u0915\u0924\u093e.",
+          langLabel: "\u092e\u0930\u093e\u0920\u0940",
+          recBack: "\u0928\u093f\u0915\u093e\u0932\u093e\u0935\u0930 \u092a\u0930\u0924 \u091c\u093e",
+          recTitle: "\u0936\u093e\u0902\u0924 \u0935\u094d\u0939\u093e. \u090f\u0915-\u090f\u0915 \u092a\u093e\u090a\u0932 \u0918\u0947\u090a\u0928 \u0939\u0947 \u0938\u093e\u0902\u092d\u093e\u0933\u0942\u092f\u093e.",
+          recSub: "\u0924\u0941\u092e\u094d\u0939\u0940 \u090f\u0915\u091f\u0947 \u0928\u093e\u0939\u0940\u0924. \u0906\u0924\u093e \u0936\u093e\u0902\u0924\u092a\u0923\u0947 \u092f\u094b\u0917\u094d\u092f \u0915\u0943\u0924\u0940 \u0915\u0930\u0923\u0947 \u0938\u0930\u094d\u0935\u093e\u0924 \u0909\u092a\u092f\u094b\u0917\u0940 \u0920\u0930\u0924\u0947. \u092a\u094d\u0930\u0924\u094d\u092f\u0947\u0915 \u091f\u092a\u094d\u092a\u093e \u091d\u093e\u0932\u094d\u092f\u093e\u0935\u0930 \u091f\u093f\u0915 \u0915\u0930\u093e.",
+          recT1: "1. \u0906\u0924\u093e 1930 \u0935\u0930 \u0915\u0949\u0932 \u0915\u0930\u093e",
+          recD1: "\u092a\u0939\u093f\u0932\u093e \u0924\u093e\u0938 \u0938\u0930\u094d\u0935\u093e\u0924 \u092e\u0939\u0924\u094d\u0924\u094d\u0935\u093e\u091a\u093e \u0905\u0938\u0924\u094b. \u0932\u0917\u0947\u091a \u0939\u0947\u0932\u094d\u092a\u0932\u093e\u0907\u0928\u0935\u0930 \u0915\u0949\u0932 \u0915\u0947\u0932\u094d\u092f\u093e\u0938 \u092c\u0901\u0915\u0947\u0932\u093e \u092a\u0948\u0938\u0947 \u0925\u093e\u0902\u092c\u0935\u0923\u094d\u092f\u093e\u091a\u0940 \u0938\u0902\u0927\u0940 \u092e\u093f\u0933\u0924\u0947.",
+          recCall: "1930 \u0935\u0930 \u0915\u0949\u0932 \u0915\u0930\u093e",
+          recT2: "2. \u0924\u0941\u092e\u091a\u094d\u092f\u093e \u092c\u0901\u0915\u0947\u0932\u093e \u0915\u0949\u0932 \u0915\u0930\u093e \u0906\u0923\u093f \u0915\u093e\u0930\u094d\u0921 \u0915\u093f\u0902\u0935\u093e UPI \u092c\u094d\u0932\u0949\u0915 \u0915\u0930\u093e",
+          recD2: "\u0915\u093e\u0930\u094d\u0921\u091a\u094d\u092f\u093e \u092e\u093e\u0917\u0940\u0932 \u0905\u0927\u093f\u0915\u0943\u0924 \u0928\u0902\u092c\u0930 \u0915\u093f\u0902\u0935\u093e \u092c\u0901\u0915 \u0905\u0945\u092a\u0935\u0930\u0942\u0928 \u0915\u093e\u0930\u094d\u0921, UPI \u0915\u093f\u0902\u0935\u093e \u0916\u093e\u0924\u0947 \u092c\u0902\u0926 \u0915\u0930\u093e.",
+          recT3: "3. \u092a\u093e\u0938\u0935\u0930\u094d\u0921 \u092c\u0926\u0932\u093e \u0906\u0923\u093f \u0907\u0924\u0930 \u0921\u093f\u0935\u094d\u0939\u093e\u0907\u0938\u092e\u0927\u0942\u0928 \u0932\u0949\u0917 \u0906\u0909\u091f \u0915\u0930\u093e",
+          recD3: "\u092c\u0901\u0915\u093f\u0902\u0917, UPI \u0906\u0923\u093f \u0908\u092e\u0947\u0932\u091a\u093e \u092a\u093e\u0938\u0935\u0930\u094d\u0921 \u092c\u0926\u0932\u093e. \u0915\u094b\u0923\u0924\u0947\u0939\u0940 \u0905\u0928\u094b\u0933\u0916\u0940 \u0905\u0945\u092a \u0915\u093f\u0902\u0935\u093e APK \u0907\u0928\u094d\u0938\u094d\u091f\u0949\u0932 \u0915\u0947\u0932\u0947 \u0905\u0938\u0932\u094d\u092f\u093e\u0938 \u0932\u0917\u0947\u091a \u0915\u093e\u0922\u0942\u0928 \u091f\u093e\u0915\u093e.",
+          recT4: "4. \u092e\u0947\u0938\u0947\u091c \u0906\u0923\u093f \u092a\u0947\u092e\u0947\u0902\u091f\u091a\u094d\u092f\u093e \u0924\u092a\u0936\u093f\u0932\u093e\u091a\u093e \u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f \u0918\u094d\u092f\u093e",
+          recD4: "\u0915\u093e\u0939\u0940\u0939\u0940 \u0921\u093f\u0932\u0940\u091f \u0915\u0930\u0923\u094d\u092f\u093e\u092a\u0942\u0930\u094d\u0935\u0940 \u091a\u0945\u091f, \u0928\u0902\u092c\u0930, \u091f\u094d\u0930\u093e\u0928\u094d\u091d\u0945\u0915\u094d\u0936\u0928 ID (UTR), \u092c\u0901\u0915 SMS \u0906\u0923\u093f \u0930\u0915\u094d\u0915\u092e\u0947\u091a\u093e \u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f \u091c\u0924\u0928 \u0915\u0930\u093e.",
+          recT5: "5. cybercrime.gov.in \u0935\u0930 \u0924\u0915\u094d\u0930\u093e\u0930 \u0928\u094b\u0902\u0926\u0935\u093e",
+          recD5: "\u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f \u0906\u0923\u093f \u091f\u094d\u0930\u093e\u0928\u094d\u091d\u0945\u0915\u094d\u0936\u0928 ID \u0938\u0939 \u0911\u0928\u0932\u093e\u0907\u0928 \u0924\u0915\u094d\u0930\u093e\u0930 \u0928\u094b\u0902\u0926\u0935\u093e \u091c\u094d\u092f\u093e\u092e\u0941\u0933\u0947 \u0924\u0941\u092e\u094d\u0939\u093e\u0932\u093e \u0924\u0915\u094d\u0930\u093e\u0930 \u0915\u094d\u0930\u092e\u093e\u0902\u0915 \u092e\u093f\u0933\u0947\u0932.",
+          recPortal: "cybercrime.gov.in \u0909\u0918\u0921\u093e",
+          cHeader: "\u0938\u093e\u092f\u092c\u0930 \u0917\u0941\u0928\u094d\u0939\u093e \u0924\u0915\u094d\u0930\u093e\u0930 \u092e\u0938\u0941\u0926\u093e",
+          cDate: "\u0924\u093e\u0930\u0940\u0916",
+          cSender: "\u092a\u093e\u0920\u0935\u0923\u093e\u0930\u093e / \u0928\u0902\u092c\u0930",
+          cNotShown: "\u0909\u092a\u0932\u092c\u094d\u0927 \u0928\u093e\u0939\u0940",
+          cScamType: "\u0938\u0902\u0936\u092f\u093f\u0924 \u092b\u0938\u0935\u0923\u0941\u0915\u0940\u091a\u093e \u092a\u094d\u0930\u0915\u093e\u0930",
+          cLinks: "\u0932\u093f\u0902\u0915\u094d\u0938",
+          cPhones: "\u092b\u094b\u0928 \u0928\u0902\u092c\u0930",
+          cUpi: "UPI ID",
+          cAmounts: "\u0930\u0915\u094d\u0915\u092e",
+          cSummary: "\u0938\u093e\u0930\u093e\u0902\u0936",
+          cMessage: "\u0938\u0902\u0936\u092f\u093e\u0938\u094d\u092a\u0926 \u092e\u0947\u0938\u0947\u091c"
         }
       }
     };
@@ -2047,6 +4246,10 @@
     let audioChunks = [];
     let recTimer = null;
     let recSeconds = 0;
+    let activeReportBase = null;
+    let lastRenderedReport = null;
+    let translationCache = {};
+    let translationRequestSeq = 0;
 
     /* --- DOM REFS --- */
     const homeView = document.getElementById("home-view");
@@ -2083,6 +4286,7 @@
     function setLanguage(lang) {
       if (!I18N[lang]) return;
       currentLanguage = lang;
+      document.documentElement.lang = lang;
       const t = I18N[lang];
 
       document.querySelectorAll(".lang-pill").forEach(btn => {
@@ -2109,6 +4313,7 @@
       document.getElementById("lbl-back").textContent = t.back;
       document.getElementById("lbl-red-flags").textContent = t.redFlags;
       document.getElementById("lbl-reported-now").textContent = t.reportedNow;
+      document.getElementById("lbl-sources-heading").textContent = t.sourcesLabel;
       document.getElementById("lbl-what-to-do").textContent = t.whatToDo;
       document.getElementById("lbl-family-warn").textContent = t.familyWarn;
       document.getElementById("lbl-share-wa").textContent = t.shareWa;
@@ -2116,6 +4321,219 @@
       document.getElementById("lbl-sticky-call").textContent = t.stickyCall;
       document.getElementById("lbl-sticky-report").textContent = t.stickyReport;
       document.getElementById("lbl-footer").textContent = t.footer;
+
+      // Single-page home sections & footer links
+      if (t.home) {
+        document.getElementById("lbl-how-heading").innerHTML = t.home.howHeadingHtml;
+        document.getElementById("lbl-how-t1").textContent = t.home.howT1;
+        document.getElementById("lbl-how-d1").textContent = t.home.howD1;
+        document.getElementById("lbl-how-t2").textContent = t.home.howT2;
+        document.getElementById("lbl-how-d2").textContent = t.home.howD2;
+        document.getElementById("lbl-how-t3").textContent = t.home.howT3;
+        document.getElementById("lbl-how-d3").textContent = t.home.howD3;
+        document.getElementById("lbl-how-t4").textContent = t.home.howT4;
+        document.getElementById("lbl-how-d4").textContent = t.home.howD4;
+        document.getElementById("lbl-why-heading").innerHTML = t.home.whyHeadingHtml;
+        document.getElementById("lbl-why-p1").textContent = t.home.whyP1;
+        document.getElementById("lbl-why-p2").textContent = t.home.whyP2;
+        document.getElementById("lbl-why-sms-meta").textContent = t.home.whySmsMeta;
+        document.getElementById("lbl-why-example").textContent = t.home.whyExample;
+        document.getElementById("lbl-why-verdict").textContent = t.verdicts.SCAM;
+        document.getElementById("lbl-why-note").textContent = t.home.whyNote;
+        document.getElementById("lbl-inside-heading").textContent = t.home.insideHeading;
+        document.getElementById("lbl-in-t1").textContent = t.home.inT1;
+        document.getElementById("lbl-in-d1").textContent = t.home.inD1;
+        document.getElementById("lbl-in-t2").textContent = t.home.inT2;
+        document.getElementById("lbl-in-d2").textContent = t.home.inD2;
+        document.getElementById("lbl-in-t3").textContent = t.home.inT3;
+        document.getElementById("lbl-in-d3").textContent = t.home.inD3;
+        document.getElementById("lbl-in-t4").textContent = t.home.inT4;
+        document.getElementById("lbl-in-d4").textContent = t.home.inD4;
+        document.getElementById("lbl-in-t5").textContent = t.home.inT5;
+        document.getElementById("lbl-in-d5").textContent = t.home.inD5;
+        document.getElementById("lbl-cta-heading").textContent = t.home.ctaHeading;
+        document.getElementById("lbl-cta-btn").textContent = t.home.ctaBtn;
+        document.getElementById("lbl-footer-about").textContent = t.home.footerAbout;
+        document.getElementById("lbl-footer-github").textContent = t.home.footerGithub;
+        document.getElementById("lbl-footer-credit").textContent = t.home.footerCredit;
+      }
+
+      // Result tools: Read aloud, Recovery checklist, Report helper
+      if (t.tools) {
+        document.getElementById("lbl-read-aloud").textContent = isSpeaking ? t.tools.stopReading : t.tools.readAloud;
+        document.getElementById("lbl-already-clicked").textContent = t.tools.alreadyClicked;
+        document.getElementById("lbl-prepare-report").textContent = t.tools.prepareReport;
+        document.getElementById("lbl-complaint-title").textContent = t.tools.complaintTitle;
+        document.getElementById("lbl-copy-complaint").textContent = t.tools.copyComplaint;
+        document.getElementById("lbl-open-portal").textContent = t.tools.openPortal;
+        document.getElementById("lbl-complaint-privacy").textContent = t.tools.complaintPrivacy;
+        document.getElementById("btn-complaint-local").textContent = t.tools.langLabel;
+        document.getElementById("lbl-rec-back").textContent = t.tools.recBack;
+        document.getElementById("lbl-rec-title").textContent = t.tools.recTitle;
+        document.getElementById("lbl-rec-sub").textContent = t.tools.recSub;
+        document.getElementById("lbl-rec-t1").textContent = t.tools.recT1;
+        document.getElementById("lbl-rec-d1").textContent = t.tools.recD1;
+        document.getElementById("lbl-rec-call").textContent = t.tools.recCall;
+        document.getElementById("lbl-rec-t2").textContent = t.tools.recT2;
+        document.getElementById("lbl-rec-d2").textContent = t.tools.recD2;
+        document.getElementById("lbl-rec-t3").textContent = t.tools.recT3;
+        document.getElementById("lbl-rec-d3").textContent = t.tools.recD3;
+        document.getElementById("lbl-rec-t4").textContent = t.tools.recT4;
+        document.getElementById("lbl-rec-d4").textContent = t.tools.recD4;
+        document.getElementById("lbl-rec-t5").textContent = t.tools.recT5;
+        document.getElementById("lbl-rec-d5").textContent = t.tools.recD5;
+        document.getElementById("lbl-rec-portal").textContent = t.tools.recPortal;
+      }
+
+      stopReadAloud();
+      updateReadAloudAvailability();
+      updateComplaintToggleUI();
+
+      // Auth, history & profile labels
+      if (t.auth) {
+        document.getElementById("btn-open-auth").textContent = t.auth.signIn;
+        document.getElementById("lbl-history-btn").textContent = t.auth.historyBtn;
+        document.getElementById("auth-modal-title").textContent = t.auth.modalTitle;
+        document.getElementById("lbl-auth-sub").textContent = t.auth.modalSub;
+        document.getElementById("tab-login").textContent = t.auth.signIn;
+        document.getElementById("tab-register").textContent = t.auth.createAccount;
+        document.getElementById("lbl-auth-name").textContent = t.auth.fullName;
+        document.getElementById("lbl-auth-email").textContent = t.auth.email;
+        document.getElementById("lbl-auth-password").textContent = t.auth.password;
+        document.getElementById("lbl-continue-guest").textContent = t.auth.continueGuest;
+        document.getElementById("auth-submit-btn").textContent =
+          authMode === "register" ? t.auth.createAccount : t.auth.signIn;
+        document.getElementById("history-modal-title").textContent = t.auth.historyTitle;
+        document.getElementById("btn-clear-history").textContent = t.auth.clearAll;
+        document.getElementById("profile-modal-title").textContent = t.auth.profileTitle;
+        document.getElementById("lbl-profile-name").textContent = t.auth.displayName;
+        document.getElementById("lbl-profile-lang").textContent = t.auth.prefLang;
+        document.getElementById("btn-save-profile").textContent = t.auth.saveChanges;
+        document.getElementById("lbl-change-pw-title").textContent = t.auth.changePwTitle;
+        document.getElementById("lbl-pw-current").textContent = t.auth.currentPw;
+        document.getElementById("lbl-pw-new").textContent = t.auth.newPw;
+        document.getElementById("btn-change-pw").textContent = t.auth.updatePw;
+        document.getElementById("btn-logout").textContent = t.auth.signOut;
+      }
+
+      // Persist preferred language for signed-in users when changed interactively
+      if (currentUser && currentUser.preferred_language !== lang && !suppressLangSync) {
+        currentUser.preferred_language = lang;
+        fetch("/api/auth/profile", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ preferred_language: lang })
+        }).catch(() => {});
+      }
+
+      // If currently viewing a result, update dictionary labels immediately and translate AI text blocks
+      if (reportView.classList.contains("active") && activeReportBase) {
+        updateReportDictionaryLabels(lastRenderedReport || activeReportBase);
+        if (translationCache[lang]) {
+          translationRequestSeq++;
+          showReport(translationCache[lang], { isLanguageSwitch: true });
+        } else {
+          translateActiveReport(lang);
+        }
+      }
+    }
+
+    function updateReportDictionaryLabels(data) {
+      const t = I18N[currentLanguage];
+      const judge = (data && data.judge) || {};
+      const check = (data && data.check) || {};
+      const verdict = judge.verdict || "SUSPICIOUS";
+      const scamType = judge.scam_type || "Other";
+      const checkStatus = ["reported", "not_found", "unclear"].includes(check.status)
+        ? check.status
+        : "unclear";
+
+      document.getElementById("report-verdict").textContent = t.verdicts[verdict] || verdict;
+      document.getElementById("report-scam-type").textContent =
+        (t.scamTypes && t.scamTypes[scamType]) || scamType;
+
+      const chipEl = document.getElementById("check-status-chip");
+      chipEl.className = `check-status-chip ${checkStatus}`;
+      chipEl.textContent = t.checkStatus[checkStatus] || checkStatus;
+
+      const sources = check.sources || [];
+      const sourcesHeading = document.getElementById("lbl-sources-heading");
+      if (sources.length > 0) {
+        sourcesHeading.textContent = t.sourcesLabel;
+        sourcesHeading.classList.add("visible");
+      } else {
+        sourcesHeading.classList.remove("visible");
+        const noSrcNote = document.querySelector("#grounding-sources .no-sources-note");
+        if (noSrcNote) {
+          noSrcNote.textContent = t.noSources;
+        }
+      }
+    }
+
+    function makeSkeletonHtml(widths) {
+      return `<div class="translate-skel-group" aria-busy="true">${widths
+        .map(w => `<div class="translate-skel-line" style="width:${w};"></div>`)
+        .join("")}</div>`;
+    }
+
+    function showTextBlockSkeletons() {
+      document.getElementById("report-explanation").innerHTML =
+        makeSkeletonHtml(["92%", "84%", "62%"]);
+
+      const flagWhys = document.querySelectorAll("#flags-list-container .flag-why");
+      flagWhys.forEach(el => {
+        el.innerHTML = makeSkeletonHtml(["88%", "58%"]);
+      });
+
+      const summaryEl = document.getElementById("grounding-summary");
+      if (summaryEl.textContent.trim() || summaryEl.children.length > 0) {
+        summaryEl.innerHTML = makeSkeletonHtml(["90%", "66%"]);
+      }
+
+      const stepSpans = document.querySelectorAll("#action-steps-container li > span:last-child");
+      stepSpans.forEach(el => {
+        el.style.flex = "1";
+        el.innerHTML = makeSkeletonHtml(["86%"]);
+      });
+
+      document.getElementById("family-warning-text").innerHTML =
+        makeSkeletonHtml(["94%", "78%", "52%"]);
+    }
+
+    async function translateActiveReport(targetLang) {
+      const reqId = ++translationRequestSeq;
+      showTextBlockSkeletons();
+
+      try {
+        const res = await fetch("/api/translate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            result: activeReportBase,
+            target_language: targetLang
+          })
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const translated = await res.json();
+        translationCache[targetLang] = translated;
+
+        // Only apply if this is still the latest requested language and report is still visible
+        if (reqId === translationRequestSeq && currentLanguage === targetLang && reportView.classList.contains("active")) {
+          showReport(translated, { isLanguageSwitch: true });
+        }
+      } catch (err) {
+        console.warn("Translate error:", err);
+        if (reqId === translationRequestSeq && reportView.classList.contains("active")) {
+          showToast(I18N[currentLanguage].errTranslate);
+          if (lastRenderedReport) {
+            showReport(lastRenderedReport, { isLanguageSwitch: true });
+          }
+        }
+      }
     }
 
     document.querySelectorAll(".lang-pill").forEach(btn => {
@@ -2398,7 +4816,18 @@
     });
 
     /* --- RENDER RESULT REPORT --- */
-    function showReport(data) {
+    function showReport(data, options = {}) {
+      const isLanguageSwitch = Boolean(options.isLanguageSwitch);
+      const t = I18N[currentLanguage];
+
+      if (!isLanguageSwitch) {
+        translationCache = {};
+        const initialLang = (data && data.language) || currentLanguage;
+        translationCache[initialLang] = data;
+        activeReportBase = data;
+      }
+      lastRenderedReport = data;
+
       const judge = data.judge || {};
       const check = data.check || {};
       const act = data.act || {};
@@ -2408,6 +4837,7 @@
 
       const score = Math.min(100, Math.max(0, judge.risk_score || 0));
       const verdict = judge.verdict || "SUSPICIOUS";
+      const scamType = judge.scam_type || "Other";
 
       let color = "var(--v-suspicious)";
       if (verdict === "SCAM") color = "var(--v-scam)";
@@ -2417,17 +4847,21 @@
 
       document.documentElement.style.setProperty("--meter-color", color);
       document.getElementById("report-score").textContent = score;
-      document.getElementById("report-verdict").textContent =
-        (I18N[currentLanguage].verdicts[verdict]) || verdict;
-      document.getElementById("report-scam-type").textContent = judge.scam_type || "Other";
+      document.getElementById("report-verdict").textContent = t.verdicts[verdict] || verdict;
+      document.getElementById("report-scam-type").textContent =
+        (t.scamTypes && t.scamTypes[scamType]) || scamType;
       document.getElementById("report-explanation").textContent = judge.explanation || "";
 
-      // Animate risk bar
+      // Animate risk bar on fresh analysis, keep steady on language switch
       const fill = document.getElementById("risk-bar-fill");
-      fill.style.width = "0%";
-      requestAnimationFrame(() => {
-        setTimeout(() => { fill.style.width = `${score}%`; }, 30);
-      });
+      if (isLanguageSwitch) {
+        fill.style.width = `${score}%`;
+      } else {
+        fill.style.width = "0%";
+        requestAnimationFrame(() => {
+          setTimeout(() => { fill.style.width = `${score}%`; }, 30);
+        });
+      }
 
       // Sender label (ONLY if sender exists, never invent one)
       const senderEl = document.getElementById("sms-sender-label");
@@ -2439,32 +4873,36 @@
         senderEl.classList.remove("visible");
       }
 
-      // Highlighted SMS bubble & red flags
+      // Highlighted SMS bubble & red flags (quote stays verbatim, why is localized)
       renderRedFlags(rawMessage, judge.red_flags || []);
 
       // Extracted URLs, phones, and UPI IDs as separate chips under the bubble
       renderExtractedChips(extracted);
 
-      // Grounding status chip, summary & clickable sources
+      // Grounding status chip (strictly from check.status enum via local dictionary)
       const checkStatus = ["reported", "not_found", "unclear"].includes(check.status)
         ? check.status
         : "unclear";
       const chipEl = document.getElementById("check-status-chip");
       chipEl.className = `check-status-chip ${checkStatus}`;
-      chipEl.textContent = I18N[currentLanguage].checkStatus[checkStatus] || checkStatus;
+      chipEl.textContent = t.checkStatus[checkStatus] || checkStatus;
 
-      document.getElementById("grounding-summary").textContent =
-        check.summary || I18N[currentLanguage].noSources;
+      const summaryText = (check.summary || "").trim();
+      document.getElementById("grounding-summary").textContent = summaryText;
 
+      const sourcesHeading = document.getElementById("lbl-sources-heading");
       const sourcesEl = document.getElementById("grounding-sources");
       sourcesEl.innerHTML = "";
       const sources = check.sources || [];
       if (sources.length === 0) {
+        sourcesHeading.classList.remove("visible");
         const note = document.createElement("div");
         note.className = "no-sources-note";
-        note.textContent = I18N[currentLanguage].noSources;
+        note.textContent = t.noSources;
         sourcesEl.appendChild(note);
       } else {
+        sourcesHeading.textContent = t.sourcesLabel;
+        sourcesHeading.classList.add("visible");
         sources.forEach(src => {
           const a = document.createElement("a");
           a.className = "source-link";
@@ -2492,11 +4930,20 @@
         act.whatsapp_share_link || `https://wa.me/?text=${encodeURIComponent(warnText)}`;
 
       // Switch screens
-      homeView.classList.add("hidden");
-      reportView.classList.add("active");
-      stickyBar.classList.add("active");
-      document.body.classList.add("has-sticky-bar");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (!isLanguageSwitch) {
+        stopReadAloud();
+        resetRecoveryChecklist();
+        closeReportHelper();
+        homeView.classList.add("hidden");
+        reportView.classList.add("active");
+        stickyBar.classList.add("active");
+        document.body.classList.add("has-sticky-bar");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      updateReadAloudAvailability();
+      if (reportHelperPanel.classList.contains("open")) {
+        renderComplaintDraft();
+      }
     }
 
     function renderExtractedChips(extracted) {
@@ -2563,6 +5010,10 @@
 
     /* --- BACK TO HOME --- */
     function goHome() {
+      stopReadAloud();
+      closeRecoveryOverlay();
+      closeReportHelper();
+      translationRequestSeq++;
       reportView.classList.remove("active");
       stickyBar.classList.remove("active");
       document.body.classList.remove("has-sticky-bar");
@@ -2578,13 +5029,37 @@
       }
     });
 
+    /* --- SINGLE-PAGE CTA & FOOTER ABOUT SCROLL --- */
+    document.getElementById("btn-cta-top").addEventListener("click", () => {
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+      setTimeout(() => {
+        messageInput.focus({ preventScroll: true });
+      }, reduced ? 0 : 420);
+    });
+
+    document.getElementById("lbl-footer-about").addEventListener("click", (e) => {
+      const aboutEl = document.getElementById("about");
+      if (!aboutEl) return;
+      e.preventDefault();
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reportView.classList.contains("active")) {
+        goHome();
+        setTimeout(() => {
+          aboutEl.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+        }, 60);
+      } else {
+        aboutEl.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      }
+    });
+
     /* --- COPY WARNING --- */
     document.getElementById("btn-copy-warning").addEventListener("click", () => {
       const text = document.getElementById("family-warning-text").textContent;
       navigator.clipboard.writeText(text).then(() => {
         showToast(I18N[currentLanguage].copied);
       }).catch(() => {
-        showToast("Select and copy the message above");
+        showToast(I18N[currentLanguage].copyFallback);
       });
     });
 
@@ -2601,28 +5076,57 @@
       return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     }
 
-    /* --- SPLASH & FIRST-VISIT LANGUAGE CHOICE (IN-MEMORY STATE, NO LOCALSTORAGE) --- */
+    /* --- SPLASH & FIRST-VISIT LANGUAGE CHOICE ("THE RED PEN") --- */
     const SPLASH_TAGLINES = {
       en: "Check before you click.",
-      hi: "\u0915\u094d\u0932\u093f\u0915 \u0915\u0930\u0928\u0947 \u0938\u0947 \u092a\u0939\u0932\u0947 \u091c\u093e\u0901\u091a\u0947\u0902\u0964",
+      hi: "\u0915\u094d\u0932\u093f\u0915 \u0915\u0930\u0928\u0947 \u0938\u0947 \u092a\u0939\u0932\u0947 \u091c\u093e\u0901\u091a\u093f\u090f\u0964",
       mr: "\u0915\u094d\u0932\u093f\u0915 \u0915\u0930\u0923\u094d\u092f\u093e\u092a\u0942\u0930\u094d\u0935\u0940 \u0924\u092a\u093e\u0938\u093e."
     };
 
     let sessionLanguageChosen = false;
+    let splashPlayed = false;
 
     function initSplash() {
       const overlay = document.getElementById("splash-overlay");
-      const stage1 = document.getElementById("splash-stage-1");
-      const stage2 = document.getElementById("splash-stage-2");
+      const bubble = document.getElementById("splash-sms-bubble");
       const taglineEl = document.getElementById("splash-tagline");
 
-      if (!overlay || !stage1 || !stage2) return;
+      if (!overlay) return;
+      if (splashPlayed) {
+        overlay.classList.add("hidden");
+        return;
+      }
+      splashPlayed = true;
+
+      let langStageReady = false;
+      let revealTimer = null;
 
       const dismissOverlay = () => {
+        if (revealTimer) {
+          clearTimeout(revealTimer);
+          revealTimer = null;
+        }
         overlay.classList.add("fade-out");
         setTimeout(() => {
           overlay.classList.add("hidden");
         }, 380);
+      };
+
+      const showLanguageChoice = (skipped) => {
+        if (langStageReady) return;
+        langStageReady = true;
+        if (revealTimer) {
+          clearTimeout(revealTimer);
+          revealTimer = null;
+        }
+        if (sessionLanguageChosen) {
+          dismissOverlay();
+          return;
+        }
+        if (skipped) {
+          overlay.classList.add("is-skipped");
+        }
+        overlay.classList.add("show-lang");
       };
 
       try {
@@ -2630,9 +5134,19 @@
           taglineEl.textContent = SPLASH_TAGLINES[currentLanguage] || SPLASH_TAGLINES.en;
         }
 
-        // Bind language choice buttons (Part 2)
+        // Subtle organic randomness: slight hand-placed rotation on bubble and "NO!"
+        if (bubble) {
+          const bubbleRot = (-1.6 - Math.random() * 1.1).toFixed(2);
+          const noRot = (-5.5 - Math.random() * 5).toFixed(2);
+          bubble.style.setProperty("--bubble-rot", `${bubbleRot}deg`);
+          bubble.style.setProperty("--no-rot", `${noRot}deg`);
+        }
+
+        // Bind language choice buttons
         document.querySelectorAll("[data-choose-lang]").forEach(btn => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (!langStageReady) return;
             const chosen = btn.dataset.chooseLang;
             sessionLanguageChosen = true;
             setLanguage(chosen);
@@ -2650,28 +5164,688 @@
           });
         });
 
-        // Part 1 duration (~1.8s), then fade to Part 2 (or home if already chosen)
-        setTimeout(() => {
+        // Respect prefers-reduced-motion: show final frame + language choice statically
+        const prefersReduced =
+          window.matchMedia &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        if (prefersReduced) {
+          showLanguageChoice(true);
+          return;
+        }
+
+        // Tapping anywhere during the 3s story skips straight to language choice
+        overlay.addEventListener("click", () => {
+          if (!langStageReady) {
+            showLanguageChoice(true);
+          }
+        });
+
+        // Reveal language choice right after the 3.0s red-pen sequence
+        revealTimer = setTimeout(() => {
           try {
-            if (sessionLanguageChosen) {
-              dismissOverlay();
-              return;
-            }
-            stage1.classList.add("fade-out");
-            setTimeout(() => {
-              stage1.classList.add("is-hidden");
-              stage2.classList.remove("is-hidden");
-            }, 300);
+            showLanguageChoice(false);
           } catch {
             dismissOverlay();
           }
-        }, 1800);
+        }, 3000);
       } catch {
         overlay.classList.add("hidden");
       }
     }
 
+    /* --- AUTH, PROFILE & SCAN HISTORY --- */
+    let currentUser = null;
+    let authMode = "login"; // "login" | "register"
+    let suppressLangSync = false;
+
+    const btnOpenAuth = document.getElementById("btn-open-auth");
+    const userControls = document.getElementById("user-controls");
+    const btnOpenHistory = document.getElementById("btn-open-history");
+    const btnOpenProfile = document.getElementById("btn-open-profile");
+    const userAvatarInitial = document.getElementById("user-avatar-initial");
+    const userNameShort = document.getElementById("user-name-short");
+
+    const authModal = document.getElementById("auth-modal");
+    const authForm = document.getElementById("auth-form");
+    const authError = document.getElementById("auth-error");
+    const authNameField = document.getElementById("auth-name-field");
+    const authNameInput = document.getElementById("auth-name");
+    const authEmailInput = document.getElementById("auth-email");
+    const authPasswordInput = document.getElementById("auth-password");
+    const authSubmitBtn = document.getElementById("auth-submit-btn");
+    const tabLogin = document.getElementById("tab-login");
+    const tabRegister = document.getElementById("tab-register");
+
+    const historyModal = document.getElementById("history-modal");
+    const historyList = document.getElementById("history-list");
+    const historyToolbar = document.getElementById("history-toolbar");
+    const historyCountLabel = document.getElementById("history-count-label");
+    const btnClearHistory = document.getElementById("btn-clear-history");
+
+    const profileModal = document.getElementById("profile-modal");
+    const profileForm = document.getElementById("profile-form");
+    const passwordForm = document.getElementById("password-form");
+    const profileError = document.getElementById("profile-error");
+    const profileSuccess = document.getElementById("profile-success");
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("open");
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("open");
+    }
+
+    document.querySelectorAll("[data-close-modal]").forEach(btn => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) backdrop.classList.remove("open");
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+      }
+    });
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const t = I18N[currentLanguage].auth;
+      tabLogin.classList.toggle("active", mode === "login");
+      tabRegister.classList.toggle("active", mode === "register");
+      authNameField.style.display = mode === "register" ? "block" : "none";
+      authNameInput.required = mode === "register";
+      authPasswordInput.autocomplete = mode === "register" ? "new-password" : "current-password";
+      authSubmitBtn.textContent = mode === "register" ? t.createAccount : t.signIn;
+      authError.classList.remove("active");
+    }
+
+    tabLogin.addEventListener("click", () => setAuthMode("login"));
+    tabRegister.addEventListener("click", () => setAuthMode("register"));
+
+    function applyUserState(user) {
+      currentUser = user || null;
+      if (currentUser) {
+        btnOpenAuth.style.display = "none";
+        userControls.classList.add("visible");
+        const initial = (currentUser.name || "U").trim().charAt(0).toUpperCase() || "U";
+        const firstName = (currentUser.name || "User").trim().split(/\s+/)[0];
+        userAvatarInitial.textContent = initial;
+        userNameShort.textContent = firstName;
+        sessionLanguageChosen = true;
+
+        if (currentUser.preferred_language && I18N[currentUser.preferred_language] && currentUser.preferred_language !== currentLanguage) {
+          suppressLangSync = true;
+          setLanguage(currentUser.preferred_language);
+          suppressLangSync = false;
+        }
+      } else {
+        btnOpenAuth.style.display = "";
+        userControls.classList.remove("visible");
+      }
+    }
+
+    btnOpenAuth.addEventListener("click", () => {
+      setAuthMode("login");
+      authForm.reset();
+      openModal("auth-modal");
+      setTimeout(() => authEmailInput.focus(), 50);
+    });
+
+    authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      authError.classList.remove("active");
+      authSubmitBtn.disabled = true;
+
+      const endpoint = authMode === "register" ? "/api/auth/register" : "/api/auth/login";
+      const body = authMode === "register"
+        ? {
+            name: authNameInput.value.trim(),
+            email: authEmailInput.value.trim(),
+            password: authPasswordInput.value,
+            preferred_language: currentLanguage
+          }
+        : {
+            email: authEmailInput.value.trim(),
+            password: authPasswordInput.value
+          };
+
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.detail || "Authentication failed.");
+        }
+        applyUserState(data.user);
+        closeModal("auth-modal");
+        const t = I18N[currentLanguage].auth;
+        showToast(authMode === "register" ? t.accountCreated : `${t.welcomeBack}, ${data.user.name.split(/\s+/)[0]}`);
+      } catch (err) {
+        authError.textContent = err.message || "Something went wrong.";
+        authError.classList.add("active");
+      } finally {
+        authSubmitBtn.disabled = false;
+      }
+    });
+
+    // Scan History
+    function formatRelativeDate(isoStr) {
+      try {
+        const d = new Date(isoStr);
+        return d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) +
+          " · " +
+          d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+      } catch {
+        return "";
+      }
+    }
+
+    async function loadHistory() {
+      const t = I18N[currentLanguage];
+      historyList.innerHTML = makeSkeletonHtml(["90%", "70%", "84%"]);
+      historyToolbar.style.display = "none";
+
+      try {
+        const res = await fetch("/api/history");
+        if (res.status === 401) {
+          closeModal("history-modal");
+          applyUserState(null);
+          openModal("auth-modal");
+          return;
+        }
+        const data = await res.json();
+        const scans = data.scans || [];
+
+        if (scans.length === 0) {
+          historyList.innerHTML = `<div class="history-empty">${escapeHtml(t.auth.historyEmpty)}</div>`;
+          return;
+        }
+
+        historyToolbar.style.display = "flex";
+        historyCountLabel.textContent = `${scans.length}`;
+        historyList.innerHTML = "";
+
+        scans.forEach(scan => {
+          const item = document.createElement("div");
+          item.className = "history-item";
+          const verdictLabel = (t.verdicts && t.verdicts[scan.verdict]) || scan.verdict;
+          const scamLabel = (t.scamTypes && t.scamTypes[scan.scam_type]) || scan.scam_type;
+
+          item.innerHTML = `
+            <div class="history-item-top">
+              <div class="history-badges">
+                <span class="history-verdict ${escapeHtml(scan.verdict)}">${escapeHtml(verdictLabel)}</span>
+                <span class="history-score">${scan.risk_score}/100</span>
+                <span class="history-type">${escapeHtml(scamLabel)}</span>
+              </div>
+              <button type="button" class="history-del-btn" aria-label="Delete" title="Delete">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+            <div class="history-preview">${escapeHtml(scan.message_preview)}</div>
+            <div class="history-meta">${escapeHtml(formatRelativeDate(scan.created_at))}${scan.sender ? " · " + escapeHtml(scan.sender) : ""}</div>
+          `;
+
+          item.querySelector(".history-del-btn").addEventListener("click", async (e) => {
+            e.stopPropagation();
+            try {
+              const delRes = await fetch(`/api/history/${scan.id}`, { method: "DELETE" });
+              if (delRes.ok) {
+                loadHistory();
+              }
+            } catch {}
+          });
+
+          item.addEventListener("click", async () => {
+            try {
+              const detailRes = await fetch(`/api/history/${scan.id}`);
+              if (!detailRes.ok) return;
+              const detailData = await detailRes.json();
+              const result = detailData.scan && detailData.scan.result;
+              if (!result) return;
+              closeModal("history-modal");
+              showReport(result);
+              if (result.language && result.language !== currentLanguage) {
+                translateActiveReport(currentLanguage);
+              }
+            } catch {}
+          });
+
+          historyList.appendChild(item);
+        });
+      } catch {
+        historyList.innerHTML = `<div class="history-empty">Could not load history right now.</div>`;
+      }
+    }
+
+    btnOpenHistory.addEventListener("click", () => {
+      openModal("history-modal");
+      loadHistory();
+    });
+
+    btnClearHistory.addEventListener("click", async () => {
+      const t = I18N[currentLanguage].auth;
+      if (!confirm(t.clearConfirm)) return;
+      try {
+        const res = await fetch("/api/history", { method: "DELETE" });
+        if (res.ok) loadHistory();
+      } catch {}
+    });
+
+    // Profile & Account Settings
+    btnOpenProfile.addEventListener("click", () => {
+      if (!currentUser) return;
+      profileError.classList.remove("active");
+      profileSuccess.classList.remove("active");
+      document.getElementById("profile-avatar-lg").textContent =
+        (currentUser.name || "U").trim().charAt(0).toUpperCase() || "U";
+      document.getElementById("profile-meta-name").textContent = currentUser.name;
+      document.getElementById("profile-meta-email").textContent = currentUser.email;
+      document.getElementById("profile-name").value = currentUser.name;
+      document.getElementById("profile-lang").value = currentUser.preferred_language || currentLanguage;
+      passwordForm.reset();
+      openModal("profile-modal");
+    });
+
+    profileForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      profileError.classList.remove("active");
+      profileSuccess.classList.remove("active");
+      const nameVal = document.getElementById("profile-name").value.trim();
+      const langVal = document.getElementById("profile-lang").value;
+
+      try {
+        const res = await fetch("/api/auth/profile", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: nameVal, preferred_language: langVal })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || "Could not update profile.");
+        applyUserState(data.user);
+        document.getElementById("profile-meta-name").textContent = data.user.name;
+        document.getElementById("profile-avatar-lg").textContent =
+          (data.user.name || "U").trim().charAt(0).toUpperCase() || "U";
+        profileSuccess.textContent = I18N[currentLanguage].auth.savedProfile;
+        profileSuccess.classList.add("active");
+      } catch (err) {
+        profileError.textContent = err.message;
+        profileError.classList.add("active");
+      }
+    });
+
+    passwordForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      profileError.classList.remove("active");
+      profileSuccess.classList.remove("active");
+
+      try {
+        const res = await fetch("/api/auth/password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            current_password: document.getElementById("pw-current").value,
+            new_password: document.getElementById("pw-new").value
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || "Could not update password.");
+        passwordForm.reset();
+        profileSuccess.textContent = I18N[currentLanguage].auth.savedPw;
+        profileSuccess.classList.add("active");
+      } catch (err) {
+        profileError.textContent = err.message;
+        profileError.classList.add("active");
+      }
+    });
+
+    document.getElementById("btn-logout").addEventListener("click", async () => {
+      try {
+        await fetch("/api/auth/logout", { method: "POST" });
+      } catch {}
+      applyUserState(null);
+      closeModal("profile-modal");
+      showToast(I18N[currentLanguage].auth.signedOut);
+    });
+
+    async function checkAuthSession() {
+      try {
+        const res = await fetch("/api/auth/me");
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.user) {
+          applyUserState(data.user);
+        }
+      } catch {}
+    }
+
+    /* --- RESULT TOOLS: READ ALOUD, RECOVERY CHECKLIST & REPORT HELPER --- */
+    const SPEECH_LANG_MAP = { en: "en-IN", hi: "hi-IN", mr: "mr-IN" };
+    let isSpeaking = false;
+    let complaintLangMode = "en"; // "en" (default) | "local"
+
+    const btnReadAloud = document.getElementById("btn-read-aloud");
+    const lblReadAloud = document.getElementById("lbl-read-aloud");
+    const recoveryOverlay = document.getElementById("recovery-overlay");
+    const recoveryProgress = document.getElementById("recovery-progress");
+    const btnOpenRecovery = document.getElementById("btn-open-recovery");
+    const btnCloseRecovery = document.getElementById("btn-close-recovery");
+
+    const btnPrepareReport = document.getElementById("btn-prepare-report");
+    const reportHelperPanel = document.getElementById("report-helper-panel");
+    const complaintLangToggle = document.getElementById("complaint-lang-toggle");
+    const btnComplaintEn = document.getElementById("btn-complaint-en");
+    const btnComplaintLocal = document.getElementById("btn-complaint-local");
+    const complaintTextarea = document.getElementById("complaint-textarea");
+    const btnCopyComplaint = document.getElementById("btn-copy-complaint");
+
+    /* 1. Read Aloud (SpeechSynthesis) */
+    function findVoiceForLang(langCode) {
+      if (!("speechSynthesis" in window) || typeof window.speechSynthesis.getVoices !== "function") {
+        return null;
+      }
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+
+      const targetBcp47 = (SPEECH_LANG_MAP[langCode] || "en-IN").toLowerCase();
+      const baseLang = targetBcp47.split("-")[0];
+
+      // Exact locale match (e.g. hi-IN, mr-IN, en-IN)
+      const exact = voices.find(v => (v.lang || "").toLowerCase().replace("_", "-") === targetBcp47);
+      if (exact) return exact;
+
+      // Same language prefix (e.g. hi, mr, en-GB / en-US)
+      const prefix = voices.find(v => (v.lang || "").toLowerCase().replace("_", "-").startsWith(baseLang + "-") || (v.lang || "").toLowerCase() === baseLang);
+      return prefix || null;
+    }
+
+    function updateReadAloudAvailability() {
+      if (!btnReadAloud) return;
+      const voice = findVoiceForLang(currentLanguage);
+      btnReadAloud.classList.toggle("available", Boolean(voice));
+    }
+
+    function stopReadAloud() {
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch {}
+      }
+      isSpeaking = false;
+      if (btnReadAloud) {
+        btnReadAloud.classList.remove("speaking");
+        btnReadAloud.setAttribute("aria-pressed", "false");
+        const t = I18N[currentLanguage] && I18N[currentLanguage].tools;
+        if (t && lblReadAloud) lblReadAloud.textContent = t.readAloud;
+      }
+    }
+
+    function startReadAloud() {
+      const voice = findVoiceForLang(currentLanguage);
+      if (!voice || !lastRenderedReport) {
+        updateReadAloudAvailability();
+        return;
+      }
+
+      stopReadAloud();
+
+      const t = I18N[currentLanguage];
+      const judge = lastRenderedReport.judge || {};
+      const verdictText = (t.verdicts && t.verdicts[judge.verdict]) || judge.verdict || "";
+      const explanation = (judge.explanation || "").trim();
+      const steps = (judge.what_to_do || []).map(s => String(s).trim()).filter(Boolean);
+
+      const parts = [];
+      if (verdictText) parts.push(verdictText);
+      if (explanation) parts.push(explanation);
+      if (steps.length) {
+        parts.push(t.whatToDo);
+        steps.forEach((step, idx) => parts.push(`${idx + 1}. ${step}`));
+      }
+
+      const fullSpeech = parts.join(". ");
+      if (!fullSpeech.trim()) return;
+
+      try {
+        const utterance = new SpeechSynthesisUtterance(fullSpeech);
+        utterance.lang = SPEECH_LANG_MAP[currentLanguage] || "en-IN";
+        utterance.voice = voice;
+        utterance.rate = 0.95;
+
+        utterance.onend = () => stopReadAloud();
+        utterance.onerror = () => stopReadAloud();
+
+        isSpeaking = true;
+        btnReadAloud.classList.add("speaking");
+        btnReadAloud.setAttribute("aria-pressed", "true");
+        if (t.tools && lblReadAloud) lblReadAloud.textContent = t.tools.stopReading;
+
+        window.speechSynthesis.speak(utterance);
+      } catch {
+        stopReadAloud();
+      }
+    }
+
+    if (btnReadAloud) {
+      btnReadAloud.addEventListener("click", () => {
+        if (isSpeaking) stopReadAloud();
+        else startReadAloud();
+      });
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.addEventListener("voiceschanged", updateReadAloudAvailability);
+    }
+
+    /* 2. Calm Full-Screen Recovery Checklist ("I already clicked or paid") */
+    function updateRecoveryProgress() {
+      const items = document.querySelectorAll("#recovery-list .recovery-item");
+      const done = document.querySelectorAll("#recovery-list .recovery-item.checked").length;
+      if (recoveryProgress) {
+        recoveryProgress.textContent = `${done} / ${items.length}`;
+      }
+    }
+
+    function resetRecoveryChecklist() {
+      document.querySelectorAll("#recovery-list .recovery-item").forEach(item => {
+        item.classList.remove("checked");
+        const chk = item.querySelector(".recovery-check");
+        if (chk) chk.setAttribute("aria-pressed", "false");
+      });
+      updateRecoveryProgress();
+    }
+
+    function openRecoveryOverlay() {
+      if (!recoveryOverlay) return;
+      recoveryOverlay.classList.add("open");
+      document.body.style.overflow = "hidden";
+      recoveryOverlay.scrollTop = 0;
+    }
+
+    function closeRecoveryOverlay() {
+      if (!recoveryOverlay) return;
+      recoveryOverlay.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    if (btnOpenRecovery) {
+      btnOpenRecovery.addEventListener("click", openRecoveryOverlay);
+    }
+    if (btnCloseRecovery) {
+      btnCloseRecovery.addEventListener("click", closeRecoveryOverlay);
+    }
+
+    document.querySelectorAll("#recovery-list .recovery-item").forEach(item => {
+      const toggleTick = () => {
+        const isDone = item.classList.toggle("checked");
+        const chk = item.querySelector(".recovery-check");
+        if (chk) chk.setAttribute("aria-pressed", isDone ? "true" : "false");
+        updateRecoveryProgress();
+      };
+      const chk = item.querySelector(".recovery-check");
+      const title = item.querySelector(".recovery-step-title");
+      if (chk) chk.addEventListener("click", toggleTick);
+      if (title) title.addEventListener("click", toggleTick);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && recoveryOverlay && recoveryOverlay.classList.contains("open")) {
+        closeRecoveryOverlay();
+      }
+    });
+
+    /* 3. Report Helper ("Prepare my report") */
+    function closeReportHelper() {
+      if (!reportHelperPanel) return;
+      reportHelperPanel.classList.remove("open");
+      if (btnPrepareReport) btnPrepareReport.setAttribute("aria-expanded", "false");
+    }
+
+    function updateComplaintToggleUI() {
+      if (!complaintLangToggle) return;
+      const showToggle = currentLanguage !== "en";
+      complaintLangToggle.classList.toggle("visible", showToggle);
+      if (!showToggle) {
+        complaintLangMode = "en";
+      }
+      if (btnComplaintEn) btnComplaintEn.classList.toggle("active", complaintLangMode === "en");
+      if (btnComplaintLocal) btnComplaintLocal.classList.toggle("active", complaintLangMode === "local");
+      if (reportHelperPanel && reportHelperPanel.classList.contains("open")) {
+        renderComplaintDraft();
+      }
+    }
+
+    function firstTwoSentences(text) {
+      const cleaned = (text || "").replace(/\s+/g, " ").trim();
+      if (!cleaned) return "";
+      const parts = cleaned.match(/[^.!?।\n]+[.!?।]?/g) || [cleaned];
+      return parts.slice(0, 2).join(" ").trim();
+    }
+
+    function buildComplaintText(targetLang, reportData) {
+      const dict = I18N[targetLang] || I18N.en;
+      const ct = dict.tools;
+      const data = reportData || lastRenderedReport || activeReportBase || {};
+      const judge = data.judge || {};
+      const extracted = data.extracted || judge.extracted || {};
+      const rawMessage = (data.message_text || (data.read && data.read.message_text) || "").trim();
+      const sender = (data.sender || (data.read && data.read.sender) || "").trim();
+
+      const nowStr = new Date().toLocaleString(targetLang === "en" ? "en-IN" : `${targetLang}-IN`, {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+      });
+
+      const scamTypeLabel = (dict.scamTypes && dict.scamTypes[judge.scam_type]) || judge.scam_type || "Other";
+      const summary = firstTwoSentences(judge.explanation || "");
+
+      const lines = [
+        ct.cHeader,
+        `${ct.cDate}: ${nowStr}`,
+        `${ct.cSender}: ${sender || ct.cNotShown}`,
+        `${ct.cScamType}: ${scamTypeLabel}`
+      ];
+
+      if (extracted.urls && extracted.urls.length) {
+        lines.push(`${ct.cLinks}: ${extracted.urls.join(", ")}`);
+      }
+      if (extracted.phones && extracted.phones.length) {
+        lines.push(`${ct.cPhones}: ${extracted.phones.join(", ")}`);
+      }
+      if (extracted.upi_ids && extracted.upi_ids.length) {
+        lines.push(`${ct.cUpi}: ${extracted.upi_ids.join(", ")}`);
+      }
+      if (extracted.amounts && extracted.amounts.length) {
+        lines.push(`${ct.cAmounts}: ${extracted.amounts.join(", ")}`);
+      }
+
+      if (summary) {
+        lines.push("", `${ct.cSummary}:`, summary);
+      }
+      if (rawMessage) {
+        lines.push("", `${ct.cMessage}:`, rawMessage);
+      }
+
+      return lines.join("\n");
+    }
+
+    async function renderComplaintDraft() {
+      if (!complaintTextarea) return;
+      const targetLang = complaintLangMode === "local" ? currentLanguage : "en";
+
+      // Use cached report in targetLang if available
+      if (translationCache[targetLang]) {
+        complaintTextarea.value = buildComplaintText(targetLang, translationCache[targetLang]);
+        return;
+      }
+
+      // Immediately show draft with available data, then quietly fetch English summary if needed
+      complaintTextarea.value = buildComplaintText(targetLang, lastRenderedReport || activeReportBase);
+
+      if (targetLang === "en" && activeReportBase && activeReportBase.language !== "en") {
+        try {
+          const res = await fetch("/api/translate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ result: activeReportBase, target_language: "en" })
+          });
+          if (res.ok) {
+            const enData = await res.json();
+            translationCache.en = enData;
+            if (complaintLangMode === "en" && reportHelperPanel.classList.contains("open")) {
+              complaintTextarea.value = buildComplaintText("en", enData);
+            }
+          }
+        } catch {}
+      }
+    }
+
+    if (btnPrepareReport) {
+      btnPrepareReport.addEventListener("click", () => {
+        const isOpen = reportHelperPanel.classList.toggle("open");
+        btnPrepareReport.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        if (isOpen) {
+          complaintLangMode = "en";
+          updateComplaintToggleUI();
+          renderComplaintDraft();
+          reportHelperPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      });
+    }
+
+    [btnComplaintEn, btnComplaintLocal].forEach(btn => {
+      if (!btn) return;
+      btn.addEventListener("click", () => {
+        complaintLangMode = btn.dataset.complaintLang;
+        updateComplaintToggleUI();
+      });
+    });
+
+    if (btnCopyComplaint) {
+      btnCopyComplaint.addEventListener("click", () => {
+        const text = complaintTextarea.value;
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(I18N[currentLanguage].copied);
+        }).catch(() => {
+          showToast(I18N[currentLanguage].copyFallback);
+        });
+      });
+    }
+
     setLanguage("en");
+    checkAuthSession();
     initSplash();
   </script>
 </body>

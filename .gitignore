@@ -1,6 +1,11 @@
 # Environment variables
 .env
 
+# SQLite database
+*.db
+*.db-wal
+*.db-shm
+
 # Python
 __pycache__/
 *.py[cod]
