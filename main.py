@@ -6,6 +6,7 @@ import json
 import time
 import wave
 import hashlib
+import logging
 import sqlite3
 import asyncio
 import urllib.parse
@@ -123,7 +124,12 @@ EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$")
 MAX_TEXT_CHARS = 4000
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB limit
 MAX_AUDIO_SECONDS = 60
-GEMINI_TIMEOUT_SECONDS = 35.0
+READ_TIMEOUT_SECONDS = 20.0
+JUDGE_TIMEOUT_SECONDS = 20.0
+CHECK_TIMEOUT_SECONDS = 15.0
+TRANSLATE_TIMEOUT_SECONDS = 15.0
+MAX_MODEL_ATTEMPTS = 3
+TOTAL_REQUEST_BUDGET_SECONDS = 55.0  # Strictly under 60 seconds total
 RATE_LIMIT_REQUESTS = 10
 RATE_LIMIT_WINDOW_SECONDS = 60
 AUTH_RATE_LIMIT_REQUESTS = 5
@@ -134,6 +140,120 @@ DEFAULT_LIVE_MODEL = (
     or os.environ.get("GEMINI_LIVE_MODEL")
     or "gemini-2.5-flash-native-audio-preview-12-2025"
 )
+
+logger = logging.getLogger("scam_radar")
+if not logger.handlers:
+    _handler = logging.StreamHandler()
+    _handler.setFormatter(logging.Formatter("%(levelname)s [scam_radar] %(message)s"))
+    logger.addHandler(_handler)
+logger.setLevel(logging.INFO)
+
+
+def is_vertex_enabled() -> bool:
+    return os.environ.get("USE_VERTEX", "").strip().lower() == "true"
+
+
+def get_model_chain() -> List[str]:
+    """Return ordered, deduplicated list of models from GEMINI_MODEL and GEMINI_FALLBACK_MODELS (max 3)."""
+    primary = (os.environ.get("GEMINI_MODEL") or DEFAULT_MODEL).strip() or DEFAULT_MODEL
+    fallbacks = [m.strip() for m in os.environ.get("GEMINI_FALLBACK_MODELS", "").split(",") if m.strip()]
+    ordered: List[str] = []
+    for m in [primary, *fallbacks]:
+        if m not in ordered:
+            ordered.append(m)
+    return ordered[:MAX_MODEL_ATTEMPTS]
+
+
+def _extract_error_status_code(exc: Exception) -> str:
+    if isinstance(exc, asyncio.TimeoutError):
+        return "timeout"
+    for attr in ("code", "status_code"):
+        val = getattr(exc, attr, None)
+        if val is not None:
+            return str(val)
+    msg = str(exc)
+    if "503" in msg:
+        return "503"
+    if "429" in msg:
+        return "429"
+    return "error"
+
+
+async def call_gemini_with_fallback(
+    client: genai.Client,
+    step: str,
+    contents: Any,
+    config: types.GenerateContentConfig,
+    timeout_seconds: float,
+    budget_deadline: Optional[float] = None,
+):
+    """
+    Call Gemini across GEMINI_MODEL + GEMINI_FALLBACK_MODELS (max 3 attempts, total under 60s).
+    Moves straight to the next model on timeout, 503, 429, or API error.
+    Logs strictly step, model, status, and duration_ms — NEVER message text, images, transcripts, or keys.
+    """
+    models = get_model_chain()
+    # Build up to MAX_MODEL_ATTEMPTS attempts cycling through configured models
+    attempt_models = [models[i % len(models)] for i in range(min(MAX_MODEL_ATTEMPTS, max(len(models), 2)))]
+    last_exc: Optional[Exception] = None
+
+    for model_name in attempt_models:
+        effective_timeout = timeout_seconds
+        if budget_deadline is not None:
+            remaining = budget_deadline - time.monotonic()
+            if remaining <= 0.5:
+                logger.warning("step=%s model=%s status=budget_exceeded duration_ms=0", step, model_name)
+                raise asyncio.TimeoutError("Request time budget exceeded")
+            effective_timeout = min(timeout_seconds, remaining)
+
+        t0 = time.monotonic()
+        try:
+            resp = await asyncio.wait_for(
+                client.aio.models.generate_content(
+                    model=model_name,
+                    contents=contents,
+                    config=config,
+                ),
+                timeout=effective_timeout,
+            )
+            dur_ms = int((time.monotonic() - t0) * 1000)
+            logger.info("step=%s model=%s status=200 duration_ms=%d", step, model_name, dur_ms)
+            return resp
+        except Exception as exc:
+            dur_ms = int((time.monotonic() - t0) * 1000)
+            status_code = _extract_error_status_code(exc)
+            logger.warning("step=%s model=%s status=%s duration_ms=%d", step, model_name, status_code, dur_ms)
+            last_exc = exc
+            # Immediately move to the next model on timeout, 503, 429, or transient error
+            continue
+
+    if last_exc:
+        raise last_exc
+    raise RuntimeError("No Gemini models configured")
+
+
+def _infer_scam_category_hint(message_text: str) -> str:
+    """Deterministic regex-only category hint so CHECK can run in parallel with JUDGE without sending raw text."""
+    low = (message_text or "").lower()
+    if re.search(r"digital\s+arrest|cbi|narcotics|customs|police\s+warrant|fedex|dhl|trai", low):
+        return "Digital arrest"
+    if re.search(r"\bkyc\b|account\s+(will\s+be\s+)?block|suspend|pan\s+update|\.apk\b", low):
+        return "KYC/bank block"
+    if re.search(r"\bupi\b|collect\s+request|refund|cashback|paytm|phonepe|gpay|@\w+", low):
+        return "UPI collect request"
+    if re.search(r"electric|power\s+cut|bescom|msedcl|tata\s+power|bill\s+overdue", low):
+        return "Electricity bill"
+    if re.search(r"parcel|courier|india\s+post|delivery\s+address", low):
+        return "Courier/customs"
+    if re.search(r"work\s+from\s+home|part[\s-]time|youtube\s+video|telegram|daily\s+earn|task", low):
+        return "Fake job/task"
+    if re.search(r"lottery|kbc|prize|jackpot|won\s+rs", low):
+        return "Lottery/prize"
+    if re.search(r"crypto|trading|stock\s+tip|investment|guaranteed\s+return", low):
+        return "Investment/crypto"
+    if re.search(r"loan\s+app|instant\s+loan|credit\s+limit", low):
+        return "Loan app"
+    return "Other"
 
 
 def is_call_mode_enabled() -> bool:
@@ -444,6 +564,16 @@ def require_user(request: Request) -> Dict[str, Any]:
 
 
 def get_genai_client() -> genai.Client:
+    if is_vertex_enabled():
+        project = os.environ.get("GOOGLE_CLOUD_PROJECT", "").strip()
+        location = (os.environ.get("GOOGLE_CLOUD_LOCATION") or "global").strip() or "global"
+        if not project:
+            raise HTTPException(
+                status_code=500,
+                detail="GOOGLE_CLOUD_PROJECT is not configured on the server for Vertex AI."
+            )
+        return genai.Client(vertexai=True, project=project, location=location)
+
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         raise HTTPException(
@@ -611,7 +741,8 @@ async def step_read(
     input_type: str,
     text: Optional[str],
     file_bytes: Optional[bytes],
-    mime_type: Optional[str]
+    mime_type: Optional[str],
+    budget_deadline: Optional[float] = None,
 ) -> Dict[str, Any]:
     if input_type == "text":
         if not text or not text.strip():
@@ -662,16 +793,18 @@ async def step_read(
         )
         part = types.Part.from_bytes(data=file_bytes, mime_type=mime_type.lower())
         try:
-            response = await asyncio.wait_for(
-                client.aio.models.generate_content(
-                    model=model_name,
-                    contents=[part, prompt],
-                    config=read_config
-                ),
-                timeout=GEMINI_TIMEOUT_SECONDS,
+            response = await call_gemini_with_fallback(
+                client=client,
+                step="READ",
+                contents=[part, prompt],
+                config=read_config,
+                timeout_seconds=READ_TIMEOUT_SECONDS,
+                budget_deadline=budget_deadline,
             )
         except asyncio.TimeoutError:
             raise HTTPException(status_code=504, detail="Reading the screenshot took too long. Please try again.")
+        except Exception:
+            raise HTTPException(status_code=502, detail="Could not read this screenshot right now. Please try again.")
     elif input_type == "audio":
         allowed_audio_types = [
             "audio/webm", "audio/mp3", "audio/mpeg", "audio/m4a",
@@ -694,16 +827,18 @@ async def step_read(
         )
         part = types.Part.from_bytes(data=file_bytes, mime_type=mime_type.lower())
         try:
-            response = await asyncio.wait_for(
-                client.aio.models.generate_content(
-                    model=model_name,
-                    contents=[part, prompt],
-                    config=read_config
-                ),
-                timeout=GEMINI_TIMEOUT_SECONDS,
+            response = await call_gemini_with_fallback(
+                client=client,
+                step="READ",
+                contents=[part, prompt],
+                config=read_config,
+                timeout_seconds=READ_TIMEOUT_SECONDS,
+                budget_deadline=budget_deadline,
             )
         except asyncio.TimeoutError:
             raise HTTPException(status_code=504, detail="Transcribing the audio took too long. Please try again.")
+        except Exception:
+            raise HTTPException(status_code=502, detail="Could not transcribe this audio right now. Please try again.")
     else:
         raise HTTPException(status_code=400, detail="Invalid input type.")
 
@@ -746,7 +881,8 @@ async def step_judge(
     client: genai.Client,
     model_name: str,
     message_text: str,
-    language: str
+    language: str,
+    budget_deadline: Optional[float] = None,
 ) -> Dict[str, Any]:
     language = normalize_language(language)
     lang_name = LANGUAGE_NAMES[language]
@@ -792,13 +928,13 @@ async def step_judge(
 
     async def _call_judge_once(strong_script: bool = False) -> JudgeSchema:
         judge_prompt, config = _build_judge_call(strong_script=strong_script)
-        response = await asyncio.wait_for(
-            client.aio.models.generate_content(
-                model=model_name,
-                contents=judge_prompt,
-                config=config
-            ),
-            timeout=GEMINI_TIMEOUT_SECONDS,
+        response = await call_gemini_with_fallback(
+            client=client,
+            step="JUDGE",
+            contents=judge_prompt,
+            config=config,
+            timeout_seconds=JUDGE_TIMEOUT_SECONDS,
+            budget_deadline=budget_deadline,
         )
         raw_json = (response.text or "{}").strip()
         try:
@@ -906,7 +1042,8 @@ async def step_check(
     model_name: str,
     judge_data: Dict[str, Any],
     merged_extracted: Dict[str, List[str]],
-    language: str
+    language: str,
+    budget_deadline: Optional[float] = None,
 ) -> Dict[str, Any]:
     language = normalize_language(language)
     lang_rule = build_language_rule(language)
@@ -998,26 +1135,26 @@ async def step_check(
         }
 
     try:
-        response = await asyncio.wait_for(
-            client.aio.models.generate_content(
-                model=model_name,
-                contents=_build_check_prompt(strong_script=False),
-                config=config
-            ),
-            timeout=GEMINI_TIMEOUT_SECONDS,
+        response = await call_gemini_with_fallback(
+            client=client,
+            step="CHECK",
+            contents=_build_check_prompt(strong_script=False),
+            config=config,
+            timeout_seconds=CHECK_TIMEOUT_SECONDS,
+            budget_deadline=budget_deadline,
         )
         result = _parse_check_response(response)
 
         # For Hindi/Marathi, verify >= 60% Devanagari letters in summary; retry once if needed
         if result["summary"] and needs_devanagari_retry(language, [result["summary"]]):
             try:
-                retry_response = await asyncio.wait_for(
-                    client.aio.models.generate_content(
-                        model=model_name,
-                        contents=_build_check_prompt(strong_script=True),
-                        config=config
-                    ),
-                    timeout=GEMINI_TIMEOUT_SECONDS,
+                retry_response = await call_gemini_with_fallback(
+                    client=client,
+                    step="CHECK",
+                    contents=_build_check_prompt(strong_script=True),
+                    config=config,
+                    timeout_seconds=CHECK_TIMEOUT_SECONDS,
+                    budget_deadline=budget_deadline,
                 )
                 retry_result = _parse_check_response(retry_response)
                 if devanagari_letter_ratio([retry_result["summary"]]) >= devanagari_letter_ratio([result["summary"]]):
@@ -1030,8 +1167,8 @@ async def step_check(
         return result
     except Exception:
         return {
-            "status": "unclear",
-            "summary": "",
+            "status": "unavailable",
+            "summary": "Live check unavailable right now",
             "sources": []
         }
 
@@ -1214,12 +1351,19 @@ async def history_clear(request: Request):
 @app.get("/api/health")
 def health_check(response: Response):
     response.headers["Cache-Control"] = "no-store"
+    vertex_on = is_vertex_enabled()
     api_key_set = bool(os.environ.get("GEMINI_API_KEY", "").strip())
-    model = os.environ.get("GEMINI_MODEL", DEFAULT_MODEL)
+    project_set = bool(os.environ.get("GOOGLE_CLOUD_PROJECT", "").strip())
+    location = (os.environ.get("GOOGLE_CLOUD_LOCATION") or "global").strip() or "global"
+    models = get_model_chain()
     return {
         "status": "ok",
+        "vertex_enabled": vertex_on,
+        "vertex_project_configured": project_set,
+        "vertex_location": location,
         "api_key_configured": api_key_set,
-        "model": model,
+        "model": models[0],
+        "models": models,
         "region": "asia-south1",
         "call_mode_enabled": is_call_mode_enabled(),
     }
@@ -1383,7 +1527,8 @@ async def analyze_call_transcript(req: CallAnalyzeRequest, request: Request):
 
     language = normalize_language(req.language)
     client = get_genai_client()
-    model_name = os.environ.get("GEMINI_MODEL", DEFAULT_MODEL)
+    model_name = get_model_chain()[0]
+    budget_deadline = time.monotonic() + TOTAL_REQUEST_BUDGET_SECONDS
 
     entities = extract_entities_regex(clean_transcript)
     read_data = {
@@ -1395,11 +1540,14 @@ async def analyze_call_transcript(req: CallAnalyzeRequest, request: Request):
         "amounts": entities["amounts"][:10],
     }
 
-    judge_data = await step_judge(client, model_name, clean_transcript, language)
+    check_hint = {"scam_type": _infer_scam_category_hint(clean_transcript)}
+    judge_data, check_data = await asyncio.gather(
+        step_judge(client, model_name, clean_transcript, language, budget_deadline=budget_deadline),
+        step_check(client, model_name, check_hint, entities, language, budget_deadline=budget_deadline),
+    )
     merged_extracted = merge_entities(read_data, judge_data.get("extracted") or {})
     judge_data["extracted"] = merged_extracted
 
-    check_data = await step_check(client, model_name, judge_data, merged_extracted, language)
     final_result = step_act(read_data, judge_data, check_data, merged_extracted, language)
     final_result["input_type"] = "call"
     return JSONResponse(content=final_result)
@@ -1447,7 +1595,8 @@ async def analyze_message(
     language = normalize_language(language)
     user = get_optional_user(request)
     client = get_genai_client()
-    model_name = os.environ.get("GEMINI_MODEL", DEFAULT_MODEL)
+    model_name = get_model_chain()[0]
+    budget_deadline = time.monotonic() + TOTAL_REQUEST_BUDGET_SECONDS
 
     file_bytes = None
     mime_type = None
@@ -1456,15 +1605,19 @@ async def analyze_message(
         mime_type = file.content_type
 
     # 1. READ (Structured JSON)
-    read_data = await step_read(client, model_name, input_type, text, file_bytes, mime_type)
+    read_data = await step_read(
+        client, model_name, input_type, text, file_bytes, mime_type, budget_deadline=budget_deadline
+    )
     message_text = read_data["message_text"]
 
-    # 2. JUDGE (JSON mode)
-    judge_data = await step_judge(client, model_name, message_text, language)
+    # 2 & 3. JUDGE and CHECK in parallel (CHECK uses only extracted facts + regex category hint, never raw message)
+    check_hint = {"scam_type": _infer_scam_category_hint(message_text)}
+    read_extracted = merge_entities(read_data, {})
+    judge_data, check_data = await asyncio.gather(
+        step_judge(client, model_name, message_text, language, budget_deadline=budget_deadline),
+        step_check(client, model_name, check_hint, read_extracted, language, budget_deadline=budget_deadline),
+    )
     merged_extracted = merge_entities(read_data, judge_data.get("extracted", {}))
-
-    # 3. CHECK (Google Search grounding using JUDGE outputs)
-    check_data = await step_check(client, model_name, judge_data, merged_extracted, language)
 
     # 4. ACT
     result = step_act(read_data, judge_data, check_data, merged_extracted, language)
@@ -1502,7 +1655,7 @@ async def translate_result(req: TranslateRequest, request: Request):
     }
 
     client = get_genai_client()
-    model_name = os.environ.get("GEMINI_MODEL", DEFAULT_MODEL)
+    budget_deadline = time.monotonic() + TOTAL_REQUEST_BUDGET_SECONDS
 
     def _build_translate_prompt(strong_script: bool = False) -> str:
         rule = build_language_rule(target_lang, strong=strong_script)
@@ -1526,13 +1679,13 @@ async def translate_result(req: TranslateRequest, request: Request):
     )
 
     async def _call_translate_once(strong_script: bool = False) -> Dict[str, Any]:
-        response = await asyncio.wait_for(
-            client.aio.models.generate_content(
-                model=model_name,
-                contents=_build_translate_prompt(strong_script=strong_script),
-                config=config
-            ),
-            timeout=GEMINI_TIMEOUT_SECONDS,
+        response = await call_gemini_with_fallback(
+            client=client,
+            step="TRANSLATE",
+            contents=_build_translate_prompt(strong_script=strong_script),
+            config=config,
+            timeout_seconds=TRANSLATE_TIMEOUT_SECONDS,
+            budget_deadline=budget_deadline,
         )
         raw_json = (response.text or "{}").strip()
         try:
@@ -1621,7 +1774,8 @@ async def analyze_message_stream(
     language = normalize_language(language)
     user = get_optional_user(request)
     client = get_genai_client()
-    model_name = os.environ.get("GEMINI_MODEL", DEFAULT_MODEL)
+    model_name = get_model_chain()[0]
+    budget_deadline = time.monotonic() + TOTAL_REQUEST_BUDGET_SECONDS
 
     file_bytes = None
     mime_type = None
@@ -1635,28 +1789,28 @@ async def analyze_message_stream(
             yield f"data: {json.dumps({'step': 'READ', 'status': 'running', 'message': 'Extracting message text and key details...'})}\n\n"
             await asyncio.sleep(0.05)
 
-            read_data = await step_read(client, model_name, input_type, text, file_bytes, mime_type)
+            read_data = await step_read(
+                client, model_name, input_type, text, file_bytes, mime_type, budget_deadline=budget_deadline
+            )
             message_text = read_data["message_text"]
 
             yield f"data: {json.dumps({'step': 'READ', 'status': 'completed', 'read': read_data})}\n\n"
             await asyncio.sleep(0.05)
 
-            # Step 2: JUDGE
+            # Steps 2 & 3: JUDGE and CHECK in parallel
             yield f"data: {json.dumps({'step': 'JUDGE', 'status': 'running', 'message': 'Analyzing risk score, verdict & red flags...'})}\n\n"
-            await asyncio.sleep(0.05)
-
-            judge_data = await step_judge(client, model_name, message_text, language)
-            merged_extracted = merge_entities(read_data, judge_data.get("extracted", {}))
-
-            yield f"data: {json.dumps({'step': 'JUDGE', 'status': 'completed'})}\n\n"
-            await asyncio.sleep(0.05)
-
-            # Step 3: CHECK (Google Search grounding using JUDGE scam_type, red_flags & extracted entities)
             yield f"data: {json.dumps({'step': 'CHECK', 'status': 'running', 'message': 'Checking live cybercrime reports & Google Search...'})}\n\n"
             await asyncio.sleep(0.05)
 
-            check_data = await step_check(client, model_name, judge_data, merged_extracted, language)
+            check_hint = {"scam_type": _infer_scam_category_hint(message_text)}
+            read_extracted = merge_entities(read_data, {})
+            judge_data, check_data = await asyncio.gather(
+                step_judge(client, model_name, message_text, language, budget_deadline=budget_deadline),
+                step_check(client, model_name, check_hint, read_extracted, language, budget_deadline=budget_deadline),
+            )
+            merged_extracted = merge_entities(read_data, judge_data.get("extracted", {}))
 
+            yield f"data: {json.dumps({'step': 'JUDGE', 'status': 'completed'})}\n\n"
             yield f"data: {json.dumps({'step': 'CHECK', 'status': 'completed', 'sources_count': len(check_data.get('sources', []))})}\n\n"
             await asyncio.sleep(0.05)
 

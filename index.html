@@ -5578,7 +5578,8 @@
         checkStatus: {
           reported: "Reported right now",
           not_found: "Not found",
-          unclear: "Unclear"
+          unclear: "Unclear",
+          unavailable: "Unavailable"
         },
         scamTypes: {
           "KYC/bank block": "KYC / bank block",
@@ -5765,7 +5766,8 @@
         checkStatus: {
           reported: "\u0930\u093f\u092a\u094b\u0930\u094d\u091f \u0926\u0930\u094d\u091c \u0939\u0948",
           not_found: "\u0930\u093f\u092a\u094b\u0930\u094d\u091f \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0940",
-          unclear: "\u0905\u0938\u094d\u092a\u0937\u094d\u091f"
+          unclear: "\u0905\u0938\u094d\u092a\u0937\u094d\u091f",
+          unavailable: "\u0909\u092a\u0932\u092c\u094d\u0927 \u0928\u0939\u0940\u0902"
         },
         scamTypes: {
           "KYC/bank block": "\u0915\u0947\u0935\u093e\u0908\u0938\u0940 / \u092c\u0948\u0902\u0915 \u0916\u093e\u0924\u093e \u092c\u094d\u0932\u0949\u0915",
@@ -5952,7 +5954,8 @@
         checkStatus: {
           reported: "\u0924\u0915\u094d\u0930\u093e\u0930 \u0928\u094b\u0902\u0926\u0935\u0932\u0940 \u0906\u0939\u0947",
           not_found: "\u0928\u094b\u0902\u0926 \u0906\u0922\u0933\u0932\u0940 \u0928\u093e\u0939\u0940",
-          unclear: "\u0905\u0938\u094d\u092a\u0937\u094d\u091f"
+          unclear: "\u0905\u0938\u094d\u092a\u0937\u094d\u091f",
+          unavailable: "\u0909\u092a\u0932\u092c\u094d\u0927 \u0928\u093e\u0939\u0940"
         },
         scamTypes: {
           "KYC/bank block": "\u0915\u0947\u0935\u093e\u092f\u0938\u0940 / \u092c\u0901\u0915 \u0916\u093e\u0924\u0947 \u092c\u094d\u0932\u0949\u0915",
@@ -6348,7 +6351,7 @@
       const check = (data && data.check) || {};
       const verdict = judge.verdict || "SUSPICIOUS";
       const scamType = judge.scam_type || "Other";
-      const checkStatus = ["reported", "not_found", "unclear"].includes(check.status)
+      const checkStatus = ["reported", "not_found", "unclear", "unavailable"].includes(check.status)
         ? check.status
         : "unclear";
 
@@ -6974,7 +6977,7 @@
       renderExtractedChips(extracted);
 
       // Grounding status chip (strictly from check.status enum via local dictionary)
-      const checkStatus = ["reported", "not_found", "unclear"].includes(check.status)
+      const checkStatus = ["reported", "not_found", "unclear", "unavailable"].includes(check.status)
         ? check.status
         : "unclear";
       const chipEl = document.getElementById("check-status-chip");
