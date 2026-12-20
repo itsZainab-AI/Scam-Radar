@@ -20,14 +20,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,800&family=Montserrat:wght@300;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #F6F1EA;
+      --bg: #F5F1EB;
       --surface: #FFFFFF;
-      --surface-muted: #EDE6DC;
+      --surface-muted: #ECE6DC;
       --surface-bubble: #E9E2D7;
       --ink: #141414;
-      --ink-muted: #5C564F;
-      --ink-faint: #8C857C;
-      --line: #DFD7CC;
+      --ink-muted: #3D3A35;
+      --ink-faint: #57524B;
+      --line: #DDD5C9;
       --accent: #E8431A;
       --accent-hover: #CC3612;
       --highlight-bg: #FEF08A;
@@ -57,6 +57,7 @@
       background-color: var(--bg);
       color: var(--ink);
       font-family: var(--font-body);
+      font-size: 16px;
       -webkit-font-smoothing: antialiased;
       scroll-behavior: smooth;
     }
@@ -73,6 +74,25 @@
       flex-direction: column;
       position: relative;
       overflow-x: hidden;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 900px 540px at 14% -6%, rgba(232, 67, 26, 0.045) 0%, transparent 65%),
+        radial-gradient(ellipse 820px 520px at 88% 4%, rgba(210, 188, 158, 0.16) 0%, transparent 68%),
+        radial-gradient(ellipse 960px 600px at 50% 56%, rgba(232, 220, 204, 0.22) 0%, transparent 72%),
+        radial-gradient(rgba(20, 20, 20, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
+      background-attachment: scroll, scroll, scroll, scroll;
+    }
+
+    /* Subtle tactile cotton-paper grain */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.02;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
     body.has-sticky-bar {
@@ -205,9 +225,14 @@
     }
 
     .lang-pills {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 3px;
+      border-radius: 999px;
+      box-shadow: 0 1px 3px rgba(20, 20, 20, 0.04);
     }
 
     .lang-pill {
@@ -215,9 +240,9 @@
       border: 1px solid transparent;
       color: var(--ink-muted);
       font-family: var(--font-body);
-      font-size: 0.78rem;
-      font-weight: 500;
-      padding: 5px 11px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 13px;
       border-radius: 999px;
       cursor: pointer;
       transition: background 0.15s, color 0.15s, border-color 0.15s;
@@ -225,13 +250,45 @@
 
     .lang-pill:hover {
       color: var(--ink);
-      border-color: var(--line);
+      background: var(--surface-muted);
     }
 
     .lang-pill.active {
       background: var(--ink);
-      color: var(--bg);
+      color: #FFFFFF;
       border-color: var(--ink);
+    }
+
+    .helpline-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #9A220A;
+      background: rgba(232, 67, 26, 0.08);
+      border: 1px solid rgba(232, 67, 26, 0.24);
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, transform 0.12s;
+    }
+
+    .helpline-badge:hover {
+      background: rgba(232, 67, 26, 0.14);
+      border-color: rgba(232, 67, 26, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .helpline-header-badge {
+      display: none;
+    }
+
+    @media (min-width: 900px) {
+      .helpline-header-badge {
+        display: inline-flex;
+      }
     }
 
     /* --- HOME LAYOUT --- */
@@ -254,18 +311,18 @@
 
     @media (min-width: 1200px) {
       .home-view {
-        padding: 44px 0 36px;
+        padding: 40px 0 32px;
       }
       .home-grid {
         display: grid;
         grid-template-columns: minmax(0, 600px) minmax(0, 390px);
         justify-content: space-between;
-        align-items: start;
+        align-items: center;
         gap: 64px;
       }
       .preview-col {
         display: block;
-        padding-top: 12px;
+        padding-top: 0;
       }
     }
 
@@ -567,18 +624,34 @@
     }
 
     .btn-send {
-      width: 44px;
       height: 44px;
-      border-radius: 50%;
+      padding: 0 20px;
+      border-radius: 999px;
       background: var(--accent);
       color: #FFFFFF;
       border: none;
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 6px;
       cursor: pointer;
       flex-shrink: 0;
+      white-space: nowrap;
       transition: background 0.15s, transform 0.12s;
+    }
+
+    .composer-privacy-line {
+      margin-top: 10px;
+      padding-left: 4px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 7px;
     }
 
     .btn-send:hover:not(:disabled) {
@@ -805,13 +878,38 @@
       display: block;
     }
 
+    .progress-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
     .progress-label {
       font-family: var(--font-head);
       font-weight: 700;
       font-size: 0.9rem;
       letter-spacing: -0.02em;
       color: var(--ink);
-      margin-bottom: 14px;
+    }
+
+    .btn-cancel-check {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--ink-muted);
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .btn-cancel-check:hover {
+      border-color: var(--ink);
+      color: var(--ink);
     }
 
     .progress-steps {
@@ -1519,16 +1617,35 @@
 
     /* --- SINGLE-PAGE HOME SECTIONS --- */
     .home-section {
-      margin-top: 64px;
-      padding-top: 48px;
-      border-top: 1px solid var(--line);
+      margin-top: 38px;
+      padding-top: 32px;
+      border-top: 1px solid rgba(20, 20, 20, 0.09);
     }
 
     @media (min-width: 960px) {
       .home-section {
-        margin-top: 84px;
-        padding-top: 64px;
+        margin-top: 52px;
+        padding-top: 42px;
       }
+    }
+
+    .hero-phone-note {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+      padding-right: 12px;
+      font-family: var(--font-hand);
+      font-size: 1.18rem;
+      color: var(--accent);
+      transform: rotate(-1.5deg);
+    }
+
+    .hero-phone-note svg {
+      width: 34px;
+      height: 22px;
+      flex-shrink: 0;
     }
 
     .section-eyebrow {
@@ -1734,16 +1851,18 @@
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      color: var(--accent);
-      font-family: var(--font-hand);
-      font-size: 1.38rem;
-      font-weight: 700;
-      line-height: 1.2;
+      color: #B4280B;
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+      font-weight: 600;
+      line-height: 1.4;
     }
 
-    .spot-note-1 { transform: rotate(-1.2deg); }
-    .spot-note-2 { transform: rotate(1deg); }
-    .spot-note-3 { transform: rotate(-0.8deg); }
+    .spot-note-1,
+    .spot-note-2,
+    .spot-note-3 {
+      transform: none;
+    }
 
     html[lang="hi"] .spot-note,
     html[lang="mr"] .spot-note {
@@ -1822,10 +1941,24 @@
       }
     }
 
-    /* 3. Why we built this — intro + 3-panel hand-drawn storyboard */
+    /* 3. Why we built this — balanced 2-col editorial intro + 4-panel hand-drawn storyboard */
     .why-intro {
-      max-width: 62ch;
-      margin-bottom: 34px;
+      margin-bottom: 36px;
+    }
+
+    .why-intro-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .why-intro-grid {
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+        gap: 48px;
+        align-items: end;
+      }
     }
 
     .why-copy {
@@ -1835,11 +1968,37 @@
       font-size: 1rem;
       line-height: 1.7;
       color: var(--ink-muted);
+      max-width: 58ch;
     }
 
     .why-copy p:first-child {
       color: var(--ink);
       font-size: 1.06rem;
+    }
+
+    .why-aside {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .why-pullquote {
+      border-left: 3px solid var(--accent);
+      padding: 4px 0 4px 18px;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 500;
+      font-size: 1.18rem;
+      line-height: 1.42;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .why-tech-note {
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      padding-left: 21px;
     }
 
     .storyboard-grid {
@@ -2016,16 +2175,19 @@
 
     .story-caption {
       margin-top: 12px;
-      font-family: var(--font-hand);
-      font-size: 1.32rem;
-      font-weight: 700;
+      font-family: var(--font-body);
+      font-size: 0.98rem;
+      font-weight: 600;
+      line-height: 1.4;
       color: var(--ink);
-      transform: rotate(-0.8deg);
+      transform: none;
     }
 
-    .story-panel-2 .story-caption { transform: rotate(0.7deg); }
-    .story-panel-3 .story-caption { transform: rotate(-0.9deg); }
-    .story-panel-4 .story-caption { transform: rotate(0.8deg); }
+    .story-panel-2 .story-caption,
+    .story-panel-3 .story-caption,
+    .story-panel-4 .story-caption {
+      transform: none;
+    }
 
     html[lang="hi"] .story-caption,
     html[lang="mr"] .story-caption {
@@ -2054,10 +2216,36 @@
       line-height: 1.78;
     }
 
-    /* 4. What's inside — simple list with hand-drawn pen sketches & thin dividers */
+    /* 4. What's inside — balanced 2-column editorial list with hand-drawn pen sketches */
+    .inside-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .inside-layout {
+        grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.35fr);
+        gap: 48px;
+      }
+      .inside-intro {
+        position: sticky;
+        top: 36px;
+      }
+    }
+
+    .inside-sub {
+      font-size: 0.96rem;
+      line-height: 1.6;
+      color: var(--ink-muted);
+      max-width: 30ch;
+      margin-top: -12px;
+    }
+
     .inside-list {
       list-style: none;
-      max-width: 760px;
+      width: 100%;
     }
 
     .inside-item {
@@ -2065,11 +2253,11 @@
       align-items: flex-start;
       gap: 16px;
       padding: 18px 0;
-      border-top: 1px solid var(--line);
+      border-top: 1px solid rgba(20, 20, 20, 0.09);
     }
 
     .inside-item:last-child {
-      border-bottom: 1px solid var(--line);
+      border-bottom: 1px solid rgba(20, 20, 20, 0.09);
     }
 
     .inside-icon {
@@ -2094,11 +2282,13 @@
       color: var(--ink-muted);
     }
 
-    /* 4. Final Call to Action */
+    /* 5. Final Call to Action — warm editorial cotton-paper band */
     .cta-section {
-      margin-top: 64px;
-      padding: 56px 0 40px;
-      border-top: 1px solid var(--line);
+      margin-top: 52px;
+      padding: 32px 24px;
+      background: #EFE6DA;
+      border: 1px solid rgba(20, 20, 20, 0.1);
+      border-radius: 22px;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
@@ -2107,12 +2297,12 @@
 
     @media (min-width: 960px) {
       .cta-section {
-        margin-top: 84px;
-        padding: 72px 0 48px;
+        margin-top: 68px;
+        padding: 46px 52px;
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
-        gap: 32px;
+        gap: 36px;
       }
     }
 
@@ -2842,6 +3032,581 @@
       color: var(--ink);
     }
 
+    .signup-privacy-notice {
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: var(--ink-muted);
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .saved-history-line {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .saved-history-line.visible {
+      display: flex;
+    }
+
+    .btn-delete-saved {
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--danger);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+
+    .btn-delete-saved:hover {
+      opacity: 0.8;
+    }
+
+    .btn-delete-account-trigger {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--danger);
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 10px 8px 4px;
+      margin-top: 8px;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .delete-account-panel {
+      display: none;
+      margin-top: 12px;
+      padding: 14px;
+      border: 1px solid rgba(185, 28, 28, 0.28);
+      background: rgba(185, 28, 28, 0.04);
+      border-radius: 14px;
+    }
+
+    .delete-account-panel.open {
+      display: block;
+    }
+
+    .delete-account-warning {
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .delete-confirm-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-danger-solid {
+      flex: 1;
+      background: var(--danger);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-family: var(--font-body);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger-solid:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-cancel-delete {
+      background: transparent;
+      color: var(--ink-muted);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-family: var(--font-body);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* --- CALL MODE (SIGNED-IN ONLY, FEATURE-FLAGGED) --- */
+    .call-mode-hidden {
+      display: none !important;
+    }
+
+    .tool-btn-call {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .call-teaser-section {
+      margin-top: 28px;
+      padding: 22px 24px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .call-teaser-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .call-teaser-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(232, 67, 26, 0.08);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .call-teaser-title {
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .call-teaser-desc {
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: var(--ink-muted);
+    }
+
+    .call-mode-view {
+      display: none;
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 12px 0 40px;
+    }
+
+    .call-mode-view.active {
+      display: block;
+    }
+
+    .call-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 28px 26px;
+      margin-top: 16px;
+    }
+
+    .call-locked-card {
+      text-align: center;
+      padding: 36px 24px;
+    }
+
+    .call-lock-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--surface-muted);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .call-locked-title {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .call-locked-desc {
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+      max-width: 440px;
+      margin: 0 auto 20px;
+      line-height: 1.55;
+    }
+
+    .call-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .call-caller-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .call-status-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+      opacity: 0.4;
+      flex-shrink: 0;
+    }
+
+    .call-status-dot.listening {
+      background: var(--accent);
+      opacity: 1;
+      animation: callPulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes callPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(232, 67, 26, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(232, 67, 26, 0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .call-status-dot.listening { animation: none; }
+    }
+
+    .call-caller-name {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .call-status-text {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .call-timer {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--surface-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .call-warnings-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .call-warning-card {
+      background: #FFF6F3;
+      border: 1px solid rgba(232, 67, 26, 0.32);
+      border-left: 4px solid var(--accent);
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--ink);
+      font-weight: 500;
+      animation: slideWarnIn 0.25s ease-out;
+    }
+
+    @keyframes slideWarnIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .call-captions-box {
+      margin-top: 18px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 18px;
+      min-height: 180px;
+      max-height: 300px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .call-caption-empty {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      margin: auto 0;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .call-caption-line {
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    .call-caption-line.guardian {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .call-caption-role {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-right: 6px;
+    }
+
+    .scam-phrase-underline {
+      text-decoration: underline;
+      text-decoration-color: var(--accent);
+      text-decoration-style: wavy;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+      font-weight: 600;
+    }
+
+    .call-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .call-privacy-note {
+      margin-top: 16px;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: var(--ink-muted);
+    }
+
+    .call-error-banner {
+      display: none;
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #991B1B;
+      font-size: 0.86rem;
+    }
+
+    .call-error-banner.active {
+      display: block;
+    }
+
+    /* --- SIGNED-IN USER DASHBOARD (PAPER / INK / VERMILION EDITORIAL) --- */
+    .dashboard-view {
+      display: none;
+      padding: 16px 0 48px;
+    }
+
+    .dashboard-view.active {
+      display: block;
+    }
+
+    .dash-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 28px;
+    }
+
+    .dash-kicker {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .dash-greeting {
+      font-family: var(--font-display);
+      font-size: clamp(1.85rem, 3.6vw, 2.55rem);
+      font-weight: 600;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .dash-sub {
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+      margin-top: 8px;
+      max-width: 520px;
+      line-height: 1.5;
+    }
+
+    .dash-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .dash-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .dash-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 24px;
+    }
+
+    .dash-call-panel {
+      border-left: 4px solid var(--accent);
+      background: linear-gradient(180deg, #FFFBF9 0%, var(--surface) 100%);
+    }
+
+    .dash-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .dash-panel-title {
+      font-family: var(--font-display);
+      font-size: 1.28rem;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .dash-quota-pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--surface-muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .dash-call-desc {
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      margin-bottom: 18px;
+    }
+
+    .dash-call-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-call-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 20px;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.15s;
+    }
+
+    .btn-call-primary:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .dash-call-privacy {
+      margin-top: 14px;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: var(--ink-muted);
+    }
+
+    .dash-quick-panel {
+      margin-top: 18px;
+    }
+
+    .dash-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dash-history-empty {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .dash-input-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: var(--surface-muted);
+      color: var(--ink-muted);
+    }
+
+    .dash-input-badge.call {
+      background: rgba(232, 67, 26, 0.1);
+      color: var(--accent);
+    }
+
     .form-field {
       margin-bottom: 12px;
     }
@@ -3429,6 +4194,239 @@
       margin-top: 10px;
       display: inline-flex;
     }
+    /* --- MOTION GRAPHICS, SCROLL REVEALS & WORKING AVATAR SYSTEM --- */
+    @keyframes radarOrbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes radarPing {
+      0% { r: 4; opacity: 0.45; }
+      75% { r: 24; opacity: 0; }
+      100% { r: 24; opacity: 0; }
+    }
+
+    .radar-sweep-group {
+      transform-origin: 240px 160px;
+      animation: radarOrbit 18s linear infinite;
+    }
+
+    .radar-ping-ring {
+      animation: radarPing 3.6s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+    }
+
+    @keyframes fadeUpIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes phoneFloat {
+      0%, 100% { transform: translateY(0px) rotate(1.2deg); }
+      50% { transform: translateY(-6px) rotate(0.4deg); }
+    }
+
+    @keyframes drawUnderline {
+      from { stroke-dashoffset: 130; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .headline {
+      animation: fadeUpIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .composer-card {
+      animation: fadeUpIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+      transition: box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .samples-section {
+      animation: fadeUpIn 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+    }
+
+    .preview-col {
+      animation: fadeUpIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+    }
+
+    .phone-frame {
+      animation: phoneFloat 6.5s ease-in-out infinite;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    .phone-frame:hover {
+      animation-play-state: paused;
+      box-shadow: 0 30px 70px rgba(20, 20, 20, 0.15), 0 6px 18px rgba(20, 20, 20, 0.08);
+    }
+
+    .hand-underline svg path {
+      stroke-dasharray: 130;
+      stroke-dashoffset: 0;
+      animation: drawUnderline 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
+    }
+
+    /* Tactile hover polish */
+    .sms-sample-btn,
+    .dash-panel,
+    .history-item {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .sms-sample-btn:hover,
+    .history-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(20, 20, 20, 0.05);
+    }
+
+    .btn-send svg {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-send:hover svg {
+      transform: translateY(-1.5px);
+    }
+
+    .btn-profile-open {
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    }
+
+    .btn-profile-open:hover {
+      border-color: rgba(20, 20, 20, 0.28);
+      box-shadow: 0 3px 10px rgba(20, 20, 20, 0.06);
+      transform: translateY(-1px);
+    }
+
+    /* Scroll reveal motion */
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-on-scroll.is-revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Live Call Mode 5-bar vermilion equalizer waveform */
+    .call-waveform {
+      display: none;
+      align-items: center;
+      gap: 3px;
+      height: 18px;
+      margin-left: 6px;
+    }
+
+    .call-waveform.active {
+      display: inline-flex;
+    }
+
+    .call-waveform span {
+      width: 2.5px;
+      height: 6px;
+      border-radius: 99px;
+      background: var(--accent);
+      animation: waveBar 1.05s ease-in-out infinite;
+    }
+
+    .call-waveform span:nth-child(2) { animation-delay: 0.15s; }
+    .call-waveform span:nth-child(3) { animation-delay: 0.3s; }
+    .call-waveform span:nth-child(4) { animation-delay: 0.45s; }
+    .call-waveform span:nth-child(5) { animation-delay: 0.6s; }
+
+    @keyframes waveBar {
+      0%, 100% { height: 5px; opacity: 0.5; }
+      50% { height: 17px; opacity: 1; }
+    }
+
+    /* Working Avatar System */
+    .user-avatar-dot svg,
+    .profile-avatar-lg svg,
+    .dash-avatar-badge svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .dash-user-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .dash-avatar-badge {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 2px solid var(--surface);
+      box-shadow: 0 4px 14px rgba(20, 20, 20, 0.1);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .dash-avatar-badge:hover {
+      transform: scale(1.04);
+      box-shadow: 0 6px 18px rgba(232, 67, 26, 0.18);
+    }
+
+    .avatar-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .avatar-opt {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 2px solid var(--line);
+      background: var(--bg);
+      padding: 0;
+      cursor: pointer;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .avatar-opt:hover {
+      transform: translateY(-2px);
+      border-color: var(--ink-muted);
+    }
+
+    .avatar-opt.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(232, 67, 26, 0.18);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .radar-sweep-group,
+      .radar-ping-ring,
+      .headline,
+      .composer-card,
+      .samples-section,
+      .preview-col,
+      .phone-frame,
+      .hand-underline svg path,
+      .call-waveform span {
+        animation: none !important;
+      }
+      .reveal-on-scroll {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -3472,13 +4470,17 @@
     </div>
   </div>
 
-  <!-- Subtle radar-sweep background arc -->
+  <!-- Live orbital radar-sweep background motion graphic -->
   <svg class="radar-bg" viewBox="0 0 400 400" fill="none" aria-hidden="true">
     <circle cx="240" cy="160" r="70" stroke="#141414" stroke-opacity="0.06" stroke-width="1" />
     <circle cx="240" cy="160" r="135" stroke="#141414" stroke-opacity="0.05" stroke-width="1" />
     <circle cx="240" cy="160" r="200" stroke="#141414" stroke-opacity="0.04" stroke-width="1" stroke-dasharray="4 6" />
-    <path d="M 240 160 L 115 245" stroke="#E8431A" stroke-opacity="0.16" stroke-width="1.25" />
-    <path d="M 129 235 A 135 135 0 0 1 175 42" stroke="#E8431A" stroke-opacity="0.18" stroke-width="1.5" stroke-linecap="round" />
+    <circle cx="240" cy="160" r="4" stroke="#E8431A" stroke-width="1.2" class="radar-ping-ring" />
+    <circle cx="240" cy="160" r="3" fill="#E8431A" fill-opacity="0.35" />
+    <g class="radar-sweep-group">
+      <path d="M 240 160 L 115 245" stroke="#E8431A" stroke-opacity="0.22" stroke-width="1.25" />
+      <path d="M 129 235 A 135 135 0 0 1 175 42" stroke="#E8431A" stroke-opacity="0.2" stroke-width="1.5" stroke-linecap="round" />
+    </g>
   </svg>
 
   <div class="app-shell">
@@ -3490,8 +4492,13 @@
       </a>
 
       <div class="topbar-right">
+        <a href="tel:1930" class="helpline-badge helpline-header-badge" id="hdr-helpline-link">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <span id="lbl-header-helpline">Already scammed? Call 1930</span>
+        </a>
+
         <div class="lang-pills" role="radiogroup" aria-label="Language">
-          <button type="button" class="lang-pill active" data-lang="en">EN</button>
+          <button type="button" class="lang-pill active" data-lang="en">English</button>
           <button type="button" class="lang-pill" data-lang="hi">&#2361;&#2367;&#2306;&#2342;&#2368;</button>
           <button type="button" class="lang-pill" data-lang="mr">&#2350;&#2352;&#2366;&#2336;&#2368;</button>
         </div>
@@ -3501,6 +4508,10 @@
         <button type="button" class="btn-auth-open" id="btn-open-auth">Sign in</button>
 
         <div class="user-controls" id="user-controls">
+          <button type="button" class="btn-history-open" id="btn-open-dashboard" title="Dashboard">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span class="history-btn-text" id="lbl-dashboard-btn">Dashboard</span>
+          </button>
           <button type="button" class="btn-history-open" id="btn-open-history" title="Scan history">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             <span class="history-btn-text" id="lbl-history-btn">History</span>
@@ -3561,7 +4572,7 @@
             <textarea
               class="composer-input"
               id="message-input"
-              placeholder="Paste the message here"
+              placeholder="Paste suspicious SMS, WhatsApp forward, or link here..."
               maxlength="4000"
               rows="3"
             ></textarea>
@@ -3587,17 +4598,31 @@
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                   <span class="tool-label" id="lbl-tool-audio">Audio</span>
                 </button>
+
+                <button type="button" class="tool-btn tool-btn-call call-mode-hidden" id="btn-call-mode-composer" title="Call mode">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  <span class="tool-label" id="lbl-tool-call">Call mode</span>
+                </button>
               </div>
 
               <button type="button" class="btn-send" id="btn-send" aria-label="Check message">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                <span id="lbl-btn-send">Check message</span>
+                <span aria-hidden="true">&rarr;</span>
               </button>
             </div>
           </div>
 
+          <div class="composer-privacy-line">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span id="lbl-composer-privacy">Private by default &mdash; guest messages and audio are never saved.</span>
+          </div>
+
           <!-- Live Progress Strip (shown while checking) -->
           <div class="progress-view" id="progress-view" aria-live="polite">
-            <div class="progress-label" id="lbl-checking">Checking this message...</div>
+            <div class="progress-head">
+              <div class="progress-label" id="lbl-checking">Checking...</div>
+              <button type="button" class="btn-cancel-check" id="btn-cancel-analysis">Cancel</button>
+            </div>
             <div class="progress-steps">
               <div class="p-step" id="step-read">
                 <div class="p-step-head"><span class="spinner-dot"></span> <span id="lbl-s-read">READ</span></div>
@@ -3688,6 +4713,13 @@
                 </div>
               </div>
             </div>
+          </div>
+          <div class="hero-phone-note">
+            <span id="lbl-hero-phone-note">checked in seconds</span>
+            <svg viewBox="0 0 36 22" fill="none" aria-hidden="true">
+              <path d="M 3 17 C 14 16, 22 12, 28 4" stroke="#E8431A" stroke-width="2" stroke-linecap="round"/>
+              <path d="M 22 5 L 28.5 3.5 L 29 10" stroke="#E8431A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
           </div>
         </aside>
 
@@ -3822,9 +4854,15 @@
           <h2 class="section-heading" id="lbl-why-heading">
             Why we <span class="hand-underline">built<svg viewBox="0 0 120 12" fill="none" preserveAspectRatio="none"><path d="M2 8.5C28 3.5 82 2.5 118 7.5" stroke="#E8431A" stroke-width="3" stroke-linecap="round"/></svg></span> this
           </h2>
-          <div class="why-copy">
-            <p id="lbl-why-p1">One convincing fake KYC message or a rushed phone call can empty a family&rsquo;s savings in minutes. Scammers dress up threats to look like your bank, your electricity board, or even the police.</p>
-            <p id="lbl-why-p2">The people who get hit hardest are often parents, elders, and anyone who is newer to smartphones &mdash; the exact people who deserve a calm, plain-language second opinion before they tap a link or share an OTP.</p>
+          <div class="why-intro-grid">
+            <div class="why-copy">
+              <p id="lbl-why-p1">One convincing fake KYC message or a rushed phone call can empty a family&rsquo;s savings in minutes. Scammers dress up threats to look like your bank, your electricity board, or even the police.</p>
+              <p id="lbl-why-p2">The people who get hit hardest are often parents, elders, and anyone who is newer to smartphones &mdash; the exact people who deserve a calm, plain-language second opinion before they tap a link or share an OTP.</p>
+            </div>
+            <div class="why-aside">
+              <blockquote class="why-pullquote" id="lbl-why-quote">&ldquo;A five-second pause before tapping can protect a family&rsquo;s life savings.&rdquo;</blockquote>
+              <p class="why-tech-note" id="lbl-why-p3">Messages are analyzed using Google&rsquo;s Gemini API. Call mode streams the call audio to Google&rsquo;s Gemini API to analyze it. We don&rsquo;t save the audio.</p>
+            </div>
           </div>
         </div>
 
@@ -3881,9 +4919,13 @@
 
       <!-- SECTION 4: WHAT'S INSIDE (HAND-DRAWN PEN SKETCHES) -->
       <section class="home-section" id="whats-inside" aria-labelledby="lbl-inside-heading">
-        <h2 class="section-heading" id="lbl-inside-heading">What&rsquo;s inside</h2>
+        <div class="inside-layout">
+          <div class="inside-intro">
+            <h2 class="section-heading" id="lbl-inside-heading">What&rsquo;s inside</h2>
+            <p class="inside-sub" id="lbl-inside-sub">Built for parents, elders, and everyone in between &mdash; plain answers without the jargon.</p>
+          </div>
 
-        <ul class="inside-list">
+          <ul class="inside-list">
           <li class="inside-item">
             <svg class="inside-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
               <path d="M 5 8 C 13 7, 23 7, 30 8 C 31 15, 30 22, 30 28 C 22 29, 13 28, 5 28 C 4 21, 5 14, 5 8 Z" fill="#EFE6DA" stroke="#141414" stroke-width="2.3" stroke-linejoin="round" />
@@ -3939,22 +4981,104 @@
               <circle cx="18" cy="22.5" r="2.3" fill="#E8431A" />
             </svg>
             <div>
-              <div class="inside-item-title" id="lbl-in-t5">Nothing is stored</div>
-              <div class="inside-item-desc" id="lbl-in-d5">Use it as a guest without creating an account &mdash; your messages are checked and never kept.</div>
+              <div class="inside-item-title" id="lbl-in-t5">Private by default</div>
+              <div class="inside-item-desc" id="lbl-in-d5">Use it as a guest and nothing is kept. Sign in only if you want your check history saved.</div>
             </div>
           </li>
         </ul>
+        </div>
       </section>
 
       <!-- SECTION 4: FINAL CALL TO ACTION -->
       <section class="cta-section" aria-labelledby="lbl-cta-heading">
-        <h2 class="cta-heading" id="lbl-cta-heading">Got a message you&rsquo;re unsure about?</h2>
+        <h2 class="cta-heading" id="lbl-cta-heading">Got a message you&rsquo;re <span class="hand-underline">unsure<svg viewBox="0 0 120 12" fill="none" preserveAspectRatio="none"><path d="M2 8.5C28 3.5 82 2.5 118 7.5" stroke="#E8431A" stroke-width="3" stroke-linecap="round"/></svg></span> about?</h2>
         <button type="button" class="btn-cta-top" id="btn-cta-top">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
           <span id="lbl-cta-btn">Check a message now</span>
         </button>
       </section>
     </main>
+
+    <!-- SIGNED-IN USER DASHBOARD VIEW -->
+    <section class="dashboard-view" id="dashboard-view" aria-labelledby="lbl-dash-greeting">
+      <div class="dash-header">
+        <div class="dash-user-row">
+          <button type="button" class="dash-avatar-badge" id="dash-avatar-badge" title="Change avatar">U</button>
+          <div>
+            <div class="dash-kicker" id="lbl-dash-kicker">Your safety desk</div>
+            <h1 class="dash-greeting" id="lbl-dash-greeting">Welcome back</h1>
+            <p class="dash-sub" id="lbl-dash-sub">Start live Call mode, check a suspicious message, or review your saved history.</p>
+          </div>
+        </div>
+        <div class="dash-header-actions">
+          <button type="button" class="pill-btn pill-btn-dark" id="btn-dash-new-check">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span id="lbl-dash-new-check">Check a message</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <!-- LEFT COLUMN: CALL MODE + QUICK MESSAGE CHECK -->
+        <div>
+          <!-- Call Mode Panel (visible in dashboard when CALL_MODE_ENABLED=true) -->
+          <div class="dash-panel dash-call-panel call-mode-hidden" id="dash-call-panel">
+            <div class="dash-panel-head">
+              <h2 class="dash-panel-title">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#E8431A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span id="lbl-dash-call-title">Call mode</span>
+              </h2>
+              <span class="dash-quota-pill" id="lbl-dash-call-quota">0 / 5 today &middot; 5 min max</span>
+            </div>
+            <p class="dash-call-desc" id="lbl-dash-call-desc">
+              Put a suspicious call on speaker. Call mode listens live, underlines scam phrases, and warns you before you share an OTP or pay.
+            </p>
+            <div class="dash-call-actions">
+              <button type="button" class="btn-call-primary" id="btn-dash-open-call">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                <span id="lbl-dash-open-call">Open Call mode</span>
+              </button>
+            </div>
+            <p class="dash-call-privacy" id="lbl-dash-call-privacy">
+              Call mode streams the call audio to Google&rsquo;s Gemini API to analyze it. We don&rsquo;t save the audio.
+            </p>
+          </div>
+
+          <!-- Message / Screenshot / Voice Check Card -->
+          <div class="dash-panel dash-quick-panel">
+            <div class="dash-panel-head">
+              <h2 class="dash-panel-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span id="lbl-dash-check-title">Message, screenshot &amp; voice check</span>
+              </h2>
+            </div>
+            <p class="dash-call-desc" id="lbl-dash-check-desc">
+              Paste an SMS, drop a WhatsApp screenshot, or record a voice note. Results save automatically to your history with sensitive digits masked.
+            </p>
+            <button type="button" class="pill-btn pill-btn-outline" id="btn-dash-go-composer">
+              <span id="lbl-dash-go-composer">Open message checker</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: SAVED HISTORY -->
+        <div class="dash-panel">
+          <div class="dash-panel-head">
+            <h2 class="dash-panel-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span id="lbl-dash-history-title">Saved history</span>
+            </h2>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="dash-quota-pill" id="lbl-dash-history-count">0 saved</span>
+              <button type="button" class="btn-clear-history" id="btn-dash-clear-history" style="display:none;">Clear all</button>
+            </div>
+          </div>
+          <div class="dash-history-list" id="dash-history-list">
+            <div class="dash-history-empty" id="lbl-dash-history-empty">No saved checks yet. Any message you check or call report you save will appear here.</div>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- RESULT REPORT VIEW -->
     <section class="report-view" id="report-view">
@@ -3998,12 +5122,12 @@
             <div class="flags-list" id="flags-list-container"></div>
           </div>
 
-          <!-- Reported Right Now (Google Search Grounding) -->
+          <!-- Live Scam Check (Google Search Grounding) -->
           <div class="report-block">
             <div class="check-header-row">
               <h2 class="block-title">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <span id="lbl-reported-now">Reported right now</span>
+                <span id="lbl-reported-now">Live scam check</span>
               </h2>
               <span class="check-status-chip unclear" id="check-status-chip">Unclear</span>
             </div>
@@ -4053,8 +5177,15 @@
                   <span id="lbl-open-portal">Open cybercrime.gov.in</span>
                 </a>
               </div>
-              <div class="helper-privacy-note" id="lbl-complaint-privacy">Nothing is stored. You can edit or copy this text straight into the portal.</div>
+              <div class="helper-privacy-note" id="lbl-complaint-privacy">This complaint draft stays in your browser. Copy it straight into the portal.</div>
             </div>
+          </div>
+
+          <!-- Saved-to-history / Save-call-to-history line (shown only when signed in) -->
+          <div class="saved-history-line" id="saved-history-line">
+            <span id="lbl-saved-history">Saved to your history.</span>
+            <button type="button" class="btn-delete-saved" id="btn-delete-saved-scan">Delete</button>
+            <button type="button" class="btn-delete-saved" id="btn-save-call-history" style="display:none; color:var(--accent);">Save to my history</button>
           </div>
         </div>
 
@@ -4089,6 +5220,63 @@
       </div>
     </section>
 
+    <!-- CALL MODE VIEW (SIGNED-IN ONLY, FEATURE-FLAGGED) -->
+    <section class="call-mode-view" id="call-mode-view" aria-labelledby="lbl-call-caller">
+      <div class="report-top-row">
+        <button type="button" class="btn-back" id="btn-call-back">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <span id="lbl-call-back">Back</span>
+        </button>
+      </div>
+
+      <!-- Locked state for guests -->
+      <div class="call-card call-locked-card" id="call-locked-card" style="display:none;">
+        <div class="call-lock-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h2 class="call-locked-title" id="lbl-call-locked-title">Call mode</h2>
+        <p class="call-locked-desc" id="lbl-call-locked-desc">Call mode listens to a suspicious call and warns you live. Sign in to use it.</p>
+        <button type="button" class="pill-btn pill-btn-dark" id="btn-call-locked-signin">Sign in</button>
+      </div>
+
+      <!-- Active Call mode screen for signed-in users -->
+      <div class="call-card" id="call-active-card">
+        <div class="call-header">
+          <div class="call-caller-info">
+            <span class="call-status-dot" id="call-status-dot" aria-hidden="true"></span>
+            <div>
+              <div class="call-caller-name" style="display:flex;align-items:center;">
+                <span id="lbl-call-caller">Unknown caller</span>
+                <span class="call-waveform" id="call-waveform" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+              </div>
+              <div class="call-status-text" id="lbl-call-status">Ready to listen on speaker</div>
+            </div>
+          </div>
+          <div class="call-timer" id="call-timer">00:00 / 05:00</div>
+        </div>
+
+        <div class="call-error-banner" id="call-error-banner" role="alert"></div>
+
+        <!-- Sliding live warning cards -->
+        <div class="call-warnings-stack" id="call-warnings-stack" aria-live="assertive"></div>
+
+        <!-- Live captions with red-pen scam phrase underlines -->
+        <div class="call-captions-box" id="call-captions-box" aria-live="polite">
+          <div class="call-caption-empty" id="lbl-call-empty">Put the suspicious call on speaker and tap Start listening. Live captions and warnings will appear here.</div>
+        </div>
+
+        <div class="call-controls">
+          <button type="button" class="pill-btn pill-btn-dark" id="btn-call-start">Start listening</button>
+          <button type="button" class="pill-btn pill-btn-outline" id="btn-call-mute" style="display:none;">Mute mic</button>
+          <button type="button" class="pill-btn pill-btn-outline" id="btn-call-end" style="display:none; color:var(--danger); border-color:rgba(185,28,28,0.35);">End &amp; get report</button>
+        </div>
+
+        <p class="call-privacy-note" id="lbl-call-privacy">
+          Call mode streams the call audio to Google&rsquo;s Gemini API to analyze it. We don&rsquo;t save the audio.
+        </p>
+      </div>
+    </section>
+
     <!-- QUIET FOOTER -->
     <footer class="footer">
       <div class="footer-top">
@@ -4097,12 +5285,16 @@
           <nav class="footer-links" aria-label="Footer">
             <a href="#about" class="footer-link" id="lbl-footer-about">About</a>
             <a href="https://github.com/itsZainab-AI/Scam-Radar" target="_blank" rel="noopener noreferrer" class="footer-link" id="lbl-footer-github">GitHub</a>
+            <a href="tel:1930" class="helpline-badge" id="ftr-helpline-link">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span id="lbl-footer-helpline">Already scammed? Call 1930</span>
+            </a>
           </nav>
         </div>
         <div class="footer-credit" id="lbl-footer-credit"><span class="footer-hand-underline">Made by Zainab Shaikh<svg viewBox="0 0 160 8" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M 2 5.5 C 42 2.5, 110 6.5, 158 3.5" stroke="#E8431A" stroke-width="2" stroke-linecap="round"/></svg></span> for Gemini 4 Sprints, Pune</div>
       </div>
       <div class="footer-privacy" id="lbl-footer">
-        Guidance, not a guarantee. When in doubt, don&rsquo;t pay or share OTP. We don&rsquo;t store your messages.
+        Guidance, not a guarantee. When in doubt, don&rsquo;t pay or share an OTP. As a guest, nothing is stored. If you sign in, we save your account details and your check history, and you can delete both anytime. Call mode streams the call audio to Google&rsquo;s Gemini API to analyze it. We don&rsquo;t save the audio.
       </div>
     </footer>
 
@@ -4233,11 +5425,13 @@
 
         <div class="form-field">
           <label class="form-label" for="auth-password" id="lbl-auth-password">Password</label>
-          <input type="password" class="form-input" id="auth-password" autocomplete="current-password" required minlength="6" placeholder="At least 6 characters" />
+          <input type="password" class="form-input" id="auth-password" autocomplete="current-password" required minlength="8" placeholder="At least 8 characters" />
         </div>
 
         <button type="submit" class="btn-primary-full" id="auth-submit-btn">Sign in</button>
       </form>
+
+      <p class="signup-privacy-notice" id="signup-privacy-notice" style="display:none;">Signing up saves your name, email, and check history so you can view or delete them anytime.</p>
 
       <button type="button" class="btn-guest-link" data-close-modal="auth-modal" id="lbl-continue-guest">Continue as guest</button>
     </div>
@@ -4285,6 +5479,10 @@
 
       <form id="profile-form">
         <div class="form-field">
+          <label class="form-label" id="lbl-profile-avatar">Avatar</label>
+          <div class="avatar-picker-grid" id="avatar-picker-grid" role="radiogroup" aria-label="Choose avatar"></div>
+        </div>
+        <div class="form-field">
           <label class="form-label" for="profile-name" id="lbl-profile-name">Display name</label>
           <input type="text" class="form-input" id="profile-name" required minlength="2" />
         </div>
@@ -4307,12 +5505,28 @@
         </div>
         <div class="form-field">
           <label class="form-label" for="pw-new" id="lbl-pw-new">New password</label>
-          <input type="password" class="form-input" id="pw-new" autocomplete="new-password" required minlength="6" placeholder="At least 6 characters" />
+          <input type="password" class="form-input" id="pw-new" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters" />
         </div>
         <button type="submit" class="btn-primary-full" id="btn-change-pw">Update password</button>
       </form>
 
       <button type="button" class="btn-danger-outline" id="btn-logout">Sign out</button>
+
+      <button type="button" class="btn-delete-account-trigger" id="btn-open-delete-account">Delete my account and all my data</button>
+
+      <div class="delete-account-panel" id="delete-account-panel">
+        <p class="delete-account-warning" id="lbl-delete-account-warn">This permanently deletes your account, sessions, and all saved scan history. Enter your current password to confirm.</p>
+        <form id="delete-account-form">
+          <div class="form-field">
+            <label class="form-label" for="delete-account-pw" id="lbl-delete-account-pw">Current password</label>
+            <input type="password" class="form-input" id="delete-account-pw" autocomplete="current-password" required />
+          </div>
+          <div class="delete-confirm-actions">
+            <button type="button" class="btn-cancel-delete" id="btn-cancel-delete-account">Cancel</button>
+            <button type="submit" class="btn-danger-solid" id="btn-confirm-delete-account">Delete everything</button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -4325,21 +5539,25 @@
     const I18N = {
       en: {
         headlineHtml: `Got a strange message? Let&rsquo;s <span class="hand-underline">check${UNDERLINE_SVG}</span> it.`,
-        placeholder: "Paste the message here",
+        placeholder: "Paste suspicious SMS, WhatsApp forward, or link here...",
+        sendBtn: "Check message",
+        composerPrivacy: "Private by default \u2014 guest messages and audio are never saved.",
+        helplineBadge: "Already scammed? Call 1930",
         toolImage: "Screenshot",
         toolMic: "Voice",
         toolAudio: "Audio",
         recording: "Recording",
         stop: "Stop",
         samplesHeading: "Not sure what to try?",
-        checking: "Checking this message...",
+        checking: "Checking...",
+        cancelCheck: "Cancel",
         sRead: "READ", sdRead: "Reading text",
         sJudge: "JUDGE", sdJudge: "Spotting traps",
         sCheck: "CHECK", sdCheck: "Live reports",
         sAct: "ACT", sdAct: "Next steps",
         back: "Check another message",
         redFlags: "What looked suspicious",
-        reportedNow: "Reported right now",
+        reportedNow: "Live scam check",
         whatToDo: "What to do now",
         familyWarn: "Warn your family",
         shareWa: "Share on WhatsApp",
@@ -4347,16 +5565,18 @@
         copied: "Copied to clipboard",
         stickyCall: "Call 1930",
         stickyReport: "Report",
-        footer: "Guidance, not a guarantee. When in doubt, don\u2019t pay or share OTP. We don\u2019t store your messages.",
+        footer: "Guidance, not a guarantee. When in doubt, don\u2019t pay or share an OTP. As a guest, nothing is stored. If you sign in, we save your account details and your check history, and you can delete both anytime. Call mode streams the call audio to Google\u2019s Gemini API to analyze it. We don\u2019t save the audio.",
         errEmpty: "Paste a message, attach a screenshot, or record a voice note first.",
         errSize: "File is over 5 MB. Please pick a smaller image or shorter audio clip.",
         errMic: "Couldn\u2019t access your microphone. You can upload an audio file instead.",
+        errRateLimit: "You\u2019ve made a few checks quickly. Please wait a minute and try again.",
+        errAudioLen: "Audio is over 60 seconds. Please upload or record a shorter clip.",
         errTranslate: "Could not translate right now. Showing previous language.",
         copyFallback: "Select and copy the message above",
         sourcesLabel: "Sources",
         noSources: "No live reports found, but the pattern matches known scams.",
         checkStatus: {
-          reported: "Reported",
+          reported: "Reported right now",
           not_found: "Not found",
           unclear: "Unclear"
         },
@@ -4405,7 +5625,19 @@
           savedPw: "Password updated",
           signedOut: "Signed out",
           welcomeBack: "Welcome back",
-          accountCreated: "Account created"
+          accountCreated: "Account created",
+          signupNotice: "Signing up saves your name, email, and check history so you can view or delete them anytime.",
+          deleteAccountBtn: "Delete my account and all my data",
+          deleteAccountWarn: "This permanently deletes your account, sessions, and all saved scan history. Enter your current password to confirm.",
+          deleteAccountConfirm: "Delete everything",
+          deleteAccountCancel: "Cancel",
+          accountDeleted: "Account and all saved data deleted",
+          savedToHistory: "Saved to your history.",
+          deleteSaved: "Delete",
+          deletedFromHistory: "Deleted from history",
+          callNotSaved: "Call transcript was not saved.",
+          saveToHistory: "Save to my history",
+          savedCallToast: "Saved to your history"
         },
         home: {
           howHeadingHtml: `How it <span class="hand-underline">works${UNDERLINE_SVG}</span>`,
@@ -4420,6 +5652,7 @@
           whyHeadingHtml: `Why we <span class="hand-underline">built${UNDERLINE_SVG}</span> this`,
           whyP1: "One convincing fake KYC message or a rushed phone call can empty a family\u2019s savings in minutes. Scammers dress up threats to look like your bank, your electricity board, or even the police.",
           whyP2: "The people who get hit hardest are often parents, elders, and anyone who is newer to smartphones \u2014 the exact people who deserve a calm, plain-language second opinion before they tap a link or share an OTP.",
+          whyP3: "Messages are analyzed using Google\u2019s Gemini API. Call mode streams the call audio to Google\u2019s Gemini API to analyze it. We don\u2019t save the audio.",
           spotHeadingHtml: `How to <span class="hand-underline">spot${UNDERLINE_SVG}</span> a scam message`,
           spotN1: "Fake urgency: banks never rush you",
           spotN2: "An .apk file? Never install it",
@@ -4441,8 +5674,12 @@
           inD3: "Checks active cybercrime alerts and news reports with clickable sources when available.",
           inT4: "A WhatsApp warning for your family",
           inD4: "One tap generates a short, calm alert you can forward to parents or family groups right away.",
-          inT5: "Nothing is stored",
-          inD5: "Use it as a guest without creating an account \u2014 your messages are checked and never kept.",
+          inT5: "Private by default",
+          inD5: "Use it as a guest and nothing is kept. Sign in only if you want your check history saved.",
+          heroPhoneNote: "checked in seconds",
+          whyQuote: "\u201cA five-second pause before tapping can protect a family\u2019s life savings.\u201d",
+          insideSub: "Built for parents, elders, and everyone in between \u2014 plain answers without the jargon.",
+          ctaHeadingHtml: `Got a message you\u2019re <span class="hand-underline">unsure${UNDERLINE_SVG}</span> about?`,
           ctaHeading: "Got a message you\u2019re unsure about?",
           ctaBtn: "Check a message now",
           footerAbout: "About",
@@ -4457,7 +5694,7 @@
           complaintTitle: "Ready-to-copy complaint",
           copyComplaint: "Copy",
           openPortal: "Open cybercrime.gov.in",
-          complaintPrivacy: "Nothing is stored. You can copy this text straight into the portal.",
+          complaintPrivacy: "This complaint draft stays in your browser. Copy it straight into the portal.",
           langLabel: "English",
           recBack: "Back to result",
           recTitle: "Take a breath. Let\u2019s handle this step by step.",
@@ -4489,21 +5726,25 @@
       },
       hi: {
         headlineHtml: `\u0915\u094b\u0908 \u0905\u091c\u0940\u092c \u092e\u0948\u0938\u0947\u091c \u0906\u092f\u093e \u0939\u0948? \u091a\u0932\u093f\u090f <span class="hand-underline">\u091c\u093e\u0902\u091a\u0947\u0902${UNDERLINE_SVG}</span>\u0964`,
-        placeholder: "\u092e\u0948\u0938\u0947\u091c \u092f\u0939\u093e\u0902 \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u0947\u0902",
+        placeholder: "\u0938\u0902\u0926\u093f\u0917\u094d\u0927 SMS, \u0935\u0949\u091f\u094d\u0938\u0910\u092a \u092e\u0948\u0938\u0947\u091c \u092f\u093e \u0932\u093f\u0902\u0915 \u092f\u0939\u093e\u0901 \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u0947\u0902...",
+        sendBtn: "\u092e\u0948\u0938\u0947\u091c \u091c\u093e\u0901\u091a\u0947\u0902",
+        composerPrivacy: "\u0921\u093f\u092b\u093c\u0949\u0932\u094d\u091f \u0930\u0942\u092a \u0938\u0947 \u0928\u093f\u091c\u0940 \u2014 \u0917\u0947\u0938\u094d\u091f \u0915\u0947 \u092e\u0948\u0938\u0947\u091c \u0914\u0930 \u0911\u0921\u093f\u092f\u094b \u0915\u092d\u0940 \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0939\u094b\u0924\u0947\u0964",
+        helplineBadge: "\u0920\u0917\u0940 \u0939\u094b \u0917\u0908? 1930 \u092a\u0930 \u0915\u0949\u0932 \u0915\u0930\u0947\u0902",
         toolImage: "\u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f",
         toolMic: "\u0906\u0935\u093e\u091c\u093c",
         toolAudio: "\u0911\u0921\u093f\u092f\u094b",
         recording: "\u0930\u093f\u0915\u0949\u0930\u094d\u0921 \u0939\u094b \u0930\u0939\u093e \u0939\u0948",
         stop: "\u0930\u094b\u0915\u0947\u0902",
         samplesHeading: "\u0915\u094d\u092f\u093e \u091c\u093e\u0902\u091a\u0947\u0902? \u0907\u0928\u092e\u0947\u0902 \u0938\u0947 \u0915\u094b\u0908 \u091a\u0941\u0928\u0947\u0902:",
-        checking: "\u092e\u0948\u0938\u0947\u091c \u0915\u0940 \u091c\u093e\u0902\u091a \u0939\u094b \u0930\u0939\u0940 \u0939\u0948...",
+        checking: "\u091c\u093e\u0902\u091a \u0939\u094b \u0930\u0939\u0940 \u0939\u0948...",
+        cancelCheck: "\u0930\u0926\u094d\u0926 \u0915\u0930\u0947\u0902",
         sRead: "READ", sdRead: "\u092a\u0922\u093c \u0930\u0939\u0947 \u0939\u0948\u0902",
         sJudge: "JUDGE", sdJudge: "\u0916\u0924\u0930\u093e \u092a\u0930\u0916\u0928\u093e",
         sCheck: "CHECK", sdCheck: "\u0924\u093e\u091c\u093e \u0930\u093f\u092a\u094b\u0930\u094d\u091f",
         sAct: "ACT", sdAct: "\u0905\u0917\u0932\u0947 \u0915\u0926\u092e",
         back: "\u0926\u0942\u0938\u0930\u093e \u092e\u0948\u0938\u0947\u091c \u091c\u093e\u0902\u091a\u0947\u0902",
         redFlags: "\u0915\u094d\u092f\u093e \u0938\u0902\u0926\u093f\u0917\u094d\u0927 \u0932\u0917\u093e",
-        reportedNow: "\u0905\u092d\u0940 \u0926\u0930\u094d\u091c \u092e\u093e\u092e\u0932\u0947",
+        reportedNow: "\u0932\u093e\u0907\u0935 \u0938\u094d\u0915\u0948\u092e \u091c\u093e\u0902\u091a",
         whatToDo: "\u0905\u092c \u0915\u094d\u092f\u093e \u0915\u0930\u0947\u0902",
         familyWarn: "\u092a\u0930\u093f\u0935\u093e\u0930 \u0915\u094b \u0938\u093e\u0935\u0927\u093e\u0928 \u0915\u0930\u0947\u0902",
         shareWa: "\u0935\u0949\u091f\u094d\u0938\u0910\u092a \u092a\u0930 \u092d\u0947\u091c\u0947\u0902",
@@ -4511,10 +5752,12 @@
         copied: "\u0915\u0949\u092a\u0940 \u0939\u094b \u0917\u092f\u093e",
         stickyCall: "1930 \u092a\u0930 \u0915\u0949\u0932 \u0915\u0930\u0947\u0902",
         stickyReport: "\u0930\u093f\u092a\u094b\u0930\u094d\u091f \u0915\u0930\u0947\u0902",
-        footer: "\u092f\u0939 \u092e\u093e\u0930\u094d\u0917\u0926\u0930\u094d\u0936\u0928 \u0939\u0948, \u0917\u093e\u0930\u0902\u091f\u0940 \u0928\u0939\u0940\u0902\u0964 \u0938\u0902\u0926\u0947\u0939 \u0939\u094b \u0924\u094b \u092a\u0948\u0938\u0947 \u092f\u093e OTP \u0928 \u0926\u0947\u0902\u0964 \u0939\u092e \u0906\u092a\u0915\u0947 \u092e\u0948\u0938\u0947\u091c \u0938\u094d\u091f\u094b\u0930 \u0928\u0939\u0940\u0902 \u0915\u0930\u0924\u0947\u0964",
+        footer: "\u092f\u0939 \u092e\u093e\u0930\u094d\u0917\u0926\u0930\u094d\u0936\u0928 \u0939\u0948, \u0917\u093e\u0930\u0902\u091f\u0940 \u0928\u0939\u0940\u0902\u0964 \u0938\u0902\u0926\u0947\u0939 \u0939\u094b \u0924\u094b \u092a\u0948\u0938\u0947 \u092f\u093e OTP \u0928 \u0926\u0947\u0902\u0964 \u0917\u0947\u0938\u094d\u091f \u0915\u0947 \u0924\u094c\u0930 \u092a\u0930 \u0915\u0941\u091b \u092d\u0940 \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0939\u094b\u0924\u093e\u0964 \u0938\u093e\u0907\u0928 \u0907\u0928 \u0915\u0930\u0928\u0947 \u092a\u0930 \u0906\u092a\u0915\u0940 \u0916\u093e\u0924\u093e \u091c\u093e\u0928\u0915\u093e\u0930\u0940 \u0914\u0930 \u091c\u093e\u0901\u091a \u0915\u093e \u0907\u0924\u093f\u0939\u093e\u0938 \u0938\u0947\u0935 \u0939\u094b\u0924\u093e \u0939\u0948, \u091c\u093f\u0928\u094d\u0939\u0947\u0902 \u0906\u092a \u0915\u092d\u0940 \u092d\u0940 \u0939\u091f\u093e \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964 \u0915\u0949\u0932 \u092e\u094b\u0921 \u091c\u093e\u0901\u091a \u0915\u0947 \u0932\u093f\u090f \u0915\u0949\u0932 \u0911\u0921\u093f\u092f\u094b \u0915\u094b Google \u0915\u0947 Gemini API \u092a\u0930 \u0938\u094d\u091f\u094d\u0930\u0940\u092e \u0915\u0930\u0924\u093e \u0939\u0948\u0964 \u0939\u092e \u0911\u0921\u093f\u092f\u094b \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0915\u0930\u0924\u0947\u0964",
         errEmpty: "\u092a\u0939\u0932\u0947 \u0915\u094b\u0908 \u092e\u0948\u0938\u0947\u091c \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u0947\u0902, \u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f \u0932\u0917\u093e\u090f\u0902 \u092f\u093e \u0906\u0935\u093e\u091c\u093c \u0930\u093f\u0915\u0949\u0930\u094d\u0921 \u0915\u0930\u0947\u0902\u0964",
         errSize: "\u092b\u093c\u093e\u0907\u0932 5 MB \u0938\u0947 \u092c\u0921\u093c\u0940 \u0939\u0948\u0964 \u091b\u094b\u091f\u0940 \u092b\u093c\u093e\u0907\u0932 \u091a\u0941\u0928\u0947\u0902\u0964",
         errMic: "\u092e\u093e\u0907\u0915 \u0915\u0940 \u0905\u0928\u0941\u092e\u0924\u093f \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0940\u0964 \u0906\u092a \u0911\u0921\u093f\u092f\u094b \u092b\u093c\u093e\u0907\u0932 \u0905\u092a\u0932\u094b\u0921 \u0915\u0930 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964",
+        errRateLimit: "\u0906\u092a\u0928\u0947 \u091c\u0932\u094d\u0926\u0940-\u091c\u0932\u094d\u0926\u0940 \u0915\u0908 \u091c\u093e\u0902\u091a \u0915\u0940 \u0939\u0948\u0902\u0964 \u0915\u0943\u092a\u092f\u093e \u090f\u0915 \u092e\u093f\u0928\u091f \u0930\u0941\u0915\u0915\u0930 \u092b\u093f\u0930 \u0915\u094b\u0936\u093f\u0936 \u0915\u0930\u0947\u0902\u0964",
+        errAudioLen: "\u0911\u0921\u093f\u092f\u094b 60 \u0938\u0947\u0915\u0902\u0921 \u0938\u0947 \u0932\u0902\u092c\u093e \u0939\u0948\u0964 \u0915\u0943\u092a\u092f\u093e \u091b\u094b\u091f\u093e \u0915\u094d\u0932\u093f\u092a \u091a\u0941\u0928\u0947\u0902\u0964",
         errTranslate: "\u0905\u092d\u0940 \u0905\u0928\u0941\u0935\u093e\u0926 \u0928\u0939\u0940\u0902 \u0939\u094b \u0938\u0915\u093e\u0964 \u092a\u093f\u091b\u0932\u0940 \u092d\u093e\u0937\u093e \u0926\u093f\u0916\u093e\u0908 \u091c\u093e \u0930\u0939\u0940 \u0939\u0948\u0964",
         copyFallback: "\u090a\u092a\u0930 \u0926\u093f\u092f\u093e \u092e\u0948\u0938\u0947\u091c \u091a\u0941\u0928\u0915\u0930 \u0915\u0949\u092a\u0940 \u0915\u0930\u0947\u0902",
         sourcesLabel: "\u0938\u094d\u0930\u094b\u0924",
@@ -4569,7 +5812,19 @@
           savedPw: "\u092a\u093e\u0938\u0935\u0930\u094d\u0921 \u092c\u0926\u0932 \u0917\u092f\u093e",
           signedOut: "\u0938\u093e\u0907\u0928 \u0906\u0909\u091f \u0939\u094b \u0917\u090f",
           welcomeBack: "\u0935\u093e\u092a\u0938 \u0938\u094d\u0935\u093e\u0917\u0924 \u0939\u0948",
-          accountCreated: "\u0916\u093e\u0924\u093e \u092c\u0928 \u0917\u092f\u093e"
+          accountCreated: "\u0916\u093e\u0924\u093e \u092c\u0928 \u0917\u092f\u093e",
+          signupNotice: "\u0938\u093e\u0907\u0928 \u0905\u092a \u0915\u0930\u0928\u0947 \u092a\u0930 \u0906\u092a\u0915\u093e \u0928\u093e\u092e, \u0908\u092e\u0947\u0932 \u0914\u0930 \u091c\u093e\u0901\u091a \u0915\u093e \u0907\u0924\u093f\u0939\u093e\u0938 \u0938\u0947\u0935 \u0939\u094b\u0924\u093e \u0939\u0948, \u091c\u093f\u0938\u0947 \u0906\u092a \u0915\u092d\u0940 \u092d\u0940 \u0926\u0947\u0916 \u092f\u093e \u0939\u091f\u093e \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964",
+          deleteAccountBtn: "\u092e\u0947\u0930\u093e \u0916\u093e\u0924\u093e \u0914\u0930 \u0938\u093e\u0930\u093e \u0921\u0947\u091f\u093e \u0939\u091f\u093e\u090f\u0902",
+          deleteAccountWarn: "\u0907\u0938\u0938\u0947 \u0906\u092a\u0915\u093e \u0916\u093e\u0924\u093e, \u0938\u0947\u0936\u0928 \u0914\u0930 \u0938\u092d\u0940 \u0938\u0947\u0935 \u0915\u0940 \u0917\u0908 \u091c\u093e\u0901\u091a \u0939\u092e\u0947\u0936\u093e \u0915\u0947 \u0932\u093f\u090f \u0939\u091f \u091c\u093e\u090f\u0902\u0917\u0940\u0964 \u092a\u0941\u0937\u094d\u091f\u093f \u0915\u0947 \u0932\u093f\u090f \u0905\u092a\u0928\u093e \u092e\u094c\u091c\u0942\u0926\u093e \u092a\u093e\u0938\u0935\u0930\u094d\u0921 \u0921\u093e\u0932\u0947\u0902\u0964",
+          deleteAccountConfirm: "\u0938\u092c \u0915\u0941\u091b \u0939\u091f\u093e\u090f\u0902",
+          deleteAccountCancel: "\u0930\u0926\u094d\u0926 \u0915\u0930\u0947\u0902",
+          accountDeleted: "\u0916\u093e\u0924\u093e \u0914\u0930 \u0938\u093e\u0930\u093e \u0921\u0947\u091f\u093e \u0939\u091f\u093e \u0926\u093f\u092f\u093e \u0917\u092f\u093e",
+          savedToHistory: "\u0906\u092a\u0915\u0947 \u0907\u0924\u093f\u0939\u093e\u0938 \u092e\u0947\u0902 \u0938\u0947\u0935 \u0915\u093f\u092f\u093e \u0917\u092f\u093e\u0964",
+          deleteSaved: "\u0939\u091f\u093e\u090f\u0902",
+          deletedFromHistory: "\u0907\u0924\u093f\u0939\u093e\u0938 \u0938\u0947 \u0939\u091f\u093e \u0926\u093f\u092f\u093e \u0917\u092f\u093e",
+          callNotSaved: "\u0915\u0949\u0932 \u091f\u094d\u0930\u093e\u0902\u0938\u0915\u094d\u0930\u093f\u092a\u094d\u091f \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0915\u093f\u092f\u093e \u0917\u092f\u093e\u0964",
+          saveToHistory: "\u092e\u0947\u0930\u0947 \u0907\u0924\u093f\u0939\u093e\u0938 \u092e\u0947\u0902 \u0938\u0947\u0935 \u0915\u0930\u0947\u0902",
+          savedCallToast: "\u0906\u092a\u0915\u0947 \u0907\u0924\u093f\u0939\u093e\u0938 \u092e\u0947\u0902 \u0938\u0947\u0935 \u0915\u093f\u092f\u093e \u0917\u092f\u093e"
         },
         home: {
           howHeadingHtml: `\u092f\u0939 \u0915\u0948\u0938\u0947 <span class="hand-underline">\u0915\u093e\u092e${UNDERLINE_SVG}</span> \u0915\u0930\u0924\u093e \u0939\u0948`,
@@ -4584,6 +5839,7 @@
           whyHeadingHtml: `\u0939\u092e\u0928\u0947 \u0907\u0938\u0947 <span class="hand-underline">\u0915\u094d\u092f\u094b\u0902${UNDERLINE_SVG}</span> \u092c\u0928\u093e\u092f\u093e`,
           whyP1: "\u090f\u0915 \u092d\u0930\u094b\u0938\u0947\u092e\u0902\u0926 \u0926\u093f\u0916\u0928\u0947 \u0935\u093e\u0932\u093e \u0928\u0915\u0932\u0940 KYC \u092e\u0948\u0938\u0947\u091c \u092f\u093e \u091c\u0932\u094d\u0926\u092c\u093e\u091c\u093c\u0940 \u092e\u0947\u0902 \u0906\u092f\u093e \u0915\u0949\u0932 \u0915\u0941\u091b \u0939\u0940 \u092e\u093f\u0928\u091f\u094b\u0902 \u092e\u0947\u0902 \u092a\u0942\u0930\u0947 \u092a\u0930\u093f\u0935\u093e\u0930 \u0915\u0940 \u091c\u092e\u093e\u092a\u0942\u0902\u091c\u0940 \u0916\u093e\u0932\u0940 \u0915\u0930 \u0938\u0915\u0924\u093e \u0939\u0948\u0964 \u0920\u0917 \u092c\u0948\u0902\u0915, \u092c\u093f\u091c\u0932\u0940 \u0935\u093f\u092d\u093e\u0917 \u092f\u093e \u092a\u0941\u0932\u093f\u0938 \u0915\u0947 \u0928\u093e\u092e \u092a\u0930 \u0921\u0930\u093e\u0924\u0947 \u0939\u0948\u0902\u0964",
           whyP2: "\u0907\u0938\u0915\u093e \u0938\u092c\u0938\u0947 \u091c\u093c\u094d\u092f\u093e\u0926\u093e \u0905\u0938\u0930 \u092e\u093e\u0924\u093e-\u092a\u093f\u0924\u093e, \u092c\u0941\u091c\u093c\u0941\u0930\u094d\u0917\u094b\u0902 \u0914\u0930 \u0938\u094d\u092e\u093e\u0930\u094d\u091f\u092b\u093c\u094b\u0928 \u0928\u092f\u093e-\u0928\u092f\u093e \u091a\u0932\u093e\u0928\u0947 \u0935\u093e\u0932\u0947 \u0932\u094b\u0917\u094b\u0902 \u092a\u0930 \u092a\u0921\u093c\u0924\u093e \u0939\u0948 \u2014 \u091c\u093f\u0928\u094d\u0939\u0947\u0902 \u0915\u093f\u0938\u0940 \u0932\u093f\u0902\u0915 \u092a\u0930 \u0915\u094d\u0932\u093f\u0915 \u0915\u0930\u0928\u0947 \u092f\u093e OTP \u092c\u0924\u093e\u0928\u0947 \u0938\u0947 \u092a\u0939\u0932\u0947 \u0938\u0930\u0932 \u092d\u093e\u0937\u093e \u092e\u0947\u0902 \u0938\u0939\u0940 \u0938\u0932\u093e\u0939 \u091a\u093e\u0939\u093f\u090f\u0964",
+          whyP3: "\u0938\u0902\u0926\u0947\u0936\u094b\u0902 \u0915\u0940 \u091c\u093e\u0901\u091a Google \u0915\u0947 Gemini API \u0915\u0940 \u092e\u0926\u0926 \u0938\u0947 \u0915\u0940 \u091c\u093e\u0924\u0940 \u0939\u0948\u0964 \u0915\u0949\u0932 \u092e\u094b\u0921 \u091c\u093e\u0901\u091a \u0915\u0947 \u0932\u093f\u090f \u0915\u0949\u0932 \u0911\u0921\u093f\u092f\u094b \u0915\u094b Google \u0915\u0947 Gemini API \u092a\u0930 \u0938\u094d\u091f\u094d\u0930\u0940\u092e \u0915\u0930\u0924\u093e \u0939\u0948\u0964 \u0939\u092e \u0911\u0921\u093f\u092f\u094b \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0915\u0930\u0924\u0947\u0964",
           spotHeadingHtml: `\u0927\u094b\u0916\u093e\u0927\u0921\u093c\u0940 \u0935\u093e\u0932\u093e \u092e\u0948\u0938\u0947\u091c \u0915\u0948\u0938\u0947 <span class="hand-underline">\u092a\u0939\u091a\u093e\u0928\u0947\u0902${UNDERLINE_SVG}</span>`,
           spotN1: "\u0928\u0915\u0932\u0940 \u091c\u0932\u094d\u0926\u092c\u093e\u091c\u093c\u0940: \u092c\u0948\u0902\u0915 \u0915\u092d\u0940 \u0918\u092c\u0930\u093e\u0939\u091f \u0928\u0939\u0940\u0902 \u0926\u093f\u0916\u093e\u0924\u0947",
           spotN2: ".apk \u092b\u093c\u093e\u0907\u0932? \u0915\u092d\u0940 \u0907\u0902\u0938\u094d\u091f\u0949\u0932 \u0928 \u0915\u0930\u0947\u0902",
@@ -4605,8 +5861,12 @@
           inD3: "\u092e\u094c\u091c\u0942\u0926\u093e \u0938\u093e\u0907\u092c\u0930 \u0915\u094d\u0930\u093e\u0907\u092e \u0905\u0932\u0930\u094d\u091f \u0914\u0930 \u0916\u092c\u0930\u094b\u0902 \u0938\u0947 \u092e\u093f\u0932\u093e\u0928 \u0915\u0930\u0924\u093e \u0939\u0948 \u0914\u0930 \u0938\u094d\u0930\u094b\u0924 \u0926\u093f\u0916\u093e\u0924\u093e \u0939\u0948\u0964",
           inT4: "\u092a\u0930\u093f\u0935\u093e\u0930 \u0915\u0947 \u0932\u093f\u090f \u0935\u0949\u091f\u094d\u0938\u0910\u092a \u091a\u0947\u0924\u093e\u0935\u0928\u0940",
           inD4: "\u090f\u0915 \u091f\u0948\u092a \u092e\u0947\u0902 \u091b\u094b\u091f\u093e \u0938\u093e\u0935\u0927\u093e\u0928\u0940 \u092e\u0948\u0938\u0947\u091c \u0924\u0948\u092f\u093e\u0930 \u0939\u094b\u0924\u093e \u0939\u0948 \u091c\u093f\u0938\u0947 \u0906\u092a \u092a\u0930\u093f\u0935\u093e\u0930 \u0915\u0947 \u0917\u094d\u0930\u0941\u092a \u092e\u0947\u0902 \u092d\u0947\u091c \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964",
-          inT5: "\u0915\u0941\u091b \u092d\u0940 \u0938\u094d\u091f\u094b\u0930 \u0928\u0939\u0940\u0902 \u0939\u094b\u0924\u093e",
-          inD5: "\u092c\u093f\u0928\u093e \u0916\u093e\u0924\u093e \u092c\u0928\u093e\u090f \u0917\u0947\u0938\u094d\u091f \u0915\u0947 \u0930\u0942\u092a \u092e\u0947\u0902 \u0907\u0938\u094d\u0924\u0947\u092e\u093e\u0932 \u0915\u0930\u0947\u0902 \u2014 \u0906\u092a\u0915\u0947 \u092e\u0948\u0938\u0947\u091c \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0915\u093f\u090f \u091c\u093e\u0924\u0947\u0964",
+          inT5: "\u0921\u093f\u092b\u093c\u0949\u0932\u094d\u091f \u0930\u0942\u092a \u0938\u0947 \u0928\u093f\u091c\u0940",
+          inD5: "\u0917\u0947\u0938\u094d\u091f \u0915\u0947 \u0930\u0942\u092a \u092e\u0947\u0902 \u0907\u0938\u094d\u0924\u0947\u092e\u093e\u0932 \u0915\u0930\u0947\u0902 \u0924\u094b \u0915\u0941\u091b \u092d\u0940 \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0939\u094b\u0924\u093e\u0964 \u0907\u0924\u093f\u0939\u093e\u0938 \u091a\u093e\u0939\u093f\u090f \u0924\u094b \u0939\u0940 \u0938\u093e\u0907\u0928 \u0907\u0928 \u0915\u0930\u0947\u0902\u0964",
+          heroPhoneNote: "\u0915\u0941\u091b \u0939\u0940 \u0938\u0947\u0915\u0902\u0921 \u092e\u0947\u0902 \u091c\u093e\u0901\u091a",
+          whyQuote: "\u201c\u0915\u094d\u0932\u093f\u0915 \u0915\u0930\u0928\u0947 \u0938\u0947 \u092a\u0939\u0932\u0947 \u092a\u093e\u0901\u091a \u0938\u0947\u0915\u0902\u0921 \u0915\u093e \u0920\u0939\u0930\u093e\u0935 \u092a\u0942\u0930\u0947 \u092a\u0930\u093f\u0935\u093e\u0930 \u0915\u0940 \u091c\u092e\u093e\u092a\u0942\u0902\u091c\u0940 \u092c\u091a\u093e \u0938\u0915\u0924\u093e \u0939\u0948\u0964\u201d",
+          insideSub: "\u092e\u093e\u0924\u093e-\u092a\u093f\u0924\u093e, \u092c\u0941\u091c\u093c\u0941\u0930\u094d\u0917\u094b\u0902 \u0914\u0930 \u0939\u0930 \u0906\u092e \u0907\u0902\u0938\u093e\u0928 \u0915\u0947 \u0932\u093f\u090f \u2014 \u092c\u093f\u0928\u093e \u0915\u0920\u093f\u0928 \u0936\u092c\u094d\u0926\u094b\u0902 \u0915\u0947 \u0938\u0940\u0927\u0947 \u091c\u0935\u093e\u092c\u0964",
+          ctaHeadingHtml: `\u0915\u094b\u0908 \u0910\u0938\u093e \u092e\u0948\u0938\u0947\u091c \u0906\u092f\u093e \u0939\u0948 \u091c\u093f\u0938 \u092a\u0930 <span class="hand-underline">\u0936\u0915${UNDERLINE_SVG}</span> \u0939\u0948?`,
           ctaHeading: "\u0915\u094b\u0908 \u0910\u0938\u093e \u092e\u0948\u0938\u0947\u091c \u0906\u092f\u093e \u0939\u0948 \u091c\u093f\u0938 \u092a\u0930 \u0936\u0915 \u0939\u0948?",
           ctaBtn: "\u0905\u092d\u0940 \u092e\u0948\u0938\u0947\u091c \u091c\u093e\u0902\u091a\u0947\u0902",
           footerAbout: "\u0939\u092e\u093e\u0930\u0947 \u092c\u093e\u0930\u0947 \u092e\u0947\u0902",
@@ -4621,7 +5881,7 @@
           complaintTitle: "\u0915\u0949\u092a\u0940 \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0936\u093f\u0915\u093e\u092f\u0924",
           copyComplaint: "\u0915\u0949\u092a\u0940 \u0915\u0930\u0947\u0902",
           openPortal: "cybercrime.gov.in \u0916\u094b\u0932\u0947\u0902",
-          complaintPrivacy: "\u0915\u0941\u091b \u092d\u0940 \u0938\u094d\u091f\u094b\u0930 \u0928\u0939\u0940\u0902 \u0939\u094b\u0924\u093e\u0964 \u0906\u092a \u0907\u0938\u0947 \u0938\u0940\u0927\u0947 \u092a\u094b\u0930\u094d\u091f\u0932 \u092e\u0947\u0902 \u092a\u0947\u0938\u094d\u091f \u0915\u0930 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964",
+          complaintPrivacy: "\u092f\u0939 \u0936\u093f\u0915\u093e\u092f\u0924 \u0921\u094d\u0930\u093e\u092b\u094d\u091f \u0906\u092a\u0915\u0947 \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u092e\u0947\u0902 \u0939\u0940 \u0930\u0939\u0924\u093e \u0939\u0948\u0964 \u0907\u0938\u0947 \u0938\u0940\u0927\u0947 \u092a\u094b\u0930\u094d\u091f\u0932 \u092e\u0947\u0902 \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u0947\u0902\u0964",
           langLabel: "\u0939\u093f\u0902\u0926\u0940",
           recBack: "\u0930\u093f\u091c\u093c\u0932\u094d\u091f \u092a\u0930 \u0935\u093e\u092a\u0938 \u091c\u093e\u090f\u0902",
           recTitle: "\u0918\u092c\u0930\u093e\u090f\u0902 \u0928\u0939\u0940\u0902\u0964 \u091a\u0932\u093f\u090f \u090f\u0915-\u090f\u0915 \u0915\u0926\u092e \u0938\u0947 \u0907\u0938\u0947 \u0938\u0902\u092d\u093e\u0932\u0924\u0947 \u0939\u0948\u0902\u0964",
@@ -4653,21 +5913,25 @@
       },
       mr: {
         headlineHtml: `\u090f\u0916\u093e\u0926\u093e \u0935\u093f\u091a\u093f\u0924\u094d\u0930 \u092e\u0947\u0938\u0947\u091c \u0906\u0932\u093e\u092f \u0915\u093e? \u091a\u0932\u093e <span class="hand-underline">\u0924\u092a\u093e\u0938\u0942\u092f\u093e${UNDERLINE_SVG}</span>.`,
-        placeholder: "\u092e\u0947\u0938\u0947\u091c \u0907\u0925\u0947 \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u093e",
+        placeholder: "\u0938\u0902\u0936\u092f\u093e\u0938\u094d\u092a\u0926 SMS, \u0935\u094d\u0939\u0949\u091f\u094d\u0938\u0905\u0945\u092a \u092e\u0947\u0938\u0947\u091c \u0915\u093f\u0902\u0935\u093e \u0932\u093f\u0902\u0915 \u0907\u0925\u0947 \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u093e...",
+        sendBtn: "\u092e\u0947\u0938\u0947\u091c \u0924\u092a\u093e\u0938\u093e",
+        composerPrivacy: "\u0921\u093f\u092b\u0949\u0932\u094d\u091f\u0928\u0941\u0938\u093e\u0930 \u0916\u093e\u091c\u0917\u0940 \u2014 \u0917\u0947\u0938\u094d\u091f\u091a\u0947 \u092e\u0947\u0938\u0947\u091c \u0906\u0923\u093f \u0911\u0921\u093f\u0913 \u0915\u0927\u0940\u0939\u0940 \u0938\u093e\u0920\u0935\u0932\u0947 \u091c\u093e\u0924 \u0928\u093e\u0939\u0940\u0924.",
+        helplineBadge: "\u092b\u0938\u0935\u0923\u0942\u0915 \u091d\u093e\u0932\u0940? 1930 \u0935\u0930 \u0915\u0949\u0932 \u0915\u0930\u093e",
         toolImage: "\u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f",
         toolMic: "\u0906\u0935\u093e\u091c",
         toolAudio: "\u0911\u0921\u093f\u0913",
         recording: "\u0930\u0947\u0915\u0949\u0930\u094d\u0921\u093f\u0902\u0917 \u0938\u0941\u0930\u0942",
         stop: "\u0925\u093e\u0902\u092c\u0935\u093e",
         samplesHeading: "\u0915\u093e\u092f \u0924\u092a\u093e\u0938\u093e\u0935\u0947 \u0938\u0941\u091a\u0924 \u0928\u093e\u0939\u0940?",
-        checking: "\u092e\u0947\u0938\u0947\u091c \u0924\u092a\u093e\u0938\u0924 \u0906\u0939\u094b\u0924...",
+        checking: "\u0924\u092a\u093e\u0938\u0924 \u0906\u0939\u094b\u0924...",
+        cancelCheck: "\u0930\u0926\u094d\u0926 \u0915\u0930\u093e",
         sRead: "READ", sdRead: "\u0935\u093e\u091a\u0924 \u0906\u0939\u094b\u0924",
         sJudge: "JUDGE", sdJudge: "\u0927\u094b\u0915\u093e \u0913\u0933\u0916\u0923\u0947",
         sCheck: "CHECK", sdCheck: "\u0924\u093e\u091c\u094d\u092f\u093e \u0924\u0915\u094d\u0930\u093e\u0930\u0940",
         sAct: "ACT", sdAct: "\u092a\u0941\u0922\u0940\u0932 \u092a\u093e\u0935\u0932\u0947",
         back: "\u0926\u0941\u0938\u0930\u093e \u092e\u0947\u0938\u0947\u091c \u0924\u092a\u093e\u0938\u093e",
         redFlags: "\u0915\u093e\u092f \u0938\u0902\u0936\u092f\u093e\u0938\u094d\u092a\u0926 \u0935\u093e\u091f\u0932\u0947",
-        reportedNow: "\u0938\u0927\u094d\u092f\u093e \u0928\u094b\u0902\u0926\u0935\u0932\u0947\u0932\u094d\u092f\u093e \u0924\u0915\u094d\u0930\u093e\u0930\u0940",
+        reportedNow: "\u0932\u093e\u0907\u0935\u094d\u0939 \u092b\u0938\u0935\u0923\u0942\u0915 \u0924\u092a\u093e\u0938\u0923\u0940",
         whatToDo: "\u0906\u0924\u093e \u0915\u093e\u092f \u0915\u0930\u093e\u0935\u0947",
         familyWarn: "\u0915\u0941\u091f\u0941\u0902\u092c\u093e\u0932\u093e \u0938\u093e\u0935\u0927 \u0915\u0930\u093e",
         shareWa: "\u0935\u094d\u0939\u0949\u091f\u094d\u0938\u0905\u0945\u092a\u0935\u0930 \u092a\u093e\u0920\u0935\u093e",
@@ -4675,10 +5939,12 @@
         copied: "\u0915\u0949\u092a\u0940 \u091d\u093e\u0932\u0947",
         stickyCall: "1930 \u0935\u0930 \u0915\u0949\u0932 \u0915\u0930\u093e",
         stickyReport: "\u0924\u0915\u094d\u0930\u093e\u0930 \u0928\u094b\u0902\u0926\u0935\u093e",
-        footer: "\u0939\u0947 \u092e\u093e\u0930\u094d\u0917\u0926\u0930\u094d\u0936\u0928 \u0906\u0939\u0947, \u0939\u092e\u0940 \u0928\u093e\u0939\u0940. \u0936\u0902\u0915\u093e \u0905\u0938\u0932\u094d\u092f\u093e\u0938 \u092a\u0948\u0938\u0947 \u0915\u093f\u0902\u0935\u093e OTP \u0926\u0947\u090a \u0928\u0915\u093e. \u0906\u092e\u094d\u0939\u0940 \u0924\u0941\u092e\u091a\u0947 \u092e\u0947\u0938\u0947\u091c \u0938\u093e\u0920\u0935\u0924 \u0928\u093e\u0939\u0940.",
+        footer: "\u0939\u0947 \u092e\u093e\u0930\u094d\u0917\u0926\u0930\u094d\u0936\u0928 \u0906\u0939\u0947, \u0939\u092e\u0940 \u0928\u093e\u0939\u0940. \u0936\u0902\u0915\u093e \u0905\u0938\u0932\u094d\u092f\u093e\u0938 \u092a\u0948\u0938\u0947 \u0915\u093f\u0902\u0935\u093e OTP \u0926\u0947\u090a \u0928\u0915\u093e. \u0917\u0947\u0938\u094d\u091f \u092e\u094d\u0939\u0923\u0942\u0928 \u0915\u093e\u0939\u0940\u0939\u0940 \u0938\u093e\u0920\u0935\u0932\u0947 \u091c\u093e\u0924 \u0928\u093e\u0939\u0940. \u0938\u093e\u0907\u0928 \u0907\u0928 \u0915\u0947\u0932\u094d\u092f\u093e\u0938 \u0924\u0941\u092e\u091a\u0940 \u0916\u093e\u0924\u0947 \u092e\u093e\u0939\u093f\u0924\u0940 \u0906\u0923\u093f \u0924\u092a\u093e\u0938\u0923\u0940\u091a\u093e \u0907\u0924\u093f\u0939\u093e\u0938 \u0938\u093e\u0920\u0935\u0932\u093e \u091c\u093e\u0924\u094b, \u0906\u0923\u093f \u0924\u0941\u092e\u094d\u0939\u0940 \u0926\u094b\u0928\u094d\u0939\u0940 \u0915\u0927\u0940\u0939\u0940 \u0939\u091f\u0935\u0942 \u0936\u0915\u0924\u093e. \u0915\u0949\u0932 \u092e\u094b\u0921 \u0924\u092a\u093e\u0938\u0923\u0940\u0938\u093e\u0920\u0940 \u0915\u0949\u0932\u091a\u093e \u0911\u0921\u093f\u0913 Google \u091a\u094d\u092f\u093e Gemini API \u0935\u0930 \u0938\u094d\u091f\u094d\u0930\u0940\u092e \u0915\u0930\u0924\u094b. \u0906\u092e\u094d\u0939\u0940 \u0911\u0921\u093f\u0913 \u0938\u093e\u0920\u0935\u0924 \u0928\u093e\u0939\u0940.",
         errEmpty: "\u0906\u0927\u0940 \u092e\u0947\u0938\u0947\u091c \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u093e, \u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f \u091c\u094b\u0921\u093e \u0915\u093f\u0902\u0935\u093e \u0906\u0935\u093e\u091c \u0930\u0947\u0915\u0949\u0930\u094d\u0921 \u0915\u0930\u093e.",
         errSize: "\u092b\u093e\u0907\u0932 5 MB \u092a\u0947\u0915\u094d\u0937\u093e \u092e\u094b\u0920\u0940 \u0906\u0939\u0947. \u0915\u0943\u092a\u092f\u093e \u0932\u0939\u093e\u0928 \u092b\u093e\u0907\u0932 \u0928\u093f\u0935\u0921\u093e.",
         errMic: "\u092e\u093e\u0907\u0915\u091a\u0940 \u092a\u0930\u0935\u093e\u0928\u0917\u0940 \u092e\u093f\u0933\u093e\u0932\u0940 \u0928\u093e\u0939\u0940. \u0924\u0941\u092e\u094d\u0939\u0940 \u0911\u0921\u093f\u0913 \u092b\u093e\u0907\u0932 \u0905\u092a\u0932\u094b\u0921 \u0915\u0930\u0942 \u0936\u0915\u0924\u093e.",
+        errRateLimit: "\u0924\u0941\u092e\u094d\u0939\u0940 \u0916\u0942\u092a \u0932\u0935\u0915\u0930 \u0905\u0928\u0947\u0915 \u0924\u092a\u093e\u0938\u0923\u094d\u092f\u093e \u0915\u0947\u0932\u094d\u092f\u093e \u0906\u0939\u0947\u0924. \u0915\u0943\u092a\u092f\u093e \u090f\u0915 \u092e\u093f\u0928\u093f\u091f \u0925\u093e\u0902\u092c\u0942\u0928 \u092a\u0941\u0928\u094d\u0939\u093e \u092a\u094d\u0930\u092f\u0924\u094d\u0928 \u0915\u0930\u093e.",
+        errAudioLen: "\u0911\u0921\u093f\u0913 60 \u0938\u0947\u0915\u0902\u0926\u093e\u0902\u092a\u0947\u0915\u094d\u0937\u093e \u092e\u094b\u0920\u093e \u0906\u0939\u0947. \u0915\u0943\u092a\u092f\u093e \u0932\u0939\u093e\u0928 \u0915\u094d\u0932\u093f\u092a \u0928\u093f\u0935\u0921\u093e.",
         errTranslate: "\u0938\u0927\u094d\u092f\u093e \u092d\u093e\u0937\u093e\u0902\u0924\u0930 \u091d\u093e\u0932\u0947 \u0928\u093e\u0939\u0940. \u0906\u0927\u0940\u091a\u0940 \u092d\u093e\u0937\u093e \u0926\u093e\u0916\u0935\u0924 \u0906\u0939\u094b\u0924.",
         copyFallback: "\u0935\u0930\u0940\u0932 \u092e\u0947\u0938\u0947\u091c \u0928\u093f\u0935\u0921\u0942\u0928 \u0915\u0949\u092a\u0940 \u0915\u0930\u093e",
         sourcesLabel: "\u0938\u094d\u0930\u094b\u0924",
@@ -4733,7 +5999,19 @@
           savedPw: "\u092a\u093e\u0938\u0935\u0930\u094d\u0921 \u092c\u0926\u0932\u0932\u093e",
           signedOut: "\u0938\u093e\u0907\u0928 \u0906\u0909\u091f \u091d\u093e\u0932\u0947",
           welcomeBack: "\u092a\u0941\u0928\u094d\u0939\u093e \u0938\u094d\u0935\u093e\u0917\u0924 \u0906\u0939\u0947",
-          accountCreated: "\u0916\u093e\u0924\u0947 \u0924\u092f\u093e\u0930 \u091d\u093e\u0932\u0947"
+          accountCreated: "\u0916\u093e\u0924\u0947 \u0924\u092f\u093e\u0930 \u091d\u093e\u0932\u0947",
+          signupNotice: "\u0938\u093e\u0907\u0928 \u0905\u092a \u0915\u0947\u0932\u094d\u092f\u093e\u0938 \u0924\u0941\u092e\u091a\u0947 \u0928\u093e\u0935, \u0908\u092e\u0947\u0932 \u0906\u0923\u093f \u0924\u092a\u093e\u0938\u0923\u0940\u091a\u093e \u0907\u0924\u093f\u0939\u093e\u0938 \u0938\u0947\u0935\u094d\u0939 \u0939\u094b\u0924\u094b, \u091c\u094b \u0924\u0941\u092e\u094d\u0939\u0940 \u0915\u0927\u0940\u0939\u0940 \u092a\u093e\u0939\u0942 \u0915\u093f\u0902\u0935\u093e \u0939\u091f\u0935\u0942 \u0936\u0915\u0924\u093e.",
+          deleteAccountBtn: "\u092e\u093e\u091d\u0947 \u0916\u093e\u0924\u0947 \u0906\u0923\u093f \u0938\u0930\u094d\u0935 \u0921\u0947\u091f\u093e \u0939\u091f\u0935\u093e",
+          deleteAccountWarn: "\u092f\u093e\u092e\u0941\u0933\u0947 \u0924\u0941\u092e\u091a\u0947 \u0916\u093e\u0924\u0947, \u0938\u0947\u0936\u0928\u094d\u0938 \u0906\u0923\u093f \u0938\u0930\u094d\u0935 \u0938\u093e\u0920\u0935\u0932\u0947\u0932\u093e \u0924\u092a\u093e\u0938\u0923\u0940\u091a\u093e \u0907\u0924\u093f\u0939\u093e\u0938 \u0915\u093e\u092f\u092e\u091a\u093e \u0939\u091f\u0935\u0932\u093e \u091c\u093e\u0908\u0932. \u0916\u093e\u0924\u094d\u0930\u0940 \u0915\u0930\u0923\u094d\u092f\u093e\u0938\u093e\u0920\u0940 \u0938\u0927\u094d\u092f\u093e\u091a\u093e \u092a\u093e\u0938\u0935\u0930\u094d\u0921 \u091f\u093e\u0915\u093e.",
+          deleteAccountConfirm: "\u0938\u0930\u094d\u0935 \u0939\u091f\u0935\u093e",
+          deleteAccountCancel: "\u0930\u0926\u094d\u0926 \u0915\u0930\u093e",
+          accountDeleted: "\u0916\u093e\u0924\u0947 \u0906\u0923\u093f \u0938\u0930\u094d\u0935 \u0921\u0947\u091f\u093e \u0939\u091f\u0935\u0932\u093e",
+          savedToHistory: "\u0924\u0941\u092e\u091a\u094d\u092f\u093e \u0907\u0924\u093f\u0939\u093e\u0938\u093e\u0924 \u0938\u0947\u0935\u094d\u0939 \u0915\u0947\u0932\u0947 \u0906\u0939\u0947.",
+          deleteSaved: "\u0939\u091f\u0935\u093e",
+          deletedFromHistory: "\u0907\u0924\u093f\u0939\u093e\u0938\u093e\u0924\u0942\u0928 \u0939\u091f\u0935\u0932\u0947",
+          callNotSaved: "\u0915\u0949\u0932 \u091f\u094d\u0930\u093e\u0928\u094d\u0938\u0915\u094d\u0930\u093f\u092a\u094d\u091f \u0938\u093e\u0920\u0935\u0932\u0947\u0932\u093e \u0928\u093e\u0939\u0940.",
+          saveToHistory: "\u092e\u093e\u091d\u094d\u092f\u093e \u0907\u0924\u093f\u0939\u093e\u0938\u093e\u0924 \u0938\u0947\u0935\u094d\u0939 \u0915\u0930\u093e",
+          savedCallToast: "\u0924\u0941\u092e\u091a\u094d\u092f\u093e \u0907\u0924\u093f\u0939\u093e\u0938\u093e\u0924 \u0938\u0947\u0935\u094d\u0939 \u0915\u0947\u0932\u0947"
         },
         home: {
           howHeadingHtml: `\u0939\u0947 \u0915\u0938\u0947 <span class="hand-underline">\u0915\u093e\u092e${UNDERLINE_SVG}</span> \u0915\u0930\u0924\u0947`,
@@ -4748,6 +6026,7 @@
           whyHeadingHtml: `\u0906\u092e\u094d\u0939\u0940 \u0939\u0947 <span class="hand-underline">\u0915\u093e${UNDERLINE_SVG}</span> \u092c\u0928\u0935\u0932\u0947`,
           whyP1: "\u0916\u0930\u093e \u0935\u093e\u091f\u0923\u093e\u0930\u093e \u090f\u0915 \u092c\u0928\u093e\u0935\u091f KYC \u092e\u0947\u0938\u0947\u091c \u0915\u093f\u0902\u0935\u093e \u0918\u093e\u0908\u091a\u093e \u0915\u0949\u0932 \u0915\u093e\u0939\u0940 \u092e\u093f\u0928\u093f\u091f\u093e\u0902\u0924 \u0938\u0902\u092a\u0942\u0930\u094d\u0923 \u0915\u0941\u091f\u0941\u0902\u092c\u093e\u091a\u0940 \u092c\u091a\u0924 \u0938\u0902\u092a\u0935\u0942 \u0936\u0915\u0924\u094b. \u092b\u0938\u0935\u0923\u093e\u0930\u0947 \u092c\u0901\u0915, \u0935\u0940\u091c \u092e\u0902\u0921\u0933 \u0915\u093f\u0902\u0935\u093e \u092a\u094b\u0932\u093f\u0938\u093e\u0902\u091a\u094d\u092f\u093e \u0928\u093e\u0935\u093e\u0928\u0947 \u092d\u0940\u0924\u0940 \u0918\u093e\u0932\u0924\u093e\u0924.",
           whyP2: "\u092f\u093e\u091a\u093e \u0938\u0930\u094d\u0935\u093e\u0924 \u091c\u093e\u0938\u094d\u0924 \u092b\u091f\u0915\u093e \u0906\u0908-\u0935\u0921\u0940\u0932, \u091c\u094d\u092f\u0947\u0937\u094d\u0920 \u0928\u093e\u0917\u0930\u093f\u0915 \u0906\u0923\u093f \u0938\u094d\u092e\u093e\u0930\u094d\u091f\u092b\u094b\u0928 \u0928\u0935\u094d\u092f\u093e\u0928\u0947 \u0935\u093e\u092a\u0930\u0923\u093e\u0931\u094d\u092f\u093e\u0902\u0928\u093e \u092c\u0938\u0924\u094b \u2014 \u091c\u094d\u092f\u093e\u0902\u0928\u093e \u0932\u093f\u0902\u0915\u0935\u0930 \u0915\u094d\u0932\u093f\u0915 \u0915\u0930\u0923\u094d\u092f\u093e\u092a\u0942\u0930\u094d\u0935\u0940 \u0915\u093f\u0902\u0935\u093e OTP \u0926\u0947\u0923\u094d\u092f\u093e\u092a\u0942\u0930\u094d\u0935\u0940 \u0938\u094b\u092a\u094d\u092f\u093e \u092d\u093e\u0937\u0947\u0924 \u092f\u094b\u0917\u094d\u092f \u0938\u0932\u094d\u0932\u093e \u0939\u0935\u093e \u0905\u0938\u0924\u094b.",
+          whyP3: "\u0938\u0902\u0926\u0947\u0936\u093e\u0902\u091a\u0940 \u0924\u092a\u093e\u0938\u0923\u0940 Google \u091a\u094d\u092f\u093e Gemini API \u0926\u094d\u0935\u093e\u0930\u0947 \u0915\u0947\u0932\u0940 \u091c\u093e\u0924\u0947. \u0915\u0949\u0932 \u092e\u094b\u0921 \u0924\u092a\u093e\u0938\u0923\u0940\u0938\u093e\u0920\u0940 \u0915\u0949\u0932\u091a\u093e \u0911\u0921\u093f\u0913 Google \u091a\u094d\u092f\u093e Gemini API \u0935\u0930 \u0938\u094d\u091f\u094d\u0930\u0940\u092e \u0915\u0930\u0924\u094b. \u0906\u092e\u094d\u0939\u0940 \u0911\u0921\u093f\u0913 \u0938\u093e\u0920\u0935\u0924 \u0928\u093e\u0939\u0940.",
           spotHeadingHtml: `\u092b\u0938\u0935\u093e \u092e\u0947\u0938\u0947\u091c \u0915\u0938\u093e <span class="hand-underline">\u0913\u0933\u0916\u093e\u0935\u093e${UNDERLINE_SVG}</span>`,
           spotN1: "\u0916\u094b\u091f\u0940 \u0918\u093e\u0908: \u092c\u0901\u0915\u093e \u0915\u0927\u0940\u0939\u0940 \u0918\u093e\u0908 \u0915\u0930\u0924 \u0928\u093e\u0939\u0940\u0924",
           spotN2: ".apk \u092b\u093e\u0907\u0932? \u0915\u0927\u0940\u0939\u0940 \u0907\u0928\u094d\u0938\u094d\u091f\u0949\u0932 \u0915\u0930\u0942 \u0928\u0915\u093e",
@@ -4769,8 +6048,12 @@
           inD3: "\u0938\u0927\u094d\u092f\u093e\u091a\u094d\u092f\u093e \u0938\u093e\u092f\u092c\u0930 \u0917\u0941\u0928\u094d\u0939\u094d\u092f\u093e\u0902\u091a\u094d\u092f\u093e \u0907\u0936\u093e\u0931\u094d\u092f\u093e\u0902\u0936\u0940 \u0906\u0923\u093f \u092c\u093e\u0924\u092e\u094d\u092f\u093e\u0902\u0936\u0940 \u0924\u092a\u093e\u0938\u0923\u0940 \u0915\u0930\u0942\u0928 \u0938\u094d\u0930\u094b\u0924 \u0926\u093e\u0916\u0935\u0924\u094b.",
           inT4: "\u0915\u0941\u091f\u0941\u0902\u092c\u093e\u0938\u093e\u0920\u0940 \u0935\u094d\u0939\u0949\u091f\u094d\u0938\u0905\u0945\u092a \u0907\u0936\u093e\u0930\u093e",
           inD4: "\u090f\u0915\u093e \u091f\u0945\u092a\u092e\u0927\u094d\u092f\u0947 \u0932\u0939\u093e\u0928 \u0938\u093e\u0935\u0927\u093e\u0928\u0924\u093e \u092e\u0947\u0938\u0947\u091c \u0924\u092f\u093e\u0930 \u0939\u094b\u0924\u094b \u091c\u094b \u0924\u0941\u092e\u094d\u0939\u0940 \u0915\u0941\u091f\u0941\u0902\u092c\u093e\u091a\u094d\u092f\u093e \u0917\u094d\u0930\u0941\u092a\u0935\u0930 \u092a\u093e\u0920\u0935\u0942 \u0936\u0915\u0924\u093e.",
-          inT5: "\u0915\u093e\u0939\u0940\u0939\u0940 \u0938\u093e\u0920\u0935\u0932\u0947 \u091c\u093e\u0924 \u0928\u093e\u0939\u0940",
-          inD5: "\u0916\u093e\u0924\u0947 \u0928 \u092c\u0928\u0935\u0924\u093e \u0917\u0947\u0938\u094d\u091f \u092e\u094d\u0939\u0923\u0942\u0928 \u0935\u093e\u092a\u0930\u093e \u2014 \u0924\u0941\u092e\u091a\u0947 \u092e\u0947\u0938\u0947\u091c \u0924\u092a\u093e\u0938\u0932\u0947 \u091c\u093e\u0924\u093e\u0924 \u0906\u0923\u093f \u0938\u093e\u0920\u0935\u0932\u0947 \u091c\u093e\u0924 \u0928\u093e\u0939\u0940\u0924.",
+          inT5: "\u0921\u093f\u092b\u0949\u0932\u094d\u091f\u0928\u0941\u0938\u093e\u0930 \u0916\u093e\u091c\u0917\u0940",
+          inD5: "\u0917\u0947\u0938\u094d\u091f \u092e\u094d\u0939\u0923\u0942\u0928 \u0935\u093e\u092a\u0930\u0932\u094d\u092f\u093e\u0938 \u0915\u093e\u0939\u0940\u0939\u0940 \u0938\u093e\u0920\u0935\u0932\u0947 \u091c\u093e\u0924 \u0928\u093e\u0939\u0940. \u0907\u0924\u093f\u0939\u093e\u0938 \u0939\u0935\u093e \u0905\u0938\u0947\u0932 \u0924\u0930\u091a \u0938\u093e\u0907\u0928 \u0907\u0928 \u0915\u0930\u093e.",
+          heroPhoneNote: "\u0915\u093e\u0939\u0940 \u0938\u0947\u0915\u0902\u0926\u093e\u0902\u0924 \u0924\u092a\u093e\u0938\u0923\u0940",
+          whyQuote: "\u201c\u091f\u0945\u092a \u0915\u0930\u0923\u094d\u092f\u093e\u092a\u0942\u0930\u094d\u0935\u0940 \u092a\u093e\u091a \u0938\u0947\u0915\u0902\u0926 \u0925\u093e\u0902\u092c\u0932\u094d\u092f\u093e\u0938 \u0915\u0941\u091f\u0941\u0902\u092c\u093e\u091a\u0940 \u0906\u092f\u0941\u0937\u094d\u092f\u092d\u0930\u093e\u091a\u0940 \u092c\u091a\u0924 \u0935\u093e\u091a\u0942 \u0936\u0915\u0924\u0947.\u201d",
+          insideSub: "\u0906\u0908-\u0935\u0921\u0940\u0932, \u091c\u094d\u092f\u0947\u0937\u094d\u0920 \u0928\u093e\u0917\u0930\u093f\u0915 \u0906\u0923\u093f \u0938\u0930\u094d\u0935\u093e\u0902\u0938\u093e\u0920\u0940 \u2014 \u0905\u0935\u0918\u0921 \u0936\u092c\u094d\u0926\u093e\u0902\u0936\u093f\u0935\u093e\u092f \u0938\u094b\u092a\u0940 \u0909\u0924\u094d\u0924\u0930\u0947.",
+          ctaHeadingHtml: `\u090f\u0916\u093e\u0926\u094d\u092f\u093e \u092e\u0947\u0938\u0947\u091c\u092c\u0926\u094d\u0926\u0932 <span class="hand-underline">\u0936\u0902\u0915\u093e${UNDERLINE_SVG}</span> \u0906\u0939\u0947 \u0915\u093e?`,
           ctaHeading: "\u090f\u0916\u093e\u0926\u094d\u092f\u093e \u092e\u0947\u0938\u0947\u091c\u092c\u0926\u094d\u0926\u0932 \u0936\u0902\u0915\u093e \u0906\u0939\u0947 \u0915\u093e?",
           ctaBtn: "\u0906\u0924\u093e \u092e\u0947\u0938\u0947\u091c \u0924\u092a\u093e\u0938\u093e",
           footerAbout: "\u0906\u092e\u091a\u094d\u092f\u093e\u092c\u0926\u094d\u0926\u0932",
@@ -4785,7 +6068,7 @@
           complaintTitle: "\u0915\u0949\u092a\u0940 \u0915\u0930\u0923\u094d\u092f\u093e\u0938\u093e\u0920\u0940 \u0924\u0915\u094d\u0930\u093e\u0930",
           copyComplaint: "\u0915\u0949\u092a\u0940 \u0915\u0930\u093e",
           openPortal: "cybercrime.gov.in \u0909\u0918\u0921\u093e",
-          complaintPrivacy: "\u0915\u093e\u0939\u0940\u0939\u0940 \u0938\u093e\u0920\u0935\u0932\u0947 \u091c\u093e\u0924 \u0928\u093e\u0939\u0940. \u0924\u0941\u092e\u094d\u0939\u0940 \u0939\u093e \u092e\u091c\u0915\u0942\u0930 \u0925\u0947\u091f \u092a\u094b\u0930\u094d\u091f\u0932\u0935\u0930 \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u0942 \u0936\u0915\u0924\u093e.",
+          complaintPrivacy: "\u0939\u093e \u0924\u0915\u094d\u0930\u093e\u0930 \u092e\u0938\u0941\u0926\u093e \u0924\u0941\u092e\u091a\u094d\u092f\u093e \u092c\u094d\u0930\u093e\u0909\u091d\u0930\u092e\u0927\u094d\u092f\u0947\u091a \u0930\u093e\u0939\u0924\u094b. \u0939\u093e \u0925\u0947\u091f \u092a\u094b\u0930\u094d\u091f\u0932\u0935\u0930 \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u093e.",
           langLabel: "\u092e\u0930\u093e\u0920\u0940",
           recBack: "\u0928\u093f\u0915\u093e\u0932\u093e\u0935\u0930 \u092a\u0930\u0924 \u091c\u093e",
           recTitle: "\u0936\u093e\u0902\u0924 \u0935\u094d\u0939\u093e. \u090f\u0915-\u090f\u0915 \u092a\u093e\u090a\u0932 \u0918\u0947\u090a\u0928 \u0939\u0947 \u0938\u093e\u0902\u092d\u093e\u0933\u0942\u092f\u093e.",
@@ -4882,6 +6165,14 @@
 
       document.getElementById("headline-el").innerHTML = t.headlineHtml;
       messageInput.placeholder = t.placeholder;
+      const sendLbl = document.getElementById("lbl-btn-send");
+      if (sendLbl && t.sendBtn) sendLbl.textContent = t.sendBtn;
+      const compPriv = document.getElementById("lbl-composer-privacy");
+      if (compPriv && t.composerPrivacy) compPriv.textContent = t.composerPrivacy;
+      const hdrHelp = document.getElementById("lbl-header-helpline");
+      if (hdrHelp && t.helplineBadge) hdrHelp.textContent = t.helplineBadge;
+      const ftrHelp = document.getElementById("lbl-footer-helpline");
+      if (ftrHelp && t.helplineBadge) ftrHelp.textContent = t.helplineBadge;
       document.getElementById("lbl-tool-image").textContent = t.toolImage;
       document.getElementById("lbl-tool-mic").textContent = t.toolMic;
       document.getElementById("lbl-tool-audio").textContent = t.toolAudio;
@@ -4889,6 +6180,7 @@
       btnStopRec.textContent = t.stop;
       document.getElementById("lbl-samples-heading").textContent = t.samplesHeading;
       document.getElementById("lbl-checking").textContent = t.checking;
+      document.getElementById("btn-cancel-analysis").textContent = t.cancelCheck;
       document.getElementById("lbl-s-read").textContent = t.sRead;
       document.getElementById("lbl-sd-read").textContent = t.sdRead;
       document.getElementById("lbl-s-judge").textContent = t.sJudge;
@@ -4923,6 +6215,7 @@
         document.getElementById("lbl-why-heading").innerHTML = t.home.whyHeadingHtml;
         document.getElementById("lbl-why-p1").textContent = t.home.whyP1;
         document.getElementById("lbl-why-p2").textContent = t.home.whyP2;
+        document.getElementById("lbl-why-p3").textContent = t.home.whyP3;
         document.getElementById("lbl-spot-heading").innerHTML = t.home.spotHeadingHtml;
         document.getElementById("lbl-spot-n1").textContent = t.home.spotN1;
         document.getElementById("lbl-spot-n2").textContent = t.home.spotN2;
@@ -4946,7 +6239,13 @@
         document.getElementById("lbl-in-d4").textContent = t.home.inD4;
         document.getElementById("lbl-in-t5").textContent = t.home.inT5;
         document.getElementById("lbl-in-d5").textContent = t.home.inD5;
-        document.getElementById("lbl-cta-heading").textContent = t.home.ctaHeading;
+        const heroNoteEl = document.getElementById("lbl-hero-phone-note");
+        if (heroNoteEl && t.home.heroPhoneNote) heroNoteEl.textContent = t.home.heroPhoneNote;
+        const whyQuoteEl = document.getElementById("lbl-why-quote");
+        if (whyQuoteEl && t.home.whyQuote) whyQuoteEl.textContent = t.home.whyQuote;
+        const insideSubEl = document.getElementById("lbl-inside-sub");
+        if (insideSubEl && t.home.insideSub) insideSubEl.textContent = t.home.insideSub;
+        document.getElementById("lbl-cta-heading").innerHTML = t.home.ctaHeadingHtml || t.home.ctaHeading;
         document.getElementById("lbl-cta-btn").textContent = t.home.ctaBtn;
         document.getElementById("lbl-footer-about").textContent = t.home.footerAbout;
         document.getElementById("lbl-footer-github").textContent = t.home.footerGithub;
@@ -5009,7 +6308,17 @@
         document.getElementById("lbl-pw-new").textContent = t.auth.newPw;
         document.getElementById("btn-change-pw").textContent = t.auth.updatePw;
         document.getElementById("btn-logout").textContent = t.auth.signOut;
+        document.getElementById("signup-privacy-notice").textContent = t.auth.signupNotice;
+        document.getElementById("btn-open-delete-account").textContent = t.auth.deleteAccountBtn;
+        document.getElementById("lbl-delete-account-warn").textContent = t.auth.deleteAccountWarn;
+        document.getElementById("lbl-delete-account-pw").textContent = t.auth.currentPw;
+        document.getElementById("btn-confirm-delete-account").textContent = t.auth.deleteAccountConfirm;
+        document.getElementById("btn-cancel-delete-account").textContent = t.auth.deleteAccountCancel;
+        document.getElementById("lbl-saved-history").textContent = t.auth.savedToHistory;
+        document.getElementById("btn-delete-saved-scan").textContent = t.auth.deleteSaved;
       }
+      if (typeof syncCallModeLanguage === "function") syncCallModeLanguage();
+      if (typeof updateSavedHistoryLine === "function") updateSavedHistoryLine();
 
       // Persist preferred language for signed-in users when changed interactively
       if (currentUser && currentUser.preferred_language !== lang && !suppressLangSync) {
@@ -5109,6 +6418,12 @@
           })
         });
 
+        if (res.status === 429) {
+          const rateErr = new Error(I18N[currentLanguage].errRateLimit);
+          rateErr.isRateLimit = true;
+          throw rateErr;
+        }
+
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`);
         }
@@ -5123,7 +6438,7 @@
       } catch (err) {
         console.warn("Translate error:", err);
         if (reqId === translationRequestSeq && reportView.classList.contains("active")) {
-          showToast(I18N[currentLanguage].errTranslate);
+          showToast(err && err.isRateLimit ? err.message : I18N[currentLanguage].errTranslate);
           if (lastRenderedReport) {
             showReport(lastRenderedReport, { isLanguageSwitch: true });
           }
@@ -5152,10 +6467,47 @@
     }
 
     /* --- ATTACHMENTS (IMAGE / AUDIO) --- */
+    let isAnalyzing = false;
+    let activeAnalyzeController = null;
+    let lastAutoRunKey = "";
+    let silenceTimer = null;
+    let silenceAudioCtx = null;
+
+    function getCurrentInputKey() {
+      if (attachedType && attachedFile) {
+        return `${attachedType}:${attachedFileName}:${attachedFile.size}:${attachedFile.lastModified || ""}`;
+      }
+      const txt = messageInput.value.trim();
+      return txt ? `text:${txt}` : "";
+    }
+
+    function triggerAutoAnalysis() {
+      if (isAnalyzing) return;
+      const key = getCurrentInputKey();
+      if (!key || key === lastAutoRunKey) return;
+      lastAutoRunKey = key;
+      runAnalysis();
+    }
+
+    function cancelAnalysis() {
+      if (activeAnalyzeController) {
+        try { activeAnalyzeController.abort(); } catch {}
+        activeAnalyzeController = null;
+      }
+      isAnalyzing = false;
+      lastAutoRunKey = "";
+      btnSend.disabled = false;
+      progressView.classList.remove("active");
+      samplesSection.style.opacity = "1";
+    }
+
+    document.getElementById("btn-cancel-analysis").addEventListener("click", cancelAnalysis);
+
     function clearAttachment() {
       attachedType = null;
       attachedFile = null;
       attachedFileName = "";
+      lastAutoRunKey = "";
       imageFileInput.value = "";
       audioFileInput.value = "";
       attachmentBar.classList.remove("active");
@@ -5165,7 +6517,7 @@
       attachmentAudioPlayer.src = "";
     }
 
-    function attachImage(file) {
+    function attachImage(file, autoRun = false) {
       if (!file) return;
       if (file.size > 5 * 1024 * 1024) {
         showError(I18N[currentLanguage].errSize);
@@ -5187,9 +6539,13 @@
         attachmentBar.classList.add("active");
       };
       reader.readAsDataURL(file);
+
+      if (autoRun) {
+        triggerAutoAnalysis();
+      }
     }
 
-    function attachAudio(fileOrBlob, name) {
+    function attachAudio(fileOrBlob, name, autoRun = false) {
       if (!fileOrBlob) return;
       if (fileOrBlob.size > 5 * 1024 * 1024) {
         showError(I18N[currentLanguage].errSize);
@@ -5205,12 +6561,27 @@
       attachmentMeta.textContent = (fileOrBlob.size / 1024).toFixed(0) + " KB";
       attachmentAudioIcon.classList.add("visible");
       attachmentAudioPlayer.src = URL.createObjectURL(fileOrBlob);
-      attachmentAudioPlayer.onloadedmetadata = () => {
+
+      let metadataHandled = false;
+      const runIfValid = () => {
+        if (metadataHandled) return;
+        metadataHandled = true;
         if (Number.isFinite(attachmentAudioPlayer.duration) && attachmentAudioPlayer.duration > 60.5) {
           clearAttachment();
-          showError("Audio is over 60 seconds. Please upload or record a shorter clip.");
+          showError(I18N[currentLanguage].errAudioLen);
+          return;
+        }
+        if (autoRun) {
+          triggerAutoAnalysis();
         }
       };
+
+      attachmentAudioPlayer.onloadedmetadata = runIfValid;
+      if (autoRun) {
+        // Fallback in case WebM recording metadata duration isn't reported immediately
+        setTimeout(runIfValid, 350);
+      }
+
       attachmentAudioPlayer.classList.add("visible");
       attachmentBar.classList.add("active");
     }
@@ -5219,13 +6590,54 @@
     btnUploadAudio.addEventListener("click", () => audioFileInput.click());
     btnRemoveAttachment.addEventListener("click", clearAttachment);
 
-    imageFileInput.addEventListener("change", (e) => attachImage(e.target.files[0]));
+    imageFileInput.addEventListener("change", (e) => attachImage(e.target.files[0], true));
     audioFileInput.addEventListener("change", (e) => {
       const f = e.target.files[0];
-      if (f) attachAudio(f, f.name);
+      if (f) attachAudio(f, f.name, true);
     });
 
-    // Drag & drop onto composer
+    // Reset dedupe key when user manually edits text (typing still requires Send button)
+    messageInput.addEventListener("input", () => {
+      lastAutoRunKey = "";
+    });
+
+    // Auto-run on paste: text > 20 chars OR image pasted via Ctrl+V / mobile clipboard
+    function handleClipboardPaste(e) {
+      if (document.querySelector(".modal-backdrop.open") || (recoveryOverlay && recoveryOverlay.classList.contains("open"))) {
+        return;
+      }
+      const cd = e.clipboardData || window.clipboardData;
+      if (!cd) return;
+
+      // Check for pasted image anywhere on home screen
+      const items = cd.items ? Array.from(cd.items) : [];
+      const imgItem = items.find(it => it.type && it.type.startsWith("image/"));
+      if (imgItem) {
+        const imgFile = imgItem.getAsFile();
+        if (imgFile) {
+          e.preventDefault();
+          if (reportView.classList.contains("active")) goHome();
+          attachImage(imgFile, true);
+          return;
+        }
+      }
+
+      // Check for pasted text > 20 chars inside composer textarea
+      if (e.target === messageInput) {
+        const pastedText = (cd.getData("text") || "").trim();
+        if (pastedText.length > 20) {
+          setTimeout(() => {
+            if (messageInput.value.trim().length > 20) {
+              triggerAutoAnalysis();
+            }
+          }, 30);
+        }
+      }
+    }
+
+    document.addEventListener("paste", handleClipboardPaste);
+
+    // Drag & drop onto composer (auto-runs)
     composer.addEventListener("dragover", (e) => {
       e.preventDefault();
       composer.classList.add("dragover");
@@ -5236,12 +6648,24 @@
       composer.classList.remove("dragover");
       const file = e.dataTransfer.files && e.dataTransfer.files[0];
       if (!file) return;
-      if (file.type.startsWith("image/")) attachImage(file);
-      else if (file.type.startsWith("audio/")) attachAudio(file, file.name);
+      if (file.type.startsWith("image/")) attachImage(file, true);
+      else if (file.type.startsWith("audio/")) attachAudio(file, file.name, true);
     });
 
-    /* --- VOICE RECORDING --- */
+    /* --- VOICE RECORDING (auto-stops after 3s silence or at 60s, then auto-analyzes) --- */
+    function cleanupSilenceDetector() {
+      if (silenceTimer) {
+        clearInterval(silenceTimer);
+        silenceTimer = null;
+      }
+      if (silenceAudioCtx) {
+        try { silenceAudioCtx.close(); } catch {}
+        silenceAudioCtx = null;
+      }
+    }
+
     function stopRecording() {
+      cleanupSilenceDetector();
       if (mediaRecorder && mediaRecorder.state === "recording") {
         mediaRecorder.stop();
       }
@@ -5268,14 +6692,54 @@
         };
 
         mediaRecorder.onstop = () => {
+          cleanupSilenceDetector();
           const blob = new Blob(audioChunks, { type: "audio/webm" });
           stream.getTracks().forEach(t => t.stop());
-          attachAudio(blob, "voice-note.webm");
+          if (blob.size > 0) {
+            attachAudio(blob, "voice-note.webm", true);
+          }
         };
 
         mediaRecorder.start();
         recordingBar.classList.add("active");
         btnMic.classList.add("recording");
+
+        // 3-second silence detector via Web Audio API
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            silenceAudioCtx = new AudioCtx();
+            const source = silenceAudioCtx.createMediaStreamSource(stream);
+            const analyser = silenceAudioCtx.createAnalyser();
+            analyser.fftSize = 512;
+            source.connect(analyser);
+            const dataArr = new Uint8Array(analyser.fftSize);
+            let silenceStartMs = null;
+
+            silenceTimer = setInterval(() => {
+              if (!mediaRecorder || mediaRecorder.state !== "recording") {
+                cleanupSilenceDetector();
+                return;
+              }
+              analyser.getByteTimeDomainData(dataArr);
+              let sumSq = 0;
+              for (let i = 0; i < dataArr.length; i++) {
+                const v = (dataArr[i] - 128) / 128;
+                sumSq += v * v;
+              }
+              const rms = Math.sqrt(sumSq / dataArr.length);
+              if (rms > 0.018) {
+                silenceStartMs = null;
+              } else {
+                if (silenceStartMs === null) {
+                  silenceStartMs = Date.now();
+                } else if (Date.now() - silenceStartMs >= 3000) {
+                  stopRecording();
+                }
+              }
+            }, 150);
+          }
+        } catch {}
 
         recTimer = setInterval(() => {
           recSeconds++;
@@ -5320,10 +6784,11 @@
 
     /* --- SUBMIT --- */
     async function runAnalysis() {
+      if (isAnalyzing) return;
       hideError();
       if (mediaRecorder && mediaRecorder.state === "recording") {
         stopRecording();
-        await new Promise(r => setTimeout(r, 200));
+        return;
       }
 
       const textVal = messageInput.value.trim();
@@ -5348,6 +6813,9 @@
         return;
       }
 
+      isAnalyzing = true;
+      lastAutoRunKey = getCurrentInputKey();
+      activeAnalyzeController = new AbortController();
       btnSend.disabled = true;
       resetSteps();
       progressView.classList.add("active");
@@ -5356,8 +6824,13 @@
       try {
         const response = await fetch("/api/analyze/stream", {
           method: "POST",
-          body: formData
+          body: formData,
+          signal: activeAnalyzeController.signal
         });
+
+        if (response.status === 429) {
+          throw new Error(I18N[currentLanguage].errRateLimit);
+        }
 
         if (!response.ok) {
           const errData = await response.json().catch(() => ({}));
@@ -5404,8 +6877,14 @@
 
         showReport(finalData);
       } catch (err) {
+        if (err && err.name === "AbortError") {
+          return;
+        }
+        lastAutoRunKey = "";
         showError(err.message || "Something went wrong. Please try again.");
       } finally {
+        isAnalyzing = false;
+        activeAnalyzeController = null;
         btnSend.disabled = false;
         progressView.classList.remove("active");
         samplesSection.style.opacity = "1";
@@ -5468,10 +6947,20 @@
         });
       }
 
-      // Sender label (ONLY if sender exists, never invent one)
+      // Sender label (ONLY if sender explicitly appeared in the message or screenshot, never invent one)
+      const sanitizeSender = (raw) => {
+        const s = String(raw || "").trim();
+        if (!s) return "";
+        const low = s.toLowerCase();
+        if (["null", "none", "unknown", "unknown sender", "n/a", "na", "not shown", "not provided", "not available", "sender", "scammer", "bank"].includes(low)) {
+          return "";
+        }
+        return s;
+      };
+      const cleanSender = sanitizeSender(sender);
       const senderEl = document.getElementById("sms-sender-label");
-      if (sender && String(sender).trim()) {
-        senderEl.textContent = String(sender).trim();
+      if (cleanSender) {
+        senderEl.textContent = cleanSender;
         senderEl.classList.add("visible");
       } else {
         senderEl.textContent = "";
@@ -5568,12 +7057,15 @@
         resetRecoveryChecklist();
         closeReportHelper();
         homeView.classList.add("hidden");
+        const dashEl = document.getElementById("dashboard-view");
+        if (dashEl) dashEl.classList.remove("active");
         reportView.classList.add("active");
         stickyBar.classList.add("active");
         document.body.classList.add("has-sticky-bar");
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
       updateReadAloudAvailability();
+      updateSavedHistoryLine();
       if (reportHelperPanel.classList.contains("open")) {
         renderComplaintDraft();
       }
@@ -5705,7 +7197,7 @@
       viewer.appendChild(frag);
     }
 
-    /* --- BACK TO HOME --- */
+    /* --- BACK TO HOME / DASHBOARD --- */
     function goHome() {
       stopReadAloud();
       closeRecoveryOverlay();
@@ -5714,16 +7206,26 @@
       reportView.classList.remove("active");
       stickyBar.classList.remove("active");
       document.body.classList.remove("has-sticky-bar");
-      homeView.classList.remove("hidden");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (typeof teardownCallMediaAndSocket === "function") {
+        teardownCallMediaAndSocket(true);
+      }
+      const callEl = document.getElementById("call-mode-view");
+      if (callEl) callEl.classList.remove("active");
+
+      if (currentUser && typeof openDashboardView === "function") {
+        openDashboardView();
+      } else {
+        const dashEl = document.getElementById("dashboard-view");
+        if (dashEl) dashEl.classList.remove("active");
+        homeView.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     }
 
     document.getElementById("btn-back").addEventListener("click", goHome);
     document.getElementById("wordmark-link").addEventListener("click", (e) => {
-      if (reportView.classList.contains("active")) {
-        e.preventDefault();
-        goHome();
-      }
+      e.preventDefault();
+      goHome();
     });
 
     /* --- SINGLE-PAGE CTA & FOOTER ABOUT SCROLL --- */
@@ -5961,6 +7463,8 @@
       authNameInput.required = mode === "register";
       authPasswordInput.autocomplete = mode === "register" ? "new-password" : "current-password";
       authSubmitBtn.textContent = mode === "register" ? t.createAccount : t.signIn;
+      const noticeEl = document.getElementById("signup-privacy-notice");
+      if (noticeEl) noticeEl.style.display = mode === "register" ? "block" : "none";
       authError.classList.remove("active");
     }
 
@@ -5972,9 +7476,12 @@
       if (currentUser) {
         btnOpenAuth.style.display = "none";
         userControls.classList.add("visible");
-        const initial = (currentUser.name || "U").trim().charAt(0).toUpperCase() || "U";
         const firstName = (currentUser.name || "User").trim().split(/\s+/)[0];
-        userAvatarInitial.textContent = initial;
+        if (typeof syncUserAvatars === "function") {
+          syncUserAvatars(currentUser);
+        } else {
+          userAvatarInitial.textContent = (currentUser.name || "U").trim().charAt(0).toUpperCase() || "U";
+        }
         userNameShort.textContent = firstName;
         sessionLanguageChosen = true;
 
@@ -5986,6 +7493,23 @@
       } else {
         btnOpenAuth.style.display = "";
         userControls.classList.remove("visible");
+      }
+      updateSavedHistoryLine();
+      if (typeof updateCallModeUI === "function") updateCallModeUI();
+      if (currentUser) {
+        if (typeof fetchCallModeConfig === "function") fetchCallModeConfig();
+        const inReport = reportView.classList.contains("active");
+        const callEl = document.getElementById("call-mode-view");
+        const inCall = callEl && callEl.classList.contains("active");
+        if (!inReport && !inCall && typeof openDashboardView === "function") {
+          openDashboardView();
+        }
+      } else {
+        const dashEl = document.getElementById("dashboard-view");
+        if (dashEl) dashEl.classList.remove("active");
+        if (!reportView.classList.contains("active")) {
+          homeView.classList.remove("hidden");
+        }
       }
     }
 
@@ -6024,10 +7548,18 @@
         if (!res.ok) {
           throw new Error(data.detail || "Authentication failed.");
         }
+        if (typeof data.call_mode_enabled === "boolean") {
+          callModeEnabled = data.call_mode_enabled;
+        }
         applyUserState(data.user);
         closeModal("auth-modal");
         const t = I18N[currentLanguage].auth;
         showToast(authMode === "register" ? t.accountCreated : `${t.welcomeBack}, ${data.user.name.split(/\s+/)[0]}`);
+        if (postAuthOpenCallMode) {
+          postAuthOpenCallMode = false;
+          if (!callModeEnabled) await fetchCallModeConfig();
+          if (callModeEnabled) openCallModeScreen();
+        }
       } catch (err) {
         authError.textContent = err.message || "Something went wrong.";
         authError.classList.add("active");
@@ -6142,6 +7674,7 @@
               const detailData = await detailRes.json();
               const result = detailData.scan && detailData.scan.result;
               if (!result) return;
+              result.scan_id = scan.id;
               closeModal("history-modal");
               showReport(result);
               if (result.language && result.language !== currentLanguage) {
@@ -6171,20 +7704,85 @@
       } catch {}
     });
 
-    // Profile & Account Settings
-    btnOpenProfile.addEventListener("click", () => {
+    // Working Editorial SVG Avatar System
+    const AVATAR_IDS = ["initial", "shield", "glasses", "compass", "radar", "crest"];
+    let selectedAvatarId = "initial";
+
+    function buildAvatarSvg(avatarId, name) {
+      const initial = ((name || "U").trim().charAt(0) || "U").toUpperCase().replace(/[^A-Z0-9\u0900-\u097F]/g, "") || "U";
+      switch (avatarId) {
+        case "shield":
+          return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect width="48" height="48" rx="24" fill="#141414"/><path d="M24 10L35 14.5V23.5C35 30.2 30.3 35.8 24 38C17.7 35.8 13 30.2 13 23.5V14.5L24 10Z" fill="#FAF8F5" fill-opacity="0.12" stroke="#FAF8F5" stroke-width="2" stroke-linejoin="round"/><path d="M19.5 24L22.6 27.1L29 20.5" stroke="#E8431A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        case "glasses":
+          return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect width="48" height="48" rx="24" fill="#EFE6DA"/><circle cx="24" cy="21" r="10.5" fill="#FAF8F5" stroke="#141414" stroke-width="2"/><circle cx="20" cy="21.5" r="3.4" stroke="#141414" stroke-width="1.9"/><circle cx="28" cy="21.5" r="3.4" stroke="#141414" stroke-width="1.9"/><path d="M23.4 21.5H24.6" stroke="#141414" stroke-width="1.8"/><circle cx="24" cy="16.2" r="1.4" fill="#E8431A"/><path d="M14.5 39C16.8 34 20.1 32 24 32C27.9 32 31.2 34 33.5 39" stroke="#141414" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+        case "compass":
+          return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect width="48" height="48" rx="24" fill="#141414"/><circle cx="24" cy="24" r="13" stroke="#FAF8F5" stroke-opacity="0.35" stroke-width="1.6"/><polygon points="24,11 27.5,24 24,20.5 20.5,24" fill="#E8431A"/><polygon points="24,37 20.5,24 24,27.5 27.5,24" fill="#FAF8F5"/><circle cx="24" cy="24" r="2.2" fill="#141414"/></svg>`;
+        case "radar":
+          return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect width="48" height="48" rx="24" fill="#141414"/><circle cx="24" cy="24" r="14" stroke="#FAF8F5" stroke-opacity="0.22" stroke-width="1.4"/><circle cx="24" cy="24" r="8.5" stroke="#FAF8F5" stroke-opacity="0.4" stroke-width="1.4"/><path d="M24 24L33.5 14.5" stroke="#E8431A" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="24" r="2.6" fill="#FAF8F5"/><circle cx="31.5" cy="16.5" r="2.4" fill="#E8431A"/></svg>`;
+        case "crest":
+          return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect width="48" height="48" rx="24" fill="#EFE6DA"/><rect x="13" y="13" width="22" height="22" rx="6" transform="rotate(45 24 24)" fill="#141414"/><circle cx="24" cy="24" r="5" fill="#E8431A"/><circle cx="24" cy="24" r="2" fill="#FAF8F5"/></svg>`;
+        default:
+          return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect width="48" height="48" rx="24" fill="#141414"/><circle cx="36" cy="13" r="4" fill="#E8431A"/><text x="24" y="25.5" text-anchor="middle" dominant-baseline="central" fill="#FAF8F5" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="21">${initial}</text></svg>`;
+      }
+    }
+
+    function renderAvatarInto(el, avatarId, name) {
+      if (!el) return;
+      el.innerHTML = buildAvatarSvg(avatarId || "initial", name || "U");
+    }
+
+    function syncUserAvatars(user) {
+      if (!user) return;
+      const aid = AVATAR_IDS.includes(user.avatar_id) ? user.avatar_id : "initial";
+      renderAvatarInto(userAvatarInitial, aid, user.name);
+      renderAvatarInto(document.getElementById("profile-avatar-lg"), aid, user.name);
+      renderAvatarInto(document.getElementById("dash-avatar-badge"), aid, user.name);
+    }
+
+    function renderAvatarPicker(activeId, name) {
+      const grid = document.getElementById("avatar-picker-grid");
+      if (!grid) return;
+      selectedAvatarId = AVATAR_IDS.includes(activeId) ? activeId : "initial";
+      grid.textContent = "";
+      AVATAR_IDS.forEach(aid => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "avatar-opt" + (aid === selectedAvatarId ? " selected" : "");
+        btn.setAttribute("aria-label", aid);
+        btn.setAttribute("aria-pressed", aid === selectedAvatarId ? "true" : "false");
+        btn.innerHTML = buildAvatarSvg(aid, name);
+        btn.addEventListener("click", () => {
+          selectedAvatarId = aid;
+          grid.querySelectorAll(".avatar-opt").forEach((b, idx) => {
+            const isSel = AVATAR_IDS[idx] === aid;
+            b.classList.toggle("selected", isSel);
+            b.setAttribute("aria-pressed", isSel ? "true" : "false");
+          });
+          renderAvatarInto(document.getElementById("profile-avatar-lg"), aid, document.getElementById("profile-name").value || name);
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function openProfileSettings() {
       if (!currentUser) return;
       profileError.classList.remove("active");
       profileSuccess.classList.remove("active");
-      document.getElementById("profile-avatar-lg").textContent =
-        (currentUser.name || "U").trim().charAt(0).toUpperCase() || "U";
+      const aid = currentUser.avatar_id || "initial";
+      renderAvatarInto(document.getElementById("profile-avatar-lg"), aid, currentUser.name);
+      renderAvatarPicker(aid, currentUser.name);
       document.getElementById("profile-meta-name").textContent = currentUser.name;
       document.getElementById("profile-meta-email").textContent = currentUser.email;
       document.getElementById("profile-name").value = currentUser.name;
       document.getElementById("profile-lang").value = currentUser.preferred_language || currentLanguage;
       passwordForm.reset();
       openModal("profile-modal");
-    });
+    }
+
+    // Profile & Account Settings
+    btnOpenProfile.addEventListener("click", openProfileSettings);
+    const dashAvatarBadge = document.getElementById("dash-avatar-badge");
+    if (dashAvatarBadge) dashAvatarBadge.addEventListener("click", openProfileSettings);
 
     profileForm.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -6197,14 +7795,13 @@
         const res = await fetch("/api/auth/profile", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: nameVal, preferred_language: langVal })
+          body: JSON.stringify({ name: nameVal, preferred_language: langVal, avatar_id: selectedAvatarId })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.detail || "Could not update profile.");
         applyUserState(data.user);
         document.getElementById("profile-meta-name").textContent = data.user.name;
-        document.getElementById("profile-avatar-lg").textContent =
-          (data.user.name || "U").trim().charAt(0).toUpperCase() || "U";
+        syncUserAvatars(data.user);
         profileSuccess.textContent = I18N[currentLanguage].auth.savedProfile;
         profileSuccess.classList.add("active");
       } catch (err) {
@@ -6247,11 +7844,153 @@
       showToast(I18N[currentLanguage].auth.signedOut);
     });
 
+    const savedHistoryLine = document.getElementById("saved-history-line");
+    const lblSavedHistory = document.getElementById("lbl-saved-history");
+    const btnDeleteSavedScan = document.getElementById("btn-delete-saved-scan");
+    const btnSaveCallHistory = document.getElementById("btn-save-call-history");
+
+    function updateSavedHistoryLine() {
+      if (!savedHistoryLine) return;
+      const tAuth = I18N[currentLanguage] && I18N[currentLanguage].auth;
+      const scanId = (lastRenderedReport && lastRenderedReport.scan_id) || (activeReportBase && activeReportBase.scan_id);
+      const isCallResult = Boolean(
+        (lastRenderedReport && lastRenderedReport.input_type === "call") ||
+        (activeReportBase && activeReportBase.input_type === "call")
+      );
+
+      if (currentUser && scanId) {
+        if (lblSavedHistory && tAuth) lblSavedHistory.textContent = tAuth.savedToHistory;
+        if (btnDeleteSavedScan) btnDeleteSavedScan.style.display = "";
+        if (btnSaveCallHistory) btnSaveCallHistory.style.display = "none";
+        savedHistoryLine.classList.add("visible");
+      } else if (currentUser && isCallResult) {
+        if (lblSavedHistory && tAuth) lblSavedHistory.textContent = tAuth.callNotSaved;
+        if (btnDeleteSavedScan) btnDeleteSavedScan.style.display = "none";
+        if (btnSaveCallHistory) {
+          btnSaveCallHistory.style.display = "";
+          if (tAuth) btnSaveCallHistory.textContent = tAuth.saveToHistory;
+        }
+        savedHistoryLine.classList.add("visible");
+      } else {
+        savedHistoryLine.classList.remove("visible");
+      }
+    }
+
+    if (btnSaveCallHistory) {
+      btnSaveCallHistory.addEventListener("click", async () => {
+        const payload = activeReportBase || lastRenderedReport;
+        if (!currentUser || !payload) return;
+        btnSaveCallHistory.disabled = true;
+        try {
+          const res = await fetch("/api/history/save-call", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ result: payload })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.scan_id) {
+            if (lastRenderedReport) lastRenderedReport.scan_id = data.scan_id;
+            if (activeReportBase) activeReportBase.scan_id = data.scan_id;
+            updateSavedHistoryLine();
+            showToast(I18N[currentLanguage].auth.savedCallToast);
+          }
+        } catch {}
+        finally {
+          btnSaveCallHistory.disabled = false;
+        }
+      });
+    }
+
+    if (btnDeleteSavedScan) {
+      btnDeleteSavedScan.addEventListener("click", async () => {
+        const scanId = (lastRenderedReport && lastRenderedReport.scan_id) || (activeReportBase && activeReportBase.scan_id);
+        if (!currentUser || !scanId) return;
+        btnDeleteSavedScan.disabled = true;
+        try {
+          const res = await fetch(`/api/history/${scanId}`, { method: "DELETE" });
+          if (res.ok) {
+            if (lastRenderedReport) delete lastRenderedReport.scan_id;
+            if (activeReportBase) delete activeReportBase.scan_id;
+            Object.values(translationCache).forEach(r => { if (r) delete r.scan_id; });
+            updateSavedHistoryLine();
+            showToast(I18N[currentLanguage].auth.deletedFromHistory);
+          }
+        } catch {}
+        finally {
+          btnDeleteSavedScan.disabled = false;
+        }
+      });
+    }
+
+    const deleteAccountPanel = document.getElementById("delete-account-panel");
+    const btnOpenDeleteAccount = document.getElementById("btn-open-delete-account");
+    const btnCancelDeleteAccount = document.getElementById("btn-cancel-delete-account");
+    const deleteAccountForm = document.getElementById("delete-account-form");
+    const deleteAccountPw = document.getElementById("delete-account-pw");
+    const btnConfirmDeleteAccount = document.getElementById("btn-confirm-delete-account");
+
+    if (btnOpenDeleteAccount && deleteAccountPanel) {
+      btnOpenDeleteAccount.addEventListener("click", () => {
+        profileError.classList.remove("active");
+        profileSuccess.classList.remove("active");
+        deleteAccountPanel.classList.toggle("open");
+        if (deleteAccountPanel.classList.contains("open") && deleteAccountPw) {
+          deleteAccountPw.value = "";
+          deleteAccountPw.focus();
+        }
+      });
+    }
+
+    if (btnCancelDeleteAccount && deleteAccountPanel) {
+      btnCancelDeleteAccount.addEventListener("click", () => {
+        deleteAccountPanel.classList.remove("open");
+        if (deleteAccountPw) deleteAccountPw.value = "";
+      });
+    }
+
+    if (deleteAccountForm) {
+      deleteAccountForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        profileError.classList.remove("active");
+        profileSuccess.classList.remove("active");
+        btnConfirmDeleteAccount.disabled = true;
+        try {
+          const res = await fetch("/api/account", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ current_password: deleteAccountPw.value })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            profileError.textContent = data.detail || "Could not delete account.";
+            profileError.classList.add("active");
+            return;
+          }
+          deleteAccountPanel.classList.remove("open");
+          deleteAccountForm.reset();
+          if (lastRenderedReport) delete lastRenderedReport.scan_id;
+          if (activeReportBase) delete activeReportBase.scan_id;
+          applyUserState(null);
+          closeModal("profile-modal");
+          showToast(I18N[currentLanguage].auth.accountDeleted);
+        } catch {
+          profileError.textContent = "Could not delete account right now.";
+          profileError.classList.add("active");
+        } finally {
+          btnConfirmDeleteAccount.disabled = false;
+        }
+      });
+    }
+
     async function checkAuthSession() {
       try {
-        const res = await fetch("/api/auth/me");
+        const res = await fetch("/api/auth/me", { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
+        if (data && typeof data.call_mode_enabled === "boolean") {
+          callModeEnabled = data.call_mode_enabled;
+          if (typeof syncCallModeLanguage === "function") syncCallModeLanguage();
+        }
         if (data && data.user) {
           applyUserState(data.user);
         }
@@ -6317,6 +8056,18 @@
       }
     }
 
+    function filterDevanagariOnly(text) {
+      // Keep Devanagari script characters, digits (e.g. 1930), and basic punctuation/whitespace
+      return String(text || "")
+        .replace(/https?:\/\/\S+|www\.\S+/gi, " ")
+        .replace(/[A-Za-z]+/g, " ")
+        .replace(/[^ \u0900-\u097F0-9.,।?!:;()\-]/g, " ")
+        .replace(/\(\s*\)/g, " ")
+        .replace(/\s+([.,।?!:;])/g, "$1")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+    }
+
     function startReadAloud() {
       const voice = findVoiceForLang(currentLanguage);
       if (!voice || !lastRenderedReport) {
@@ -6328,19 +8079,23 @@
 
       const t = I18N[currentLanguage];
       const judge = lastRenderedReport.judge || {};
-      const verdictText = (t.verdicts && t.verdicts[judge.verdict]) || judge.verdict || "";
-      const explanation = (judge.explanation || "").trim();
-      const steps = (judge.what_to_do || []).map(s => String(s).trim()).filter(Boolean);
+      const isDevanagariLang = currentLanguage === "hi" || currentLanguage === "mr";
+      const cleanPart = (val) => isDevanagariLang ? filterDevanagariOnly(val) : String(val || "").trim();
+
+      const verdictText = cleanPart((t.verdicts && t.verdicts[judge.verdict]) || judge.verdict || "");
+      const explanation = cleanPart(judge.explanation || "");
+      const steps = (judge.what_to_do || []).map(s => cleanPart(s)).filter(Boolean);
 
       const parts = [];
       if (verdictText) parts.push(verdictText);
       if (explanation) parts.push(explanation);
       if (steps.length) {
-        parts.push(t.whatToDo);
+        const heading = cleanPart(t.whatToDo);
+        if (heading) parts.push(heading);
         steps.forEach((step, idx) => parts.push(`${idx + 1}. ${step}`));
       }
 
-      const fullSpeech = parts.join(". ");
+      const fullSpeech = parts.join(isDevanagariLang ? "। " : ". ");
       if (!fullSpeech.trim()) return;
 
       try {
@@ -6676,10 +8431,1056 @@
       panels.forEach(p => observer.observe(p));
     }
 
-    setLanguage("en");
+    /* --- CALL MODE (SIGNED-IN ONLY, FEATURE-FLAGGED, GEMINI LIVE API) --- */
+    let callModeEnabled = false;
+    let postAuthOpenCallMode = false;
+
+    const CALL_I18N = {
+      en: {
+        title: "Call mode",
+        btnLabel: "Call mode",
+        back: "Back",
+        caller: "Unknown caller",
+        lockedDesc: "Call mode listens to a suspicious call and warns you live. Sign in to use it.",
+        signedInDesc: "Put a suspicious call on speaker. Call mode listens live and warns you before you share an OTP or pay.",
+        openBtn: "Open Call mode",
+        signInBtn: "Sign in",
+        statusReady: "Ready to listen on speaker",
+        statusConnecting: "Connecting...",
+        statusListening: "Listening...",
+        statusMuted: "Microphone muted",
+        statusAnalyzing: "Preparing full report...",
+        emptyCaptions: "Put the suspicious call on speaker and tap Start listening. Live captions and warnings will appear here.",
+        startBtn: "Start listening",
+        muteBtn: "Mute mic",
+        unmuteBtn: "Unmute mic",
+        endBtn: "End & get report",
+        privacy: "Call mode streams the call audio to Google\u2019s Gemini API to analyze it. We don\u2019t save the audio.",
+        roleCaller: "Call",
+        roleGuardian: "Scam Radar",
+        errMic: "Could not access your microphone. Please allow microphone permission and try again.",
+        errConn: "Could not connect to Call mode right now. Please try again.",
+        errNoTranscript: "No speech was captured during the call.",
+        autoEndToast: "5-minute limit reached. Preparing your report..."
+      },
+      hi: {
+        title: "\u0915\u0949\u0932 \u092e\u094b\u0921",
+        btnLabel: "\u0915\u0949\u0932 \u092e\u094b\u0921",
+        back: "\u0935\u093e\u092a\u0938",
+        caller: "\u0905\u0902\u091c\u093e\u0928 \u0915\u0949\u0932\u0930",
+        lockedDesc: "\u0915\u0949\u0932 \u092e\u094b\u0921 \u0938\u0902\u0926\u093f\u0917\u094d\u0927 \u0915\u0949\u0932 \u0938\u0941\u0928\u0924\u093e \u0939\u0948 \u0914\u0930 \u0932\u093e\u0907\u0935 \u091a\u0947\u0924\u093e\u0935\u0928\u0940 \u0926\u0947\u0924\u093e \u0939\u0948\u0964 \u0907\u0938\u0947 \u0907\u0938\u094d\u0924\u0947\u092e\u093e\u0932 \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0938\u093e\u0907\u0928 \u0907\u0928 \u0915\u0930\u0947\u0902\u0964",
+        signedInDesc: "\u0938\u0902\u0926\u093f\u0917\u094d\u0927 \u0915\u0949\u0932 \u0915\u094b \u0938\u094d\u092a\u0940\u0915\u0930 \u092a\u0930 \u0930\u0916\u0947\u0902\u0964 \u0915\u0949\u0932 \u092e\u094b\u0921 \u0932\u093e\u0907\u0935 \u0938\u0941\u0928\u0915\u0930 OTP \u092f\u093e \u092a\u0948\u0938\u0947 \u0926\u0947\u0928\u0947 \u0938\u0947 \u092a\u0939\u0932\u0947 \u0938\u093e\u0935\u0927\u093e\u0928 \u0915\u0930\u0924\u093e \u0939\u0948\u0964",
+        openBtn: "\u0915\u0949\u0932 \u092e\u094b\u0921 \u0916\u094b\u0932\u0947\u0902",
+        signInBtn: "\u0938\u093e\u0907\u0928 \u0907\u0928",
+        statusReady: "\u0938\u094d\u092a\u0940\u0915\u0930 \u092a\u0930 \u0938\u0941\u0928\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0924\u0948\u092f\u093e\u0930",
+        statusConnecting: "\u091c\u0941\u0921\u093c \u0930\u0939\u093e \u0939\u0948...",
+        statusListening: "\u0938\u0941\u0928 \u0930\u0939\u093e \u0939\u0948...",
+        statusMuted: "\u092e\u093e\u0907\u0915 \u092e\u094d\u092f\u0942\u091f \u0939\u0948",
+        statusAnalyzing: "\u092a\u0942\u0930\u0940 \u0930\u093f\u092a\u094b\u0930\u094d\u091f \u0924\u0948\u092f\u093e\u0930 \u0939\u094b \u0930\u0939\u0940 \u0939\u0948...",
+        emptyCaptions: "\u0938\u0902\u0926\u093f\u0917\u094d\u0927 \u0915\u0949\u0932 \u0915\u094b \u0938\u094d\u092a\u0940\u0915\u0930 \u092a\u0930 \u0930\u0916\u0947\u0902 \u0914\u0930 \u0938\u0941\u0928\u0928\u093e \u0936\u0941\u0930\u0942 \u0915\u0930\u0947\u0902 \u092a\u0930 \u091f\u0948\u092a \u0915\u0930\u0947\u0902\u0964 \u0932\u093e\u0907\u0935 \u0915\u0948\u092a\u094d\u0936\u0928 \u0914\u0930 \u091a\u0947\u0924\u093e\u0935\u0928\u0940 \u092f\u0939\u093e\u0901 \u0926\u093f\u0916\u0947\u0902\u0917\u0940\u0964",
+        startBtn: "\u0938\u0941\u0928\u0928\u093e \u0936\u0941\u0930\u0942 \u0915\u0930\u0947\u0902",
+        muteBtn: "\u092e\u093e\u0907\u0915 \u092e\u094d\u092f\u0942\u091f",
+        unmuteBtn: "\u092e\u093e\u0907\u0915 \u091a\u093e\u0932\u0942 \u0915\u0930\u0947\u0902",
+        endBtn: "\u0938\u092e\u093e\u092a\u094d\u0924 \u0915\u0930\u0947\u0902 \u0914\u0930 \u0930\u093f\u092a\u094b\u0930\u094d\u091f \u0926\u0947\u0916\u0947\u0902",
+        privacy: "\u0915\u0949\u0932 \u092e\u094b\u0921 \u091c\u093e\u0901\u091a \u0915\u0947 \u0932\u093f\u090f \u0915\u0949\u0932 \u0911\u0921\u093f\u092f\u094b \u0915\u094b Google \u0915\u0947 Gemini API \u092a\u0930 \u0938\u094d\u091f\u094d\u0930\u0940\u092e \u0915\u0930\u0924\u093e \u0939\u0948\u0964 \u0939\u092e \u0911\u0921\u093f\u092f\u094b \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0915\u0930\u0924\u0947\u0964",
+        roleCaller: "\u0915\u0949\u0932",
+        roleGuardian: "Scam Radar",
+        errMic: "\u092e\u093e\u0907\u0915\u094d\u0930\u094b\u092b\u093c\u094b\u0928 \u0915\u0940 \u0905\u0928\u0941\u092e\u0924\u093f \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0940\u0964 \u0915\u0943\u092a\u092f\u093e \u0905\u0928\u0941\u092e\u0924\u093f \u0926\u0947\u0915\u0930 \u092b\u093f\u0930 \u0915\u094b\u0936\u093f\u0936 \u0915\u0930\u0947\u0902\u0964",
+        errConn: "\u0905\u092d\u0940 \u0915\u0949\u0932 \u092e\u094b\u0921 \u0938\u0947 \u091c\u0941\u0921\u093c \u0928\u0939\u0940\u0902 \u0938\u0915\u0947\u0964 \u0915\u0943\u092a\u092f\u093e \u0925\u094b\u0921\u093c\u0940 \u0926\u0947\u0930 \u092c\u093e\u0926 \u0915\u094b\u0936\u093f\u0936 \u0915\u0930\u0947\u0902\u0964",
+        errNoTranscript: "\u0915\u0949\u0932 \u0915\u0947 \u0926\u094c\u0930\u093e\u0928 \u0915\u094b\u0908 \u0906\u0935\u093e\u091c\u093c \u0930\u093f\u0915\u0949\u0930\u094d\u0921 \u0928\u0939\u0940\u0902 \u0939\u0941\u0908\u0964",
+        autoEndToast: "5 \u092e\u093f\u0928\u091f \u092a\u0942\u0930\u0947 \u0939\u0941\u090f\u0964 \u0930\u093f\u092a\u094b\u0930\u094d\u091f \u0924\u0948\u092f\u093e\u0930 \u0939\u094b \u0930\u0939\u0940 \u0939\u0948..."
+      },
+      mr: {
+        title: "\u0915\u0949\u0932 \u092e\u094b\u0921",
+        btnLabel: "\u0915\u0949\u0932 \u092e\u094b\u0921",
+        back: "\u092e\u093e\u0917\u0947",
+        caller: "\u0905\u0928\u094b\u0933\u0916\u0940 \u0915\u0949\u0932\u0930",
+        lockedDesc: "\u0915\u0949\u0932 \u092e\u094b\u0921 \u0938\u0902\u0936\u092f\u093e\u0938\u094d\u092a\u0926 \u0915\u0949\u0932 \u0910\u0915\u0924\u094b \u0906\u0923\u093f \u0932\u093e\u0907\u0935\u094d\u0939 \u0907\u0936\u093e\u0930\u093e \u0926\u0947\u0924\u094b. \u0935\u093e\u092a\u0930\u0923\u094d\u092f\u093e\u0938\u093e\u0920\u0940 \u0938\u093e\u0907\u0928 \u0907\u0928 \u0915\u0930\u093e.",
+        signedInDesc: "\u0938\u0902\u0936\u092f\u093e\u0938\u094d\u092a\u0926 \u0915\u0949\u0932 \u0938\u094d\u092a\u0940\u0915\u0930\u0935\u0930 \u0920\u0947\u0935\u093e. \u0915\u0949\u0932 \u092e\u094b\u0921 \u0932\u093e\u0907\u0935\u094d\u0939 \u0910\u0915\u0942\u0928 OTP \u0915\u093f\u0902\u0935\u093e \u092a\u0948\u0938\u0947 \u0926\u0947\u0923\u094d\u092f\u093e\u092a\u0942\u0930\u094d\u0935\u0940 \u0938\u093e\u0935\u0927 \u0915\u0930\u0924\u094b.",
+        openBtn: "\u0915\u0949\u0932 \u092e\u094b\u0921 \u0909\u0918\u0921\u093e",
+        signInBtn: "\u0938\u093e\u0907\u0928 \u0907\u0928",
+        statusReady: "\u0938\u094d\u092a\u0940\u0915\u0930\u0935\u0930 \u0910\u0915\u0923\u094d\u092f\u093e\u0938\u093e\u0920\u0940 \u0924\u092f\u093e\u0930",
+        statusConnecting: "\u091c\u094b\u0921\u0924 \u0906\u0939\u0947...",
+        statusListening: "\u0910\u0915\u0924 \u0906\u0939\u0947...",
+        statusMuted: "\u092e\u093e\u0907\u0915 \u092e\u094d\u092f\u0942\u091f \u0906\u0939\u0947",
+        statusAnalyzing: "\u092a\u0942\u0930\u094d\u0923 \u0905\u0939\u0935\u093e\u0932 \u0924\u092f\u093e\u0930 \u0939\u094b\u0924 \u0906\u0939\u0947...",
+        emptyCaptions: "\u0938\u0902\u0936\u092f\u093e\u0938\u094d\u092a\u0926 \u0915\u0949\u0932 \u0938\u094d\u092a\u0940\u0915\u0930\u0935\u0930 \u0920\u0947\u0935\u093e \u0906\u0923\u093f \u0910\u0915\u0923\u0947 \u0938\u0941\u0930\u0942 \u0915\u0930\u093e \u0935\u0930 \u091f\u0945\u092a \u0915\u0930\u093e. \u0932\u093e\u0907\u0935\u094d\u0939 \u0915\u0945\u092a\u094d\u0936\u0928 \u0906\u0923\u093f \u0907\u0936\u093e\u0930\u0947 \u0907\u0925\u0947 \u0926\u093f\u0938\u0924\u0940\u0932.",
+        startBtn: "\u0910\u0915\u0923\u0947 \u0938\u0941\u0930\u0942 \u0915\u0930\u093e",
+        muteBtn: "\u092e\u093e\u0907\u0915 \u092e\u094d\u092f\u0942\u091f",
+        unmuteBtn: "\u092e\u093e\u0907\u0915 \u0938\u0941\u0930\u0942 \u0915\u0930\u093e",
+        endBtn: "\u0925\u093e\u0902\u092c\u0935\u093e \u0906\u0923\u093f \u0905\u0939\u0935\u093e\u0932 \u092a\u0939\u093e",
+        privacy: "\u0915\u0949\u0932 \u092e\u094b\u0921 \u0924\u092a\u093e\u0938\u0923\u0940\u0938\u093e\u0920\u0940 \u0915\u0949\u0932\u091a\u093e \u0911\u0921\u093f\u0913 Google \u091a\u094d\u092f\u093e Gemini API \u0935\u0930 \u0938\u094d\u091f\u094d\u0930\u0940\u092e \u0915\u0930\u0924\u094b. \u0906\u092e\u094d\u0939\u0940 \u0911\u0921\u093f\u0913 \u0938\u093e\u0920\u0935\u0924 \u0928\u093e\u0939\u0940.",
+        roleCaller: "\u0915\u0949\u0932",
+        roleGuardian: "Scam Radar",
+        errMic: "\u092e\u093e\u0907\u0915\u094d\u0930\u094b\u092b\u094b\u0928\u091a\u0940 \u092a\u0930\u0935\u093e\u0928\u0917\u0940 \u092e\u093f\u0933\u093e\u0932\u0940 \u0928\u093e\u0939\u0940. \u0915\u0943\u092a\u092f\u093e \u092a\u0930\u0935\u093e\u0928\u0917\u0940 \u0926\u0947\u090a\u0928 \u092a\u0941\u0928\u094d\u0939\u093e \u092a\u094d\u0930\u092f\u0924\u094d\u0928 \u0915\u0930\u093e.",
+        errConn: "\u0938\u0927\u094d\u092f\u093e \u0915\u0949\u0932 \u092e\u094b\u0921\u0936\u0940 \u091c\u094b\u0921\u0924\u093e \u0906\u0932\u0947 \u0928\u093e\u0939\u0940. \u0915\u0943\u092a\u092f\u093e \u0925\u094b\u0921\u094d\u092f\u093e \u0935\u0947\u0933\u093e\u0928\u0947 \u092a\u094d\u0930\u092f\u0924\u094d\u0928 \u0915\u0930\u093e.",
+        errNoTranscript: "\u0915\u0949\u0932\u0926\u0930\u092e\u094d\u092f\u093e\u0928 \u0915\u094b\u0923\u0924\u093e\u0939\u0940 \u0906\u0935\u093e\u091c \u0930\u0947\u0915\u0949\u0930\u094d\u0921 \u091d\u093e\u0932\u093e \u0928\u093e\u0939\u0940.",
+        autoEndToast: "5 \u092e\u093f\u0928\u093f\u091f\u093e\u0902\u091a\u0940 \u092e\u0930\u094d\u092f\u093e\u0926\u093e \u0938\u0902\u092a\u0932\u0940. \u0905\u0939\u0935\u093e\u0932 \u0924\u092f\u093e\u0930 \u0939\u094b\u0924 \u0906\u0939\u0947..."
+      }
+    };
+
+    const CALL_SCAM_PHRASES = [
+      "digital arrest", "share otp", "share the otp", "tell me the otp", "send otp", "upi pin",
+      "enter your pin", "cvv", "anydesk", "teamviewer", "quicksupport", ".apk", "apk file",
+      "kyc blocked", "account blocked", "cbi", "narcotics", "customs parcel", "fedex parcel",
+      "electricity will be disconnected", "police warrant", "arrest warrant", "transfer to safe account",
+      "\u0921\u093f\u091c\u093f\u091f\u0932 \u0905\u0930\u0947\u0938\u094d\u091f", "\u0913\u091f\u0940\u092a\u0940 \u092c\u0924\u093e\u090f\u0902", "\u0913\u091f\u0940\u092a\u0940 \u0938\u093e\u0902\u0917\u093e"
+    ];
+
+    const btnCallComposer = document.getElementById("btn-call-mode-composer");
+    const callTeaserSection = document.getElementById("call-mode-teaser");
+    const callTeaserIcon = document.getElementById("call-teaser-icon");
+    const btnCallTeaserAction = document.getElementById("btn-call-teaser-action");
+    const callModeView = document.getElementById("call-mode-view");
+    const callLockedCard = document.getElementById("call-locked-card");
+    const callActiveCard = document.getElementById("call-active-card");
+    const btnCallLockedSignin = document.getElementById("btn-call-locked-signin");
+    const btnCallBack = document.getElementById("btn-call-back");
+    const btnCallStart = document.getElementById("btn-call-start");
+    const btnCallMute = document.getElementById("btn-call-mute");
+    const btnCallEnd = document.getElementById("btn-call-end");
+    const callStatusDot = document.getElementById("call-status-dot");
+    const callTimerEl = document.getElementById("call-timer");
+    const callErrorBanner = document.getElementById("call-error-banner");
+    const callWarningsStack = document.getElementById("call-warnings-stack");
+    const callCaptionsBox = document.getElementById("call-captions-box");
+
+    let callActive = false;
+    let callMuted = false;
+    let callSessionId = null;
+    let callWs = null;
+    let callMicStream = null;
+    let callInputCtx = null;
+    let callInputProc = null;
+    let callOutputCtx = null;
+    let callNextPlayTime = 0;
+    let callActiveAudioSources = [];
+    let callTimerInterval = null;
+    let callElapsedSec = 0;
+    let callMaxSec = 300;
+    let callTranscriptChunks = [];
+    let callShownWarnings = new Set();
+
+    function getCallT() {
+      return CALL_I18N[currentLanguage] || CALL_I18N.en;
+    }
+
+    function syncCallModeLanguage() {
+      const ct = getCallT();
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt("lbl-tool-call", ct.btnLabel);
+      setTxt("lbl-call-teaser-title", ct.title);
+      setTxt("lbl-call-back", ct.back);
+      setTxt("lbl-call-locked-title", ct.title);
+      setTxt("lbl-call-locked-desc", ct.lockedDesc);
+      setTxt("btn-call-locked-signin", ct.signInBtn);
+      setTxt("lbl-call-caller", ct.caller);
+      setTxt("lbl-call-empty", ct.emptyCaptions);
+      setTxt("btn-call-start", ct.startBtn);
+      setTxt("btn-call-mute", callMuted ? ct.unmuteBtn : ct.muteBtn);
+      setTxt("btn-call-end", ct.endBtn);
+      setTxt("lbl-call-privacy", ct.privacy);
+      if (!callActive) {
+        setTxt("lbl-call-status", ct.statusReady);
+      } else {
+        setTxt("lbl-call-status", callMuted ? ct.statusMuted : ct.statusListening);
+      }
+      updateCallModeUI();
+      if (typeof syncDashboardLanguage === "function") syncDashboardLanguage();
+    }
+
+    function updateCallModeUI() {
+      const dashCallPanel = document.getElementById("dash-call-panel");
+      if (!callModeEnabled) {
+        if (btnCallComposer) btnCallComposer.classList.add("call-mode-hidden");
+        if (dashCallPanel) dashCallPanel.classList.add("call-mode-hidden");
+        if (callModeView) callModeView.classList.remove("active");
+        return;
+      }
+      if (btnCallComposer) btnCallComposer.classList.remove("call-mode-hidden");
+      if (dashCallPanel) dashCallPanel.classList.remove("call-mode-hidden");
+
+      if (currentUser) {
+        if (callLockedCard) callLockedCard.style.display = "none";
+        if (callActiveCard) callActiveCard.style.display = "block";
+      } else {
+        if (callLockedCard) callLockedCard.style.display = "block";
+        if (callActiveCard) callActiveCard.style.display = "none";
+      }
+    }
+
+    function openCallModeScreen() {
+      if (!callModeEnabled) return;
+      homeView.classList.add("hidden");
+      const dashEl = document.getElementById("dashboard-view");
+      if (dashEl) dashEl.classList.remove("active");
+      reportView.classList.remove("active");
+      stickyBar.classList.remove("active");
+      document.body.classList.remove("has-sticky-bar");
+      callModeView.classList.add("active");
+      updateCallModeUI();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function closeCallModeScreen() {
+      teardownCallMediaAndSocket(true);
+      callModeView.classList.remove("active");
+      if (currentUser && typeof openDashboardView === "function") {
+        openDashboardView();
+      } else {
+        homeView.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function promptSignInForCallMode() {
+      postAuthOpenCallMode = true;
+      setAuthMode("login");
+      authForm.reset();
+      openModal("auth-modal");
+      setTimeout(() => authEmailInput.focus(), 50);
+    }
+
+    function showCallError(msg) {
+      if (!callErrorBanner) return;
+      callErrorBanner.textContent = msg;
+      callErrorBanner.classList.add("active");
+    }
+
+    function hideCallError() {
+      if (!callErrorBanner) return;
+      callErrorBanner.textContent = "";
+      callErrorBanner.classList.remove("active");
+    }
+
+    function formatCallTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function addCallWarningCard(text) {
+      const clean = String(text || "").trim();
+      if (!clean || callShownWarnings.has(clean)) return;
+      callShownWarnings.add(clean);
+      const card = document.createElement("div");
+      card.className = "call-warning-card";
+      card.textContent = clean;
+      callWarningsStack.prepend(card);
+    }
+
+    function appendCaptionLine(role, text) {
+      const clean = String(text || "").trim();
+      if (!clean) return;
+      const emptyEl = document.getElementById("lbl-call-empty");
+      if (emptyEl) emptyEl.style.display = "none";
+
+      const line = document.createElement("div");
+      line.className = `call-caption-line ${role}`;
+      const roleSpan = document.createElement("span");
+      roleSpan.className = "call-caption-role";
+      const ct = getCallT();
+      roleSpan.textContent = role === "guardian" ? ct.roleGuardian : ct.roleCaller;
+      line.appendChild(roleSpan);
+
+      // Underline scam phrases in red pen using safe string index ranges (never innerHTML)
+      const lower = clean.toLowerCase();
+      const ranges = [];
+      CALL_SCAM_PHRASES.forEach(phrase => {
+        let pos = 0;
+        while ((pos = lower.indexOf(phrase, pos)) !== -1) {
+          ranges.push([pos, pos + phrase.length]);
+          pos += phrase.length;
+        }
+      });
+      ranges.sort((a, b) => a[0] - b[0]);
+      const merged = [];
+      ranges.forEach(([s, e]) => {
+        if (!merged.length || s > merged[merged.length - 1][1]) merged.push([s, e]);
+        else merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], e);
+      });
+
+      let cursor = 0;
+      merged.forEach(([s, e]) => {
+        if (s > cursor) line.appendChild(document.createTextNode(clean.slice(cursor, s)));
+        const span = document.createElement("span");
+        span.className = "scam-phrase-underline";
+        span.textContent = clean.slice(s, e);
+        line.appendChild(span);
+        cursor = e;
+      });
+      if (cursor < clean.length) line.appendChild(document.createTextNode(clean.slice(cursor)));
+
+      callCaptionsBox.appendChild(line);
+      callCaptionsBox.scrollTop = callCaptionsBox.scrollHeight;
+    }
+
+    function stopCallPlaybackQueue() {
+      callActiveAudioSources.forEach(src => {
+        try { src.stop(); } catch {}
+      });
+      callActiveAudioSources = [];
+      if (callOutputCtx) {
+        callNextPlayTime = callOutputCtx.currentTime;
+      }
+    }
+
+    function playPcm24kBase64(b64Data) {
+      if (!b64Data) return;
+      if (!callOutputCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        callOutputCtx = new AC({ sampleRate: 24000 });
+        callNextPlayTime = callOutputCtx.currentTime;
+      }
+      if (callOutputCtx.state === "suspended") {
+        callOutputCtx.resume().catch(() => {});
+      }
+      const bin = atob(b64Data);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const int16 = new Int16Array(bytes.buffer);
+      const float32 = new Float32Array(int16.length);
+      for (let i = 0; i < int16.length; i++) float32[i] = int16[i] / 32768;
+
+      const buf = callOutputCtx.createBuffer(1, float32.length, 24000);
+      buf.getChannelData(0).set(float32);
+      const src = callOutputCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(callOutputCtx.destination);
+      const startAt = Math.max(callOutputCtx.currentTime, callNextPlayTime);
+      src.start(startAt);
+      callNextPlayTime = startAt + buf.duration;
+      callActiveAudioSources.push(src);
+      src.onended = () => {
+        callActiveAudioSources = callActiveAudioSources.filter(x => x !== src);
+      };
+    }
+
+    function downsampleTo16kPcmBase64(float32Input, inputRate) {
+      const targetRate = 16000;
+      const ratio = inputRate / targetRate;
+      const outLen = Math.max(1, Math.floor(float32Input.length / ratio));
+      const pcm = new Int16Array(outLen);
+      for (let i = 0; i < outLen; i++) {
+        const idx = Math.min(float32Input.length - 1, Math.floor(i * ratio));
+        const s = Math.max(-1, Math.min(1, float32Input[idx]));
+        pcm[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+      }
+      const bytes = new Uint8Array(pcm.buffer);
+      let binary = "";
+      for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary);
+    }
+
+    function teardownCallMediaAndSocket(notifyServerEnd) {
+      callActive = false;
+      callMuted = false;
+      if (callTimerInterval) {
+        clearInterval(callTimerInterval);
+        callTimerInterval = null;
+      }
+      if (callInputProc) {
+        try { callInputProc.disconnect(); } catch {}
+        callInputProc = null;
+      }
+      if (callInputCtx) {
+        try { callInputCtx.close(); } catch {}
+        callInputCtx = null;
+      }
+      if (callMicStream) {
+        callMicStream.getTracks().forEach(t => { try { t.stop(); } catch {} });
+        callMicStream = null;
+      }
+      stopCallPlaybackQueue();
+      if (callOutputCtx) {
+        try { callOutputCtx.close(); } catch {}
+        callOutputCtx = null;
+      }
+      if (callWs) {
+        try { callWs.close(); } catch {}
+        callWs = null;
+      }
+      if (notifyServerEnd && callSessionId) {
+        const sid = callSessionId;
+        callSessionId = null;
+        fetch("/api/live-session/end", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: sid })
+        }).catch(() => {});
+      }
+      if (callStatusDot) callStatusDot.classList.remove("listening");
+      const wfOff = document.getElementById("call-waveform");
+      if (wfOff) wfOff.classList.remove("active");
+      if (btnCallStart) { btnCallStart.style.display = ""; btnCallStart.disabled = false; }
+      if (btnCallMute) btnCallMute.style.display = "none";
+      if (btnCallEnd) btnCallEnd.style.display = "none";
+      const stEl = document.getElementById("lbl-call-status");
+      if (stEl) stEl.textContent = getCallT().statusReady;
+    }
+
+    async function startCallModeSession() {
+      if (!currentUser || callActive) return;
+      hideCallError();
+      const ct = getCallT();
+      btnCallStart.disabled = true;
+      document.getElementById("lbl-call-status").textContent = ct.statusConnecting;
+
+      // 1 & 2. Capture mic and mint ephemeral token in parallel for faster startup
+      const micPromise = navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
+      });
+      const tokenPromise = fetch("/api/live-token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ language: currentLanguage })
+      }).then(async res => {
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(d.detail || ct.errConn);
+        return d;
+      });
+
+      const [micRes, tokenRes] = await Promise.allSettled([micPromise, tokenPromise]);
+      if (micRes.status === "rejected") {
+        // Release server quota if token succeeded while mic failed
+        if (tokenRes.status === "fulfilled" && tokenRes.value && tokenRes.value.session_id) {
+          callSessionId = tokenRes.value.session_id;
+          teardownCallMediaAndSocket(true);
+        } else {
+          btnCallStart.disabled = false;
+          document.getElementById("lbl-call-status").textContent = ct.statusReady;
+        }
+        showCallError(ct.errMic);
+        return;
+      }
+      callMicStream = micRes.value;
+
+      if (tokenRes.status === "rejected") {
+        teardownCallMediaAndSocket(false);
+        showCallError((tokenRes.reason && tokenRes.reason.message) || ct.errConn);
+        return;
+      }
+      const tokenData = tokenRes.value;
+
+      callSessionId = tokenData.session_id;
+      callMaxSec = tokenData.max_duration_seconds || 300;
+      callElapsedSec = 0;
+      callTranscriptChunks = [];
+      callShownWarnings.clear();
+      callWarningsStack.textContent = "";
+      callCaptionsBox.textContent = "";
+      const emptyNote = document.createElement("div");
+      emptyNote.className = "call-caption-empty";
+      emptyNote.id = "lbl-call-empty";
+      emptyNote.textContent = ct.emptyCaptions;
+      callCaptionsBox.appendChild(emptyNote);
+      callTimerEl.textContent = `00:00 / ${formatCallTime(callMaxSec)}`;
+
+      // 3. Connect WebSocket to Gemini Live API using the ephemeral token
+      try {
+        callWs = new WebSocket(tokenData.ws_url);
+      } catch {
+        teardownCallMediaAndSocket(true);
+        showCallError(ct.errConn);
+        return;
+      }
+
+      let callSetupReady = false;
+      const pendingPcmChunks = [];
+      let currentCallerBuffer = "";
+      let currentCallerLineEl = null;
+      let currentGuardianBuffer = "";
+      let currentGuardianLineEl = null;
+
+      function updateRollingCaption(role, chunkText) {
+        const cleanChunk = String(chunkText || "");
+        if (!cleanChunk) return;
+        const emptyEl = document.getElementById("lbl-call-empty");
+        if (emptyEl) emptyEl.style.display = "none";
+
+        const isGuardian = role === "guardian";
+        if (isGuardian) {
+          currentGuardianBuffer += cleanChunk;
+        } else {
+          currentCallerBuffer += cleanChunk;
+        }
+        const fullText = (isGuardian ? currentGuardianBuffer : currentCallerBuffer).trim();
+        if (!fullText) return;
+
+        let lineEl = isGuardian ? currentGuardianLineEl : currentCallerLineEl;
+        if (!lineEl) {
+          lineEl = document.createElement("div");
+          lineEl.className = `call-caption-line ${role}`;
+          callCaptionsBox.appendChild(lineEl);
+          if (isGuardian) currentGuardianLineEl = lineEl;
+          else currentCallerLineEl = lineEl;
+        }
+
+        // Rebuild line safely with red-pen scam phrase underlines (plain text nodes only)
+        lineEl.textContent = "";
+        const roleSpan = document.createElement("span");
+        roleSpan.className = "call-caption-role";
+        const curT = getCallT();
+        roleSpan.textContent = isGuardian ? curT.roleGuardian : curT.roleCaller;
+        lineEl.appendChild(roleSpan);
+
+        const lower = fullText.toLowerCase();
+        const ranges = [];
+        CALL_SCAM_PHRASES.forEach(phrase => {
+          let pos = 0;
+          while ((pos = lower.indexOf(phrase, pos)) !== -1) {
+            ranges.push([pos, pos + phrase.length]);
+            pos += phrase.length;
+          }
+        });
+        ranges.sort((a, b) => a[0] - b[0]);
+        const merged = [];
+        ranges.forEach(([s, e]) => {
+          if (!merged.length || s > merged[merged.length - 1][1]) merged.push([s, e]);
+          else merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], e);
+        });
+
+        let cursor = 0;
+        merged.forEach(([s, e]) => {
+          if (s > cursor) lineEl.appendChild(document.createTextNode(fullText.slice(cursor, s)));
+          const span = document.createElement("span");
+          span.className = "scam-phrase-underline";
+          span.textContent = fullText.slice(s, e);
+          lineEl.appendChild(span);
+          cursor = e;
+        });
+        if (cursor < fullText.length) lineEl.appendChild(document.createTextNode(fullText.slice(cursor)));
+
+        callCaptionsBox.scrollTop = callCaptionsBox.scrollHeight;
+      }
+
+      function flushCallerTurn() {
+        const finalized = currentCallerBuffer.trim();
+        if (finalized) {
+          callTranscriptChunks.push(finalized);
+        }
+        currentCallerBuffer = "";
+        currentCallerLineEl = null;
+      }
+
+      function flushGuardianTurn() {
+        const finalized = currentGuardianBuffer.trim();
+        if (finalized) {
+          addCallWarningCard(finalized);
+        }
+        currentGuardianBuffer = "";
+        currentGuardianLineEl = null;
+      }
+
+      callWs.onopen = () => {
+        callActive = true;
+        callWs.send(JSON.stringify({ setup: { model: tokenData.model } }));
+        document.getElementById("lbl-call-status").textContent = ct.statusConnecting;
+        btnCallStart.style.display = "none";
+        btnCallMute.style.display = "";
+        btnCallMute.textContent = ct.muteBtn;
+        btnCallEnd.style.display = "";
+
+        // Stream 16 kHz PCM audio input chunks (1024-sample ~21ms low-latency frames, muted monitor)
+        const AC = window.AudioContext || window.webkitAudioContext;
+        callInputCtx = new AC();
+        if (callInputCtx.state === "suspended") {
+          callInputCtx.resume().catch(() => {});
+        }
+        const source = callInputCtx.createMediaStreamSource(callMicStream);
+        callInputProc = callInputCtx.createScriptProcessor(1024, 1, 1);
+        const silentGain = callInputCtx.createGain();
+        silentGain.gain.value = 0;
+
+        callInputProc.onaudioprocess = (ev) => {
+          if (!callActive || callMuted || !callWs || callWs.readyState !== WebSocket.OPEN) return;
+          const samples = ev.inputBuffer.getChannelData(0);
+          const b64 = downsampleTo16kPcmBase64(samples, callInputCtx.sampleRate);
+          if (!callSetupReady) {
+            // Buffer first ~1.5s of speech while setupComplete is arriving so no words are lost
+            pendingPcmChunks.push(b64);
+            if (pendingPcmChunks.length > 75) pendingPcmChunks.shift();
+            return;
+          }
+          callWs.send(JSON.stringify({
+            realtimeInput: {
+              audio: { mimeType: "audio/pcm;rate=16000", data: b64 }
+            }
+          }));
+        };
+        source.connect(callInputProc);
+        callInputProc.connect(silentGain);
+        silentGain.connect(callInputCtx.destination);
+
+        // 5-minute auto-end timer
+        callTimerInterval = setInterval(() => {
+          callElapsedSec++;
+          callTimerEl.textContent = `${formatCallTime(callElapsedSec)} / ${formatCallTime(callMaxSec)}`;
+          if (callElapsedSec >= callMaxSec) {
+            showToast(getCallT().autoEndToast);
+            flushCallerTurn();
+            endCallAndAnalyze();
+          }
+        }, 1000);
+      };
+
+      callWs.onmessage = async (event) => {
+        try {
+          let rawText = "";
+          if (typeof event.data === "string") {
+            rawText = event.data;
+          } else if (event.data instanceof Blob) {
+            rawText = await event.data.text();
+          } else if (event.data instanceof ArrayBuffer) {
+            rawText = new TextDecoder().decode(event.data);
+          }
+          if (!rawText) return;
+
+          const msg = JSON.parse(rawText);
+
+          // Flush buffered opening speech & flip to Listening the instant setupComplete arrives
+          if (msg.setupComplete) {
+            callSetupReady = true;
+            callStatusDot.classList.add("listening");
+            const wfOn = document.getElementById("call-waveform");
+            if (wfOn) wfOn.classList.toggle("active", !callMuted);
+            document.getElementById("lbl-call-status").textContent = callMuted ? getCallT().statusMuted : getCallT().statusListening;
+            while (pendingPcmChunks.length && callWs && callWs.readyState === WebSocket.OPEN) {
+              const b64 = pendingPcmChunks.shift();
+              callWs.send(JSON.stringify({
+                realtimeInput: {
+                  audio: { mimeType: "audio/pcm;rate=16000", data: b64 }
+                }
+              }));
+            }
+            return;
+          }
+
+          const sc = msg.serverContent;
+          if (!sc) return;
+
+          // Interruption handling: stop playback immediately when caller/user interrupts
+          if (sc.interrupted) {
+            stopCallPlaybackQueue();
+            flushGuardianTurn();
+          }
+
+          if (sc.inputTranscription && sc.inputTranscription.text) {
+            updateRollingCaption("caller", sc.inputTranscription.text);
+          }
+
+          if (sc.outputTranscription && sc.outputTranscription.text) {
+            flushCallerTurn();
+            updateRollingCaption("guardian", sc.outputTranscription.text);
+          }
+
+          const parts = (sc.modelTurn && sc.modelTurn.parts) || [];
+          parts.forEach(part => {
+            if (part.inlineData && part.inlineData.data && String(part.inlineData.mimeType || "").startsWith("audio/pcm")) {
+              playPcm24kBase64(part.inlineData.data);
+            }
+            if (part.text && part.text.trim()) {
+              flushCallerTurn();
+              updateRollingCaption("guardian", part.text);
+            }
+          });
+
+          if (sc.turnComplete) {
+            flushCallerTurn();
+            flushGuardianTurn();
+          }
+        } catch {}
+      };
+
+      callWs.onerror = () => {
+        if (callActive) {
+          showCallError(getCallT().errConn);
+        }
+      };
+
+      callWs.onclose = (ev) => {
+        flushCallerTurn();
+        flushGuardianTurn();
+        if (callActive) {
+          teardownCallMediaAndSocket(true);
+          if (ev && ev.code && ev.code !== 1000 && ev.code !== 1005) {
+            showCallError(getCallT().errConn);
+          }
+        }
+      };
+
+      // Also expose flush so End button captures any in-progress caller words
+      window._flushCallTranscript = () => {
+        flushCallerTurn();
+        flushGuardianTurn();
+      };
+    }
+
+    async function endCallAndAnalyze() {
+      if (typeof window._flushCallTranscript === "function") {
+        window._flushCallTranscript();
+      }
+      const transcript = callTranscriptChunks.join(" ").trim();
+      teardownCallMediaAndSocket(true);
+
+      if (!transcript) {
+        showCallError(getCallT().errNoTranscript);
+        return;
+      }
+
+      document.getElementById("lbl-call-status").textContent = getCallT().statusAnalyzing;
+      btnCallStart.disabled = true;
+
+      try {
+        const res = await fetch("/api/call/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ transcript, language: currentLanguage })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.detail || getCallT().errConn);
+        }
+        callModeView.classList.remove("active");
+        showReport(data);
+      } catch (err) {
+        showCallError(err.message || getCallT().errConn);
+      } finally {
+        btnCallStart.disabled = false;
+        document.getElementById("lbl-call-status").textContent = getCallT().statusReady;
+      }
+    }
+
+    if (btnCallComposer) {
+      btnCallComposer.addEventListener("click", () => {
+        openCallModeScreen();
+      });
+    }
+    if (btnCallTeaserAction) {
+      btnCallTeaserAction.addEventListener("click", () => {
+        if (currentUser) openCallModeScreen();
+        else promptSignInForCallMode();
+      });
+    }
+    if (btnCallLockedSignin) {
+      btnCallLockedSignin.addEventListener("click", promptSignInForCallMode);
+    }
+    if (btnCallBack) {
+      btnCallBack.addEventListener("click", closeCallModeScreen);
+    }
+    if (btnCallStart) {
+      btnCallStart.addEventListener("click", startCallModeSession);
+    }
+    if (btnCallMute) {
+      btnCallMute.addEventListener("click", () => {
+        callMuted = !callMuted;
+        const ct = getCallT();
+        btnCallMute.textContent = callMuted ? ct.unmuteBtn : ct.muteBtn;
+        document.getElementById("lbl-call-status").textContent = callMuted ? ct.statusMuted : ct.statusListening;
+        const wf = document.getElementById("call-waveform");
+        if (wf && callActive) wf.classList.toggle("active", !callMuted);
+      });
+    }
+    if (btnCallEnd) {
+      btnCallEnd.addEventListener("click", endCallAndAnalyze);
+    }
+
+    async function fetchCallModeConfig() {
+      try {
+        const res = await fetch("/api/health", { cache: "no-store" });
+        if (!res.ok) return callModeEnabled;
+        const data = await res.json();
+        callModeEnabled = Boolean(data && data.call_mode_enabled);
+        syncCallModeLanguage();
+        return callModeEnabled;
+      } catch {
+        return callModeEnabled;
+      }
+    }
+
+    /* --- SIGNED-IN USER DASHBOARD --- */
+    const DASH_I18N = {
+      en: {
+        navBtn: "Dashboard",
+        kicker: "Your safety desk",
+        welcome: "Welcome back",
+        sub: "Start live Call mode, check a suspicious message, or review your saved history.",
+        newCheck: "Check a message",
+        callTitle: "Call mode",
+        callDesc: "Put a suspicious call on speaker. Call mode listens live, underlines scam phrases, and warns you before you share an OTP or pay.",
+        callOpen: "Open Call mode",
+        callQuota: (u, l) => `${u} / ${l} today \u00b7 5 min max`,
+        callPrivacy: "Call mode streams the call audio to Google\u2019s Gemini API to analyze it. We don\u2019t save the audio.",
+        checkTitle: "Message, screenshot & voice check",
+        checkDesc: "Paste an SMS, drop a WhatsApp screenshot, or record a voice note. Results save automatically to your history with sensitive digits masked.",
+        goComposer: "Open message checker",
+        historyTitle: "Saved history",
+        historyCount: (n) => `${n} saved`,
+        historyEmpty: "No saved checks yet. Any message you check or call report you save will appear here.",
+        clearAll: "Clear all"
+      },
+      hi: {
+        navBtn: "\u0921\u0948\u0936\u092c\u094b\u0930\u094d\u0921",
+        kicker: "\u0906\u092a\u0915\u093e \u0938\u0941\u0930\u0915\u094d\u0937\u093e \u0915\u0947\u0902\u0926\u094d\u0930",
+        welcome: "\u0935\u093e\u092a\u0938 \u0938\u094d\u0935\u093e\u0917\u0924 \u0939\u0948",
+        sub: "\u0932\u093e\u0907\u0935 \u0915\u0949\u0932 \u092e\u094b\u0921 \u0936\u0941\u0930\u0942 \u0915\u0930\u0947\u0902, \u0915\u094b\u0908 \u0938\u0902\u0926\u093f\u0917\u094d\u0927 \u092e\u0948\u0938\u0947\u091c \u091c\u093e\u0902\u091a\u0947\u0902, \u092f\u093e \u0905\u092a\u0928\u093e \u0938\u0947\u0935 \u0915\u093f\u092f\u093e \u0907\u0924\u093f\u0939\u093e\u0938 \u0926\u0947\u0916\u0947\u0902\u0964",
+        newCheck: "\u092e\u0948\u0938\u0947\u091c \u091c\u093e\u0902\u091a\u0947\u0902",
+        callTitle: "\u0915\u0949\u0932 \u092e\u094b\u0921",
+        callDesc: "\u0938\u0902\u0926\u093f\u0917\u094d\u0927 \u0915\u0949\u0932 \u0915\u094b \u0938\u094d\u092a\u0940\u0915\u0930 \u092a\u0930 \u0930\u0916\u0947\u0902\u0964 \u0915\u0949\u0932 \u092e\u094b\u0921 \u0932\u093e\u0907\u0935 \u0938\u0941\u0928\u0915\u0930 OTP \u092f\u093e \u092a\u0948\u0938\u0947 \u0926\u0947\u0928\u0947 \u0938\u0947 \u092a\u0939\u0932\u0947 \u0938\u093e\u0935\u0927\u093e\u0928 \u0915\u0930\u0924\u093e \u0939\u0948\u0964",
+        callOpen: "\u0915\u0949\u0932 \u092e\u094b\u0921 \u0916\u094b\u0932\u0947\u0902",
+        callQuota: (u, l) => `\u0906\u091c ${u} / ${l} \u00b7 \u0905\u0927\u093f\u0915\u0924\u092e 5 \u092e\u093f\u0928\u091f`,
+        callPrivacy: "\u0915\u0949\u0932 \u092e\u094b\u0921 \u091c\u093e\u0901\u091a \u0915\u0947 \u0932\u093f\u090f \u0915\u0949\u0932 \u0911\u0921\u093f\u092f\u094b \u0915\u094b Google \u0915\u0947 Gemini API \u092a\u0930 \u0938\u094d\u091f\u094d\u0930\u0940\u092e \u0915\u0930\u0924\u093e \u0939\u0948\u0964 \u0939\u092e \u0911\u0921\u093f\u092f\u094b \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0915\u0930\u0924\u0947\u0964",
+        checkTitle: "\u092e\u0948\u0938\u0947\u091c, \u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f \u0914\u0930 \u0935\u0949\u0907\u0938 \u091c\u093e\u0901\u091a",
+        checkDesc: "SMS \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u0947\u0902, \u0935\u0949\u091f\u094d\u0938\u0910\u092a \u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f \u0932\u0917\u093e\u090f\u0902 \u092f\u093e \u0906\u0935\u093e\u091c\u093c \u0930\u093f\u0915\u0949\u0930\u094d\u0921 \u0915\u0930\u0947\u0902\u0964 \u0928\u0924\u0940\u091c\u0947 \u0938\u0902\u0935\u0947\u0926\u0928\u0936\u0940\u0932 \u0905\u0902\u0915 \u091b\u093f\u092a\u093e\u0915\u0930 \u0907\u0924\u093f\u0939\u093e\u0938 \u092e\u0947\u0902 \u0938\u0947\u0935 \u0939\u094b\u0924\u0947 \u0939\u0948\u0902\u0964",
+        goComposer: "\u092e\u0948\u0938\u0947\u091c \u091a\u0947\u0915\u0930 \u0916\u094b\u0932\u0947\u0902",
+        historyTitle: "\u0938\u0947\u0935 \u0915\u093f\u092f\u093e \u0907\u0924\u093f\u0939\u093e\u0938",
+        historyCount: (n) => `${n} \u0938\u0947\u0935`,
+        historyEmpty: "\u0905\u092d\u0940 \u0915\u094b\u0908 \u0938\u0947\u0935 \u0915\u0940 \u0917\u0908 \u091c\u093e\u0901\u091a \u0928\u0939\u0940\u0902 \u0939\u0948\u0964 \u0906\u092a \u091c\u094b \u092d\u0940 \u092e\u0948\u0938\u0947\u091c \u091c\u093e\u0902\u091a\u0947\u0902\u0917\u0947 \u092f\u093e \u0915\u0949\u0932 \u0930\u093f\u092a\u094b\u0930\u094d\u091f \u0938\u0947\u0935 \u0915\u0930\u0947\u0902\u0917\u0947, \u0935\u0939 \u092f\u0939\u093e\u0901 \u0926\u093f\u0916\u0947\u0917\u093e\u0964",
+        clearAll: "\u0938\u092c \u0939\u091f\u093e\u090f\u0902"
+      },
+      mr: {
+        navBtn: "\u0921\u0945\u0936\u092c\u094b\u0930\u094d\u0921",
+        kicker: "\u0924\u0941\u092e\u091a\u0947 \u0938\u0941\u0930\u0915\u094d\u0937\u093e \u0915\u0947\u0902\u0926\u094d\u0930",
+        welcome: "\u092a\u0941\u0928\u094d\u0939\u093e \u0938\u094d\u0935\u093e\u0917\u0924 \u0906\u0939\u0947",
+        sub: "\u0932\u093e\u0907\u0935\u094d\u0939 \u0915\u0949\u0932 \u092e\u094b\u0921 \u0938\u0941\u0930\u0942 \u0915\u0930\u093e, \u0938\u0902\u0936\u092f\u093e\u0938\u094d\u092a\u0926 \u092e\u0947\u0938\u0947\u091c \u0924\u092a\u093e\u0938\u093e, \u0915\u093f\u0902\u0935\u093e \u0938\u093e\u0920\u0935\u0932\u0947\u0932\u093e \u0907\u0924\u093f\u0939\u093e\u0938 \u092a\u0939\u093e.",
+        newCheck: "\u092e\u0947\u0938\u0947\u091c \u0924\u092a\u093e\u0938\u093e",
+        callTitle: "\u0915\u0949\u0932 \u092e\u094b\u0921",
+        callDesc: "\u0938\u0902\u0936\u092f\u093e\u0938\u094d\u092a\u0926 \u0915\u0949\u0932 \u0938\u094d\u092a\u0940\u0915\u0930\u0935\u0930 \u0920\u0947\u0935\u093e. \u0915\u0949\u0932 \u092e\u094b\u0921 \u0932\u093e\u0907\u0935\u094d\u0939 \u0910\u0915\u0942\u0928 OTP \u0915\u093f\u0902\u0935\u093e \u092a\u0948\u0938\u0947 \u0926\u0947\u0923\u094d\u092f\u093e\u092a\u0942\u0930\u094d\u0935\u0940 \u0938\u093e\u0935\u0927 \u0915\u0930\u0924\u094b.",
+        callOpen: "\u0915\u0949\u0932 \u092e\u094b\u0921 \u0909\u0918\u0921\u093e",
+        callQuota: (u, l) => `\u0906\u091c ${u} / ${l} \u00b7 \u0915\u092e\u093e\u0932 5 \u092e\u093f\u0928\u093f\u091f\u0947`,
+        callPrivacy: "\u0915\u0949\u0932 \u092e\u094b\u0921 \u0924\u092a\u093e\u0938\u0923\u0940\u0938\u093e\u0920\u0940 \u0915\u0949\u0932\u091a\u093e \u0911\u0921\u093f\u0913 Google \u091a\u094d\u092f\u093e Gemini API \u0935\u0930 \u0938\u094d\u091f\u094d\u0930\u0940\u092e \u0915\u0930\u0924\u094b. \u0906\u092e\u094d\u0939\u0940 \u0911\u0921\u093f\u0913 \u0938\u093e\u0920\u0935\u0924 \u0928\u093e\u0939\u0940.",
+        checkTitle: "\u092e\u0947\u0938\u0947\u091c, \u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f \u0906\u0923\u093f \u0935\u094d\u0939\u0949\u0907\u0938 \u0924\u092a\u093e\u0938\u0923\u0940",
+        checkDesc: "SMS \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u093e, \u0935\u094d\u0939\u0949\u091f\u094d\u0938\u0905\u0945\u092a \u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f \u091c\u094b\u0921\u093e \u0915\u093f\u0902\u0935\u093e \u0906\u0935\u093e\u091c \u0930\u0947\u0915\u0949\u0930\u094d\u0921 \u0915\u0930\u093e. \u0938\u0902\u0935\u0947\u0926\u0928\u0936\u0940\u0932 \u0905\u0902\u0915 \u0932\u092a\u0935\u0942\u0928 \u0928\u093f\u0915\u093e\u0932 \u0907\u0924\u093f\u0939\u093e\u0938\u093e\u0924 \u0938\u0947\u0935\u094d\u0939 \u0939\u094b\u0924\u093e\u0924.",
+        goComposer: "\u092e\u0947\u0938\u0947\u091c \u091a\u0947\u0915\u0930 \u0909\u0918\u0921\u093e",
+        historyTitle: "\u0938\u093e\u0920\u0935\u0932\u0947\u0932\u093e \u0907\u0924\u093f\u0939\u093e\u0938",
+        historyCount: (n) => `${n} \u0938\u093e\u0920\u0935\u0932\u0947`,
+        historyEmpty: "\u0905\u091c\u0942\u0928 \u0915\u094b\u0923\u0924\u0940\u0939\u0940 \u0924\u092a\u093e\u0938\u0923\u0940 \u0938\u093e\u0920\u0935\u0932\u0947\u0932\u0940 \u0928\u093e\u0939\u0940. \u0924\u0941\u092e\u094d\u0939\u0940 \u0924\u092a\u093e\u0938\u0932\u0947\u0932\u0947 \u092e\u0947\u0938\u0947\u091c \u0915\u093f\u0902\u0935\u093e \u0938\u0947\u0935\u094d\u0939 \u0915\u0947\u0932\u0947\u0932\u0947 \u0915\u0949\u0932 \u0905\u0939\u0935\u093e\u0932 \u0907\u0925\u0947 \u0926\u093f\u0938\u0924\u0940\u0932.",
+        clearAll: "\u0938\u0930\u094d\u0935 \u0939\u091f\u0935\u093e"
+      }
+    };
+
+    const dashboardView = document.getElementById("dashboard-view");
+    const dashHistoryList = document.getElementById("dash-history-list");
+    const btnDashClearHistory = document.getElementById("btn-dash-clear-history");
+    let dashLastQuota = { used_today: 0, limit: 5 };
+    let dashLastCount = 0;
+
+    function getDashT() {
+      return DASH_I18N[currentLanguage] || DASH_I18N.en;
+    }
+
+    function syncDashboardLanguage() {
+      const dt = getDashT();
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      const firstName = currentUser && currentUser.name ? currentUser.name.trim().split(/\s+/)[0] : "";
+      setTxt("lbl-dashboard-btn", dt.navBtn);
+      setTxt("lbl-dash-kicker", dt.kicker);
+      setTxt("lbl-dash-greeting", firstName ? `${dt.welcome}, ${firstName}` : dt.welcome);
+      setTxt("lbl-dash-sub", dt.sub);
+      setTxt("lbl-dash-new-check", dt.newCheck);
+      setTxt("lbl-dash-call-title", dt.callTitle);
+      setTxt("lbl-dash-call-desc", dt.callDesc);
+      setTxt("lbl-dash-open-call", dt.callOpen);
+      setTxt("lbl-dash-call-quota", dt.callQuota(dashLastQuota.used_today, dashLastQuota.limit));
+      setTxt("lbl-dash-call-privacy", dt.callPrivacy);
+      setTxt("lbl-dash-check-title", dt.checkTitle);
+      setTxt("lbl-dash-check-desc", dt.checkDesc);
+      setTxt("lbl-dash-go-composer", dt.goComposer);
+      setTxt("lbl-dash-history-title", dt.historyTitle);
+      setTxt("lbl-dash-history-count", dt.historyCount(dashLastCount));
+      setTxt("btn-dash-clear-history", dt.clearAll);
+    }
+
+    function openDashboardView() {
+      if (!currentUser || !dashboardView) return;
+      stopReadAloud();
+      closeRecoveryOverlay();
+      closeReportHelper();
+      homeView.classList.add("hidden");
+      reportView.classList.remove("active");
+      stickyBar.classList.remove("active");
+      document.body.classList.remove("has-sticky-bar");
+      if (callModeView) callModeView.classList.remove("active");
+      dashboardView.classList.add("active");
+      syncDashboardLanguage();
+      updateCallModeUI();
+      loadDashboardData();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showComposerFromDashboard() {
+      if (dashboardView) dashboardView.classList.remove("active");
+      reportView.classList.remove("active");
+      if (callModeView) callModeView.classList.remove("active");
+      homeView.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      setTimeout(() => {
+        if (messageInput) messageInput.focus();
+      }, 150);
+    }
+
+    async function loadDashboardData() {
+      if (!currentUser || !dashHistoryList) return;
+      try {
+        const res = await fetch("/api/history", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (typeof data.call_mode_enabled === "boolean") {
+          callModeEnabled = data.call_mode_enabled;
+          updateCallModeUI();
+        }
+        if (data.call_quota) {
+          dashLastQuota = data.call_quota;
+        }
+        const scans = data.scans || [];
+        dashLastCount = scans.length;
+        syncDashboardLanguage();
+
+        dashHistoryList.textContent = "";
+        if (!scans.length) {
+          if (btnDashClearHistory) btnDashClearHistory.style.display = "none";
+          const empty = document.createElement("div");
+          empty.className = "dash-history-empty";
+          empty.textContent = getDashT().historyEmpty;
+          dashHistoryList.appendChild(empty);
+          return;
+        }
+
+        if (btnDashClearHistory) btnDashClearHistory.style.display = "";
+        const dict = I18N[currentLanguage] || I18N.en;
+
+        scans.forEach(scan => {
+          const item = document.createElement("div");
+          item.className = "history-item";
+
+          const topRow = document.createElement("div");
+          topRow.className = "history-item-top";
+
+          const badges = document.createElement("div");
+          badges.className = "history-badges";
+
+          const verdictPill = document.createElement("span");
+          verdictPill.className = `history-verdict ${scan.verdict || "SUSPICIOUS"}`;
+          verdictPill.textContent = ((dict.verdicts && dict.verdicts[scan.verdict]) || scan.verdict || "") + ` \u00b7 ${scan.risk_score}`;
+          badges.appendChild(verdictPill);
+
+          const typeBadge = document.createElement("span");
+          typeBadge.className = `dash-input-badge ${scan.input_type === "call" ? "call" : ""}`;
+          typeBadge.textContent = (scan.input_type || "text").toUpperCase();
+          badges.appendChild(typeBadge);
+
+          const scamTag = document.createElement("span");
+          scamTag.className = "history-scam-type";
+          scamTag.textContent = (dict.scamTypes && dict.scamTypes[scan.scam_type]) || scan.scam_type || "";
+          badges.appendChild(scamTag);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-history-del";
+          delBtn.textContent = "\u00d7";
+          delBtn.title = "Delete";
+          delBtn.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            try {
+              const delRes = await fetch(`/api/history/${scan.id}`, { method: "DELETE" });
+              if (delRes.ok) loadDashboardData();
+            } catch {}
+          });
+
+          topRow.appendChild(badges);
+          topRow.appendChild(delBtn);
+
+          const previewDiv = document.createElement("div");
+          previewDiv.className = "history-preview";
+          previewDiv.textContent = scan.message_preview || "";
+
+          const metaDiv = document.createElement("div");
+          metaDiv.className = "history-meta";
+          metaDiv.textContent = formatRelativeDate(scan.created_at) + (scan.sender ? ` \u00b7 ${scan.sender}` : "");
+
+          item.appendChild(topRow);
+          item.appendChild(previewDiv);
+          item.appendChild(metaDiv);
+
+          item.addEventListener("click", async () => {
+            try {
+              const detailRes = await fetch(`/api/history/${scan.id}`);
+              if (!detailRes.ok) return;
+              const detailData = await detailRes.json();
+              const result = detailData.scan && detailData.scan.result;
+              if (!result) return;
+              result.scan_id = scan.id;
+              showReport(result);
+              if (result.language && result.language !== currentLanguage) {
+                translateActiveReport(currentLanguage);
+              }
+            } catch {}
+          });
+
+          dashHistoryList.appendChild(item);
+        });
+      } catch {}
+    }
+
+    const btnOpenDashboard = document.getElementById("btn-open-dashboard");
+    const btnDashNewCheck = document.getElementById("btn-dash-new-check");
+    const btnDashGoComposer = document.getElementById("btn-dash-go-composer");
+    const btnDashOpenCall = document.getElementById("btn-dash-open-call");
+
+    if (btnOpenDashboard) btnOpenDashboard.addEventListener("click", openDashboardView);
+    if (btnDashNewCheck) btnDashNewCheck.addEventListener("click", showComposerFromDashboard);
+    if (btnDashGoComposer) btnDashGoComposer.addEventListener("click", showComposerFromDashboard);
+    if (btnDashOpenCall) btnDashOpenCall.addEventListener("click", openCallModeScreen);
+    if (btnDashClearHistory) {
+      btnDashClearHistory.addEventListener("click", async () => {
+        try {
+          const res = await fetch("/api/history", { method: "DELETE" });
+          if (res.ok) loadDashboardData();
+        } catch {}
+      });
+    }
+
+    function detectBrowserLanguage() {
+      const langs = (navigator.languages && navigator.languages.length)
+        ? navigator.languages
+        : [navigator.language || "en"];
+      for (const raw of langs) {
+        const code = String(raw || "").toLowerCase();
+        if (code.startsWith("hi")) return "hi";
+        if (code.startsWith("mr")) return "mr";
+      }
+      return "en";
+    }
+
+    function initScrollReveals() {
+      const targets = document.querySelectorAll(".how-step, .spot-stage, .why-intro-grid, .inside-item, .cta-section");
+      if (!targets.length) return;
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced || !("IntersectionObserver" in window)) {
+        targets.forEach(el => el.classList.add("is-revealed"));
+        return;
+      }
+      targets.forEach(el => el.classList.add("reveal-on-scroll"));
+      const io = new IntersectionObserver((entries) => {
+        let batch = 0;
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          io.unobserve(el);
+          el.style.transitionDelay = `${Math.min(batch * 70, 240)}ms`;
+          batch++;
+          requestAnimationFrame(() => el.classList.add("is-revealed"));
+        });
+      }, { threshold: 0.14 });
+      targets.forEach(el => io.observe(el));
+    }
+
+    setLanguage(detectBrowserLanguage());
     checkAuthSession();
+    fetchCallModeConfig();
     initSplash();
     initStoryboardDraw();
+    initScrollReveals();
   </script>
 </body>
 </html>

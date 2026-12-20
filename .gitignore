@@ -2,6 +2,7 @@
 .env
 
 # SQLite database
+scam_radar.db
 *.db
 *.db-wal
 *.db-shm
