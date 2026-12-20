@@ -5,6 +5,7 @@ import copy
 import json
 import time
 import wave
+import base64
 import hashlib
 import logging
 import sqlite3
@@ -16,7 +17,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional, List, Dict, Any, Literal
 from pydantic import BaseModel, Field, ValidationError
 
-from fastapi import FastAPI, File, UploadFile, Form, HTTPException, Request, Response
+from fastapi import FastAPI, File, UploadFile, Form, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
@@ -140,6 +141,70 @@ DEFAULT_LIVE_MODEL = (
     or os.environ.get("GEMINI_LIVE_MODEL")
     or "gemini-2.5-flash-native-audio-preview-12-2025"
 )
+DEFAULT_VERTEX_LIVE_MODEL = "gemini-live-2.5-flash-native-audio"
+
+
+def get_vertex_live_model() -> str:
+    env_model = (os.environ.get("LIVE_MODEL") or os.environ.get("GEMINI_LIVE_MODEL") or "").strip()
+    return env_model or DEFAULT_VERTEX_LIVE_MODEL
+
+
+def get_vertex_live_location() -> str:
+    explicit = (os.environ.get("VERTEX_LIVE_LOCATION") or os.environ.get("GOOGLE_CLOUD_LIVE_LOCATION") or "").strip()
+    if explicit:
+        return explicit
+    loc = (os.environ.get("GOOGLE_CLOUD_LOCATION") or "").strip()
+    # Vertex Live API requires a regional endpoint (default us-central1), not "global"
+    if loc and loc.lower() != "global":
+        return loc
+    return "us-central1"
+
+
+def get_vertex_live_client() -> genai.Client:
+    project = os.environ.get("GOOGLE_CLOUD_PROJECT", "").strip()
+    if not project:
+        raise RuntimeError("GOOGLE_CLOUD_PROJECT is not configured on the server.")
+    return genai.Client(vertexai=True, project=project, location=get_vertex_live_location())
+
+
+def validate_ws_origin(websocket: WebSocket) -> bool:
+    """Validate Origin header on WebSocket upgrade before accepting."""
+    origin = (websocket.headers.get("origin") or "").strip()
+    if not origin:
+        return False
+    parsed_origin = urllib.parse.urlparse(origin)
+    if parsed_origin.scheme not in ("http", "https") or not parsed_origin.netloc:
+        return False
+    normalized_origin = f"{parsed_origin.scheme}://{parsed_origin.netloc}".lower()
+
+    allowed_env = [o.strip().rstrip("/").lower() for o in os.environ.get("ALLOWED_ORIGINS", "").split(",") if o.strip()]
+    if allowed_env and normalized_origin in allowed_env:
+        return True
+
+    fwd_proto = (websocket.headers.get("x-forwarded-proto") or "").split(",")[0].strip().lower()
+    req_scheme = fwd_proto if fwd_proto in ("http", "https") else ("https" if websocket.url.scheme == "wss" else "http")
+    req_host = (
+        websocket.headers.get("x-forwarded-host")
+        or websocket.headers.get("host")
+        or websocket.url.netloc
+        or ""
+    ).split(",")[0].strip().lower()
+    return normalized_origin == f"{req_scheme}://{req_host}"
+
+
+def check_ws_rate_limit(websocket: WebSocket, bucket_prefix: str = "call_ws", limit: int = RATE_LIMIT_REQUESTS) -> bool:
+    xff = (websocket.headers.get("x-forwarded-for") or "").strip()
+    ip = xff.split(",")[0].strip() if xff else (websocket.client.host if websocket.client else "unknown")
+    key = f"{bucket_prefix}:{ip}"
+    now = time.monotonic()
+    q = _rate_limit_buckets[key]
+    cutoff = now - RATE_LIMIT_WINDOW_SECONDS
+    while q and q[0] < cutoff:
+        q.popleft()
+    if len(q) >= limit:
+        return False
+    q.append(now)
+    return True
 
 logger = logging.getLogger("scam_radar")
 if not logger.handlers:
@@ -1361,11 +1426,13 @@ def health_check(response: Response):
         "vertex_enabled": vertex_on,
         "vertex_project_configured": project_set,
         "vertex_location": location,
+        "vertex_live_location": get_vertex_live_location(),
         "api_key_configured": api_key_set,
         "model": models[0],
         "models": models,
         "region": "asia-south1",
         "call_mode_enabled": is_call_mode_enabled(),
+        "call_mode_transport": "vertex_ws" if vertex_on else "live_token",
     }
 
 
@@ -1406,12 +1473,13 @@ def build_call_mode_system_instruction(language: str) -> str:
 @app.post("/api/live-token")
 async def create_live_token(req: LiveTokenRequest, request: Request):
     """
-    Mint a short-lived ephemeral token locked to the Gemini Live model and system instruction.
-    Strictly requires CALL_MODE_ENABLED=true, valid Origin header, valid session cookie (401 without),
-    per-IP rate limit, and per-user daily/active session limits.
+    Fallback Developer API ephemeral token endpoint (only used when USE_VERTEX is not true).
+    When USE_VERTEX=true, Call mode uses the server WebSocket proxy /api/call/ws with ADC.
     """
     if not is_call_mode_enabled():
         raise HTTPException(status_code=404, detail="Call mode is not enabled.")
+    if is_vertex_enabled():
+        raise HTTPException(status_code=400, detail="Use /api/call/ws when Vertex AI is enabled.")
 
     validate_request_origin(request)
     user = require_user(request)
@@ -1505,6 +1573,229 @@ async def end_live_session(req: EndLiveSessionRequest, request: Request):
     user = require_user(request)
     db.end_call_session(user["id"], req.session_id)
     return {"ok": True}
+
+
+def _serialize_live_server_message(msg: Any) -> Optional[Dict[str, Any]]:
+    """Convert google-genai LiveServerMessage into browser-ready JSON (24 kHz PCM + transcripts)."""
+    sc = getattr(msg, "server_content", None)
+    if not sc:
+        return None
+
+    out_sc: Dict[str, Any] = {}
+    if getattr(sc, "interrupted", False):
+        out_sc["interrupted"] = True
+    if getattr(sc, "turn_complete", False):
+        out_sc["turnComplete"] = True
+
+    in_tr = getattr(sc, "input_transcription", None)
+    if in_tr and getattr(in_tr, "text", None):
+        out_sc["inputTranscription"] = {"text": in_tr.text}
+
+    out_tr = getattr(sc, "output_transcription", None)
+    if out_tr and getattr(out_tr, "text", None):
+        out_sc["outputTranscription"] = {"text": out_tr.text}
+
+    model_turn = getattr(sc, "model_turn", None)
+    if model_turn and getattr(model_turn, "parts", None):
+        parts_out: List[Dict[str, Any]] = []
+        for part in model_turn.parts:
+            inline = getattr(part, "inline_data", None)
+            if inline and getattr(inline, "data", None):
+                raw_data = inline.data
+                b64_str = (
+                    base64.b64encode(raw_data).decode("ascii")
+                    if isinstance(raw_data, (bytes, bytearray))
+                    else str(raw_data)
+                )
+                parts_out.append({
+                    "inlineData": {
+                        "mimeType": getattr(inline, "mime_type", None) or "audio/pcm;rate=24000",
+                        "data": b64_str,
+                    }
+                })
+            text_val = getattr(part, "text", None)
+            if text_val:
+                parts_out.append({"text": text_val})
+        if parts_out:
+            out_sc["modelTurn"] = {"parts": parts_out}
+
+    if not out_sc:
+        return None
+    return {"serverContent": out_sc}
+
+
+@app.websocket("/api/call/ws")
+async def call_mode_vertex_ws(websocket: WebSocket):
+    """
+    Vertex AI Call mode WebSocket proxy (uses Application Default Credentials; browser never sees a key or token).
+    Validates Origin, session cookie, per-IP rate limit, and per-user quotas (5/day, 5 min max, 1 active).
+    Never stores or logs audio or transcripts.
+    """
+    if not is_call_mode_enabled() or not is_vertex_enabled():
+        await websocket.close(code=1008)
+        return
+
+    if not validate_ws_origin(websocket):
+        await websocket.close(code=1008)
+        return
+
+    raw_token = websocket.cookies.get(SESSION_COOKIE_NAME)
+    user = db.get_user_by_session_token(raw_token)
+    if not user:
+        await websocket.close(code=1008)
+        return
+
+    if not check_ws_rate_limit(websocket, bucket_prefix="call_ws", limit=RATE_LIMIT_REQUESTS):
+        await websocket.close(code=1008)
+        return
+
+    quota = db.start_call_session(user["id"])
+    if quota.get("error") == "active_session":
+        await websocket.accept()
+        await websocket.send_json({
+            "type": "error",
+            "code": 409,
+            "detail": "You already have an active Call mode session. End it before starting a new one.",
+        })
+        await websocket.close(code=4009)
+        return
+
+    if quota.get("error") == "daily_limit":
+        await websocket.accept()
+        await websocket.send_json({
+            "type": "error",
+            "code": 429,
+            "detail": f"You have used all {db.CALL_MAX_SESSIONS_PER_DAY} Call mode sessions for today. Please try again tomorrow.",
+        })
+        await websocket.close(code=4029)
+        return
+
+    session_id = quota["session_id"]
+    language = normalize_language(websocket.query_params.get("lang", "en"))
+    live_model = get_vertex_live_model()
+    t0 = time.monotonic()
+    ws_status = "200"
+
+    await websocket.accept()
+
+    try:
+        live_client = get_vertex_live_client()
+        live_config = types.LiveConnectConfig(
+            response_modalities=["AUDIO"],
+            temperature=0.2,
+            system_instruction=types.Content(
+                parts=[types.Part(text=build_call_mode_system_instruction(language))]
+            ),
+            input_audio_transcription=types.AudioTranscriptionConfig(),
+            output_audio_transcription=types.AudioTranscriptionConfig(),
+            realtime_input_config=types.RealtimeInputConfig(
+                automatic_activity_detection=types.AutomaticActivityDetection(
+                    start_of_speech_sensitivity=types.StartSensitivity.START_SENSITIVITY_HIGH,
+                    end_of_speech_sensitivity=types.EndSensitivity.END_SENSITIVITY_HIGH,
+                    prefix_padding_ms=100,
+                    silence_duration_ms=350,
+                )
+            ),
+        )
+
+        async with live_client.aio.live.connect(model=live_model, config=live_config) as live_session:
+            await websocket.send_json({
+                "setupComplete": True,
+                "session_id": session_id,
+                "max_duration_seconds": db.CALL_MAX_DURATION_SECONDS,
+                "sessions_used_today": quota["used_today"],
+                "sessions_limit": quota["limit"],
+            })
+
+            stop_event = asyncio.Event()
+
+            async def browser_to_vertex() -> None:
+                try:
+                    while not stop_event.is_set():
+                        frame = await websocket.receive()
+                        if frame.get("type") == "websocket.disconnect":
+                            break
+                        pcm_bytes: Optional[bytes] = None
+                        if frame.get("bytes"):
+                            pcm_bytes = frame["bytes"]
+                        elif frame.get("text"):
+                            try:
+                                payload = json.loads(frame["text"])
+                            except Exception:
+                                continue
+                            if payload.get("type") == "end":
+                                break
+                            rt = payload.get("realtimeInput") or {}
+                            audio_obj = rt.get("audio")
+                            if isinstance(audio_obj, dict) and audio_obj.get("data"):
+                                try:
+                                    pcm_bytes = base64.b64decode(audio_obj["data"])
+                                except Exception:
+                                    continue
+                        if pcm_bytes:
+                            await live_session.send_realtime_input(
+                                audio=types.Blob(data=pcm_bytes, mime_type="audio/pcm;rate=16000")
+                            )
+                except WebSocketDisconnect:
+                    pass
+                finally:
+                    stop_event.set()
+
+            async def vertex_to_browser() -> None:
+                try:
+                    async for server_msg in live_session.receive():
+                        if stop_event.is_set():
+                            break
+                        serialized = _serialize_live_server_message(server_msg)
+                        if serialized:
+                            await websocket.send_json(serialized)
+                except WebSocketDisconnect:
+                    pass
+                finally:
+                    stop_event.set()
+
+            t_in = asyncio.create_task(browser_to_vertex())
+            t_out = asyncio.create_task(vertex_to_browser())
+            try:
+                done, pending = await asyncio.wait(
+                    {t_in, t_out},
+                    timeout=db.CALL_MAX_DURATION_SECONDS,
+                    return_when=asyncio.FIRST_COMPLETED,
+                )
+                stop_event.set()
+                if not done:
+                    # 5-minute session cap reached
+                    try:
+                        await websocket.send_json({"type": "timeout", "detail": "5-minute limit reached."})
+                    except Exception:
+                        pass
+                for task in pending:
+                    task.cancel()
+                await asyncio.gather(*pending, return_exceptions=True)
+            finally:
+                for task in (t_in, t_out):
+                    if not task.done():
+                        task.cancel()
+    except WebSocketDisconnect:
+        ws_status = "client_closed"
+    except Exception as exc:
+        ws_status = _extract_error_status_code(exc)
+        try:
+            await websocket.send_json({
+                "type": "error",
+                "code": 502,
+                "detail": "Could not connect to Call mode right now. Please try again in a moment.",
+            })
+        except Exception:
+            pass
+    finally:
+        db.end_call_session(user["id"], session_id)
+        dur_ms = int((time.monotonic() - t0) * 1000)
+        logger.info("step=CALL_WS model=%s status=%s duration_ms=%d", live_model, ws_status, dur_ms)
+        try:
+            await websocket.close(code=1000)
+        except Exception:
+            pass
 
 
 @app.post("/api/call/analyze")

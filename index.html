@@ -8436,6 +8436,7 @@
 
     /* --- CALL MODE (SIGNED-IN ONLY, FEATURE-FLAGGED, GEMINI LIVE API) --- */
     let callModeEnabled = false;
+    let callModeTransport = "live_token"; // "vertex_ws" when USE_VERTEX=true, else "live_token"
     let postAuthOpenCallMode = false;
 
     const CALL_I18N = {
@@ -8829,41 +8830,64 @@
       btnCallStart.disabled = true;
       document.getElementById("lbl-call-status").textContent = ct.statusConnecting;
 
-      // 1 & 2. Capture mic and mint ephemeral token in parallel for faster startup
-      const micPromise = navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
-      });
-      const tokenPromise = fetch("/api/live-token", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ language: currentLanguage })
-      }).then(async res => {
-        const d = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(d.detail || ct.errConn);
-        return d;
-      });
+      const isVertexWs = callModeTransport === "vertex_ws";
+      let tokenData = null;
 
-      const [micRes, tokenRes] = await Promise.allSettled([micPromise, tokenPromise]);
-      if (micRes.status === "rejected") {
-        // Release server quota if token succeeded while mic failed
-        if (tokenRes.status === "fulfilled" && tokenRes.value && tokenRes.value.session_id) {
-          callSessionId = tokenRes.value.session_id;
-          teardownCallMediaAndSocket(true);
-        } else {
+      if (isVertexWs) {
+        // Vertex AI server WebSocket proxy path (no API key or ephemeral token ever sent to browser)
+        try {
+          callMicStream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
+          });
+        } catch {
           btnCallStart.disabled = false;
           document.getElementById("lbl-call-status").textContent = ct.statusReady;
+          showCallError(ct.errMic);
+          return;
         }
-        showCallError(ct.errMic);
-        return;
-      }
-      callMicStream = micRes.value;
+        const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
+        tokenData = {
+          ws_url: `${wsProto}//${window.location.host}/api/call/ws?lang=${encodeURIComponent(currentLanguage)}`,
+          session_id: null,
+          max_duration_seconds: 300,
+          model: null
+        };
+      } else {
+        // Fallback Developer API ephemeral token path (only when USE_VERTEX is not true)
+        const micPromise = navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
+        });
+        const tokenPromise = fetch("/api/live-token", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ language: currentLanguage })
+        }).then(async res => {
+          const d = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(d.detail || ct.errConn);
+          return d;
+        });
 
-      if (tokenRes.status === "rejected") {
-        teardownCallMediaAndSocket(false);
-        showCallError((tokenRes.reason && tokenRes.reason.message) || ct.errConn);
-        return;
+        const [micRes, tokenRes] = await Promise.allSettled([micPromise, tokenPromise]);
+        if (micRes.status === "rejected") {
+          if (tokenRes.status === "fulfilled" && tokenRes.value && tokenRes.value.session_id) {
+            callSessionId = tokenRes.value.session_id;
+            teardownCallMediaAndSocket(true);
+          } else {
+            btnCallStart.disabled = false;
+            document.getElementById("lbl-call-status").textContent = ct.statusReady;
+          }
+          showCallError(ct.errMic);
+          return;
+        }
+        callMicStream = micRes.value;
+
+        if (tokenRes.status === "rejected") {
+          teardownCallMediaAndSocket(false);
+          showCallError((tokenRes.reason && tokenRes.reason.message) || ct.errConn);
+          return;
+        }
+        tokenData = tokenRes.value;
       }
-      const tokenData = tokenRes.value;
 
       callSessionId = tokenData.session_id;
       callMaxSec = tokenData.max_duration_seconds || 300;
@@ -8977,7 +9001,9 @@
 
       callWs.onopen = () => {
         callActive = true;
-        callWs.send(JSON.stringify({ setup: { model: tokenData.model } }));
+        if (!isVertexWs && tokenData.model) {
+          callWs.send(JSON.stringify({ setup: { model: tokenData.model } }));
+        }
         document.getElementById("lbl-call-status").textContent = ct.statusConnecting;
         btnCallStart.style.display = "none";
         btnCallMute.style.display = "";
@@ -9041,8 +9067,26 @@
 
           const msg = JSON.parse(rawText);
 
+          if (msg.type === "error") {
+            teardownCallMediaAndSocket(false);
+            showCallError(msg.detail || getCallT().errConn);
+            return;
+          }
+
+          if (msg.type === "timeout") {
+            showToast(getCallT().autoEndToast);
+            flushCallerTurn();
+            endCallAndAnalyze();
+            return;
+          }
+
           // Flush buffered opening speech & flip to Listening the instant setupComplete arrives
           if (msg.setupComplete) {
+            if (msg.session_id) callSessionId = msg.session_id;
+            if (msg.max_duration_seconds) {
+              callMaxSec = msg.max_duration_seconds;
+              callTimerEl.textContent = `${formatCallTime(callElapsedSec)} / ${formatCallTime(callMaxSec)}`;
+            }
             callSetupReady = true;
             callStatusDot.classList.add("listening");
             const wfOn = document.getElementById("call-waveform");
@@ -9194,6 +9238,7 @@
         if (!res.ok) return callModeEnabled;
         const data = await res.json();
         callModeEnabled = Boolean(data && data.call_mode_enabled);
+        callModeTransport = (data && data.call_mode_transport) || (data && data.vertex_enabled ? "vertex_ws" : "live_token");
         syncCallModeLanguage();
         return callModeEnabled;
       } catch {
