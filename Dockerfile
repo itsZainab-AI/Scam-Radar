@@ -14,6 +14,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy application files
 COPY main.py db.py index.html ./
+COPY assets ./assets
 
 # Expose port (Cloud Run sets $PORT at runtime)
 EXPOSE 8080

@@ -5,9 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Scam Radar</title>
   <meta name="description" content="Got a strange message? Check if an SMS, WhatsApp forward, UPI request, or voice note is a scam." />
+  <link rel="icon" type="image/svg+xml" href="/assets/A_symbol.svg" />
+  <link rel="apple-touch-icon" sizes="1024x1024" href="/assets/A_app_icon_1024.png" />
+  <meta property="og:title" content="Scam Radar" />
+  <meta property="og:description" content="Check before you click. Spot SMS, WhatsApp, UPI, and voice scams in English, Hindi, and Marathi." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="/assets/og-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="/assets/og-preview.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600&family=Montserrat:wght@300;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,800&family=Montserrat:wght@300;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #F6F1EA;
@@ -28,8 +38,9 @@
       --v-suspicious: #B45309;
       --v-safe: #15803D;
 
+      --font-display: 'Fraunces', 'Noto Sans Devanagari', Georgia, serif;
       --font-head: 'Montserrat', 'Noto Sans Devanagari', sans-serif;
-      --font-body: 'Inter', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Plus Jakarta Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-hand: 'Caveat', 'Noto Sans Devanagari', cursive;
 
       --shadow-composer: 0 8px 28px rgba(20, 20, 20, 0.06), 0 1px 3px rgba(20, 20, 20, 0.04);
@@ -174,6 +185,25 @@
       display: inline-block;
     }
 
+    .wordmark-lockup {
+      height: 28px;
+      width: auto;
+      display: block;
+    }
+
+    .about-lockup {
+      height: 26px;
+      width: auto;
+      display: block;
+      margin-bottom: 14px;
+    }
+
+    .footer-lockup {
+      height: 24px;
+      width: auto;
+      display: block;
+    }
+
     .lang-pills {
       display: flex;
       align-items: center;
@@ -241,11 +271,12 @@
 
     /* --- HEADLINE --- */
     .headline {
-      font-family: var(--font-head);
-      font-weight: 800;
-      font-size: 2rem;
-      line-height: 1.12;
-      letter-spacing: -0.035em;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-variation-settings: "SOFT" 50, "WONK" 1;
+      font-size: 2.15rem;
+      line-height: 1.14;
+      letter-spacing: -0.025em;
       color: var(--ink);
       margin-bottom: 22px;
       max-width: 18ch;
@@ -254,7 +285,7 @@
 
     @media (min-width: 1200px) {
       .headline {
-        font-size: 2.85rem;
+        font-size: 3.05rem;
         margin-bottom: 28px;
       }
     }
@@ -1464,6 +1495,22 @@
       font-weight: 500;
     }
 
+    .footer-hand-underline {
+      position: relative;
+      display: inline-block;
+    }
+
+    .footer-hand-underline svg {
+      position: absolute;
+      left: -2px;
+      right: -2px;
+      bottom: -4px;
+      width: calc(100% + 4px);
+      height: 7px;
+      overflow: visible;
+      pointer-events: none;
+    }
+
     .footer-privacy {
       color: var(--ink-faint);
       font-size: 0.78rem;
@@ -1495,11 +1542,12 @@
     }
 
     .section-heading {
-      font-family: var(--font-head);
-      font-weight: 800;
-      font-size: 1.65rem;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-variation-settings: "SOFT" 50, "WONK" 1;
+      font-size: 1.75rem;
       line-height: 1.18;
-      letter-spacing: -0.03em;
+      letter-spacing: -0.02em;
       color: var(--ink);
       margin-bottom: 28px;
       text-wrap: balance;
@@ -1507,7 +1555,7 @@
 
     @media (min-width: 960px) {
       .section-heading {
-        font-size: 2.05rem;
+        font-size: 2.2rem;
         margin-bottom: 36px;
       }
     }
@@ -1541,6 +1589,32 @@
       letter-spacing: -0.04em;
       color: var(--accent);
       margin-bottom: 12px;
+    }
+
+    .how-sketch {
+      width: 56px;
+      height: 56px;
+      display: block;
+      margin-bottom: 12px;
+      transform-origin: center center;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .how-step:hover .how-sketch {
+        animation: sketchWiggle 0.48s ease-in-out;
+      }
+    }
+
+    @keyframes sketchWiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-4deg) translateY(-1px); }
+      65% { transform: rotate(3.5deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .how-step:hover .how-sketch {
+        animation: none;
+      }
     }
 
     .how-title {
@@ -1580,34 +1654,395 @@
       }
     }
 
-    /* 2. Why we built this — two columns */
-    .why-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 36px;
+    /* 2. How to spot a scam message — taped SMS bubble + 3 Caveat margin notes */
+    .spot-stage {
+      display: flex;
+      flex-direction: column;
       align-items: center;
+      gap: 22px;
+      margin-top: 8px;
+    }
+
+    .spot-bubble-wrap {
+      position: relative;
+      width: min(100%, 356px);
+      padding-top: 14px;
+    }
+
+    .spot-tape {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%) rotate(-3deg);
+      width: 78px;
+      height: 24px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .spot-sms-bubble {
+      background: #EFE6DA;
+      border: 2px solid var(--ink);
+      border-radius: 18px 20px 18px 6px;
+      padding: 18px 18px 16px;
+      transform: rotate(-1.5deg);
+      text-align: left;
+    }
+
+    .spot-sms-sender {
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .spot-sms-body {
+      font-family: var(--font-body);
+      font-size: 0.94rem;
+      line-height: 1.65;
+      color: var(--ink);
+    }
+
+    .spot-mark {
+      position: relative;
+      display: inline-block;
+      font-weight: 600;
+      color: var(--ink);
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 1px;
+    }
+
+    .spot-mark-otp {
+      display: inline-block;
+      font-weight: 600;
+      padding: 0 5px;
+      border: 2px solid var(--accent);
+      border-radius: 48% 52% 46% 54% / 55% 45% 55% 45%;
+    }
+
+    .spot-notes-col {
+      width: 100%;
+      max-width: 356px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .spot-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: var(--accent);
+      font-family: var(--font-hand);
+      font-size: 1.38rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .spot-note-1 { transform: rotate(-1.2deg); }
+    .spot-note-2 { transform: rotate(1deg); }
+    .spot-note-3 { transform: rotate(-0.8deg); }
+
+    html[lang="hi"] .spot-note,
+    html[lang="mr"] .spot-note {
+      font-family: var(--font-body);
+      font-size: 0.94rem;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .spot-arrow-mobile {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .spot-arrow-desktop {
+      display: none;
     }
 
     @media (min-width: 960px) {
-      .why-grid {
-        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-        gap: 64px;
+      .spot-stage {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 370px minmax(0, 1fr);
+        align-items: center;
+        gap: 20px;
+        min-height: 270px;
+        padding: 18px 0;
       }
+      .spot-bubble-wrap {
+        grid-column: 2;
+        grid-row: 1;
+        margin: 0 auto;
+        width: 360px;
+      }
+      .spot-notes-col {
+        display: contents;
+      }
+      .spot-arrow-mobile {
+        display: none;
+      }
+      .spot-arrow-desktop {
+        display: block;
+        flex-shrink: 0;
+      }
+      .spot-note {
+        position: relative;
+        max-width: 260px;
+      }
+      .spot-note-1 {
+        grid-column: 1;
+        grid-row: 1;
+        align-self: start;
+        justify-self: end;
+        flex-direction: row-reverse;
+        text-align: right;
+        margin-top: 12px;
+        transform: rotate(-2.5deg);
+      }
+      .spot-note-2 {
+        grid-column: 3;
+        grid-row: 1;
+        align-self: start;
+        justify-self: start;
+        margin-top: 18px;
+        transform: rotate(2deg);
+      }
+      .spot-note-3 {
+        grid-column: 3;
+        grid-row: 1;
+        align-self: end;
+        justify-self: start;
+        margin-bottom: 6px;
+        transform: rotate(-1.8deg);
+      }
+    }
+
+    /* 3. Why we built this — intro + 3-panel hand-drawn storyboard */
+    .why-intro {
+      max-width: 62ch;
+      margin-bottom: 34px;
     }
 
     .why-copy {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
       font-size: 1rem;
       line-height: 1.7;
       color: var(--ink-muted);
-      max-width: 52ch;
     }
 
     .why-copy p:first-child {
       color: var(--ink);
       font-size: 1.06rem;
+    }
+
+    .storyboard-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+
+    @media (min-width: 640px) {
+      .storyboard-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px 20px;
+      }
+    }
+
+    @media (min-width: 1100px) {
+      .storyboard-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+      }
+    }
+
+    .story-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .story-frame-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 4 / 3;
+      background: #F6F1EA;
+      transition: transform 0.2s ease;
+    }
+
+    .story-panel-1 .story-frame-wrap { transform: rotate(-1deg); }
+    .story-panel-2 .story-frame-wrap { transform: rotate(0.5deg); }
+    .story-panel-3 .story-frame-wrap { transform: rotate(-0.5deg); }
+    .story-panel-4 .story-frame-wrap { transform: rotate(1deg); }
+
+    .story-art-img {
+      position: absolute;
+      inset: 5px;
+      width: calc(100% - 10px);
+      height: calc(100% - 10px);
+      object-fit: cover;
+      border-radius: 4px;
+      mix-blend-mode: multiply;
+      opacity: 0;
+      transform: scale(0.985);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+      display: block;
+    }
+
+    .story-panel.is-drawn .story-art-img {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .story-svg {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .story-overlay-text {
+      position: absolute;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .story-panel.is-drawn .story-overlay-text {
+      opacity: 1;
+    }
+
+    .story-bubble-text {
+      top: 6%;
+      right: 6%;
+      max-width: 68%;
+      background: rgba(246, 241, 234, 0.92);
+      border: 1.5px solid var(--ink);
+      border-radius: 14px 14px 14px 3px;
+      padding: 4px 9px;
+      font-family: var(--font-hand);
+      font-size: 0.98rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--accent);
+      text-align: center;
+      transform: rotate(-2deg);
+    }
+
+    .story-p3-note {
+      top: 6%;
+      left: 6%;
+      background: rgba(246, 241, 234, 0.92);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: var(--font-hand);
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--accent);
+      text-align: left;
+      transform: rotate(-3deg);
+    }
+
+    .story-p4-group {
+      top: 6%;
+      right: 6%;
+      background: rgba(246, 241, 234, 0.92);
+      border: 1.2px solid var(--line);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--font-head);
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .story-p4-tag {
+      bottom: 6%;
+      left: 6%;
+      background: rgba(246, 241, 234, 0.92);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: var(--font-hand);
+      font-size: 0.96rem;
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--accent);
+      text-align: left;
+      transform: rotate(-2deg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .story-art-img,
+      .story-overlay-text {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      .story-svg [data-draw] {
+        stroke-dashoffset: 0 !important;
+        transition: none !important;
+      }
+    }
+
+    html[lang="hi"] .story-bubble-text,
+    html[lang="mr"] .story-bubble-text {
+      font-family: var(--font-body);
+      font-size: 0.68rem;
+      line-height: 1.25;
+      top: 10%;
+    }
+
+    html[lang="hi"] .story-p3-note,
+    html[lang="mr"] .story-p3-note,
+    html[lang="hi"] .story-p4-tag,
+    html[lang="mr"] .story-p4-tag {
+      font-family: var(--font-body);
+      font-size: 0.66rem;
+      line-height: 1.25;
+    }
+
+    .story-caption {
+      margin-top: 12px;
+      font-family: var(--font-hand);
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--ink);
+      transform: rotate(-0.8deg);
+    }
+
+    .story-panel-2 .story-caption { transform: rotate(0.7deg); }
+    .story-panel-3 .story-caption { transform: rotate(-0.9deg); }
+    .story-panel-4 .story-caption { transform: rotate(0.8deg); }
+
+    html[lang="hi"] .story-caption,
+    html[lang="mr"] .story-caption {
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .story-overlay-text {
+        opacity: 1 !important;
+        transition: none !important;
+      }
+      .story-svg [data-draw] {
+        stroke-dashoffset: 0 !important;
+        transition: none !important;
+      }
     }
 
     html[lang="hi"] .why-copy,
@@ -1619,29 +2054,7 @@
       line-height: 1.78;
     }
 
-    .why-phone-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .why-phone-wrap .phone-frame {
-      width: 100%;
-      max-width: 340px;
-    }
-
-    .phone-example-badge {
-      font-family: var(--font-body);
-      font-size: 0.7rem;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--ink-muted);
-      margin-bottom: 4px;
-      display: inline-block;
-    }
-
-    /* 3. What's inside — simple list with line icons & thin dividers */
+    /* 4. What's inside — simple list with hand-drawn pen sketches & thin dividers */
     .inside-list {
       list-style: none;
       max-width: 760px;
@@ -1660,11 +2073,10 @@
     }
 
     .inside-icon {
-      width: 22px;
-      height: 22px;
-      color: var(--accent);
+      width: 34px;
+      height: 34px;
       flex-shrink: 0;
-      margin-top: 2px;
+      margin-top: 0;
     }
 
     .inside-item-title {
@@ -1705,11 +2117,12 @@
     }
 
     .cta-heading {
-      font-family: var(--font-head);
-      font-weight: 800;
-      font-size: 1.65rem;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-variation-settings: "SOFT" 50, "WONK" 1;
+      font-size: 1.75rem;
       line-height: 1.18;
-      letter-spacing: -0.03em;
+      letter-spacing: -0.02em;
       color: var(--ink);
       max-width: 22ch;
       text-wrap: balance;
@@ -1717,7 +2130,7 @@
 
     @media (min-width: 960px) {
       .cta-heading {
-        font-size: 2.15rem;
+        font-size: 2.3rem;
       }
     }
 
@@ -1992,6 +2405,23 @@
       transform: translateY(0);
     }
 
+    .splash-symbol {
+      width: 62px;
+      height: 62px;
+      display: block;
+      margin-bottom: 14px;
+      opacity: 0;
+      transform: scale(0.8);
+      animation: symbolGrowIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) 1.76s forwards;
+    }
+
+    @keyframes symbolGrowIn {
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
     .splash-wordmark-wrap {
       position: relative;
       display: inline-flex;
@@ -2092,6 +2522,7 @@
       transform: translateY(0);
     }
 
+    .splash-overlay.is-skipped .splash-symbol,
     .splash-overlay.is-skipped .splash-wordmark-wrap,
     .splash-overlay.is-skipped .splash-tagline {
       animation: none;
@@ -2160,6 +2591,7 @@
         transform: translateY(0);
         transition: none;
       }
+      .splash-symbol,
       .splash-wordmark-wrap,
       .splash-tagline {
         animation: none;
@@ -3012,9 +3444,10 @@
         </div>
       </div>
 
-      <!-- Beat 3, 4 & 5: Wordmark + red pen underline + handwritten tagline + language choice -->
+      <!-- Beat 3, 4 & 5: Symbol + Wordmark + red pen underline + handwritten tagline + language choice -->
       <div class="splash-final-stage" id="splash-final-stage">
         <div class="splash-brand">
+          <img class="splash-symbol" src="/assets/A_symbol.svg" alt="" aria-hidden="true" />
           <div class="splash-wordmark-wrap">
             <div class="splash-wordmark">
               <span class="splash-wordmark-dot" aria-hidden="true"></span>
@@ -3052,9 +3485,8 @@
 
     <!-- TOP BAR -->
     <header class="topbar">
-      <a href="/" class="wordmark" id="wordmark-link">
-        <span class="wordmark-dot" aria-hidden="true"></span>
-        <span>Scam Radar</span>
+      <a href="/" class="wordmark" id="wordmark-link" aria-label="Scam Radar">
+        <img src="/assets/A_lockup.svg" alt="Scam Radar" class="wordmark-lockup" />
       </a>
 
       <div class="topbar-right">
@@ -3130,6 +3562,7 @@
               class="composer-input"
               id="message-input"
               placeholder="Paste the message here"
+              maxlength="4000"
               rows="3"
             ></textarea>
 
@@ -3268,24 +3701,50 @@
 
         <div class="how-steps">
           <div class="how-step">
+            <svg class="how-sketch" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M 27 11 C 38 10, 46 18, 45 29 C 44 39, 36 46, 25 45 C 15 44, 9 35, 11 24 C 12 15, 18 12, 27 11 Z" fill="#EFE6DA" stroke="#141414" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M 19 22 C 21 17, 26 16, 30 17" stroke="#E8431A" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M 41 40 C 45 45, 50 49, 54 54" stroke="#141414" stroke-width="3" stroke-linecap="round" />
+            </svg>
             <div class="how-num">01</div>
             <h3 class="how-title" id="lbl-how-t1">Read</h3>
             <p class="how-desc" id="lbl-how-d1">We read the text, screenshot, or voice note and pull out links, phone numbers, and UPI IDs.</p>
           </div>
 
           <div class="how-step">
+            <svg class="how-sketch" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M 32 13 C 31.5 26, 32.5 39, 32 52" stroke="#141414" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M 21 53 C 28 51.5, 36 52.5, 43 53" stroke="#141414" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M 13 24 C 24 21, 39 18, 51 16" stroke="#141414" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M 15 24 L 11 36 M 15 24 L 22 36" stroke="#141414" stroke-width="2" stroke-linecap="round" />
+              <path d="M 9 36 C 12 42, 21 42, 24 36 Z" fill="#EFE6DA" stroke="#141414" stroke-width="2.4" stroke-linejoin="round" />
+              <path d="M 49 17 L 44 29 M 49 17 L 55 29" stroke="#141414" stroke-width="2" stroke-linecap="round" />
+              <path d="M 42 29 C 45 35, 54 35, 57 29 Z" fill="#EFE6DA" stroke="#141414" stroke-width="2.4" stroke-linejoin="round" />
+              <circle cx="16.5" cy="34.5" r="3.2" fill="#E8431A" />
+            </svg>
             <div class="how-num">02</div>
             <h3 class="how-title" id="lbl-how-t2">Judge</h3>
             <p class="how-desc" id="lbl-how-d2">We spot common scam traps like fake urgency, APK links, and requests for your OTP or PIN.</p>
           </div>
 
           <div class="how-step">
+            <svg class="how-sketch" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M 32 10 C 45 10, 54 20, 53 33 C 52 46, 42 54, 30 53 C 17 52, 10 42, 11 30 C 12 18, 20 10, 32 10 Z" fill="#EFE6DA" stroke="#141414" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M 32 20 C 39 20, 44 25, 43 32 C 42 39, 37 43, 30 42 C 23 41, 20 36, 21 30 C 22 24, 26 20, 32 20 Z" stroke="#141414" stroke-width="1.8" stroke-dasharray="4 4" stroke-linecap="round" />
+              <path d="M 32 32 C 37 26, 42 21, 46 16" stroke="#E8431A" stroke-width="2.6" stroke-linecap="round" />
+              <circle cx="32" cy="32" r="2.6" fill="#141414" />
+              <circle cx="43" cy="23" r="3.2" fill="#E8431A" />
+            </svg>
             <div class="how-num">03</div>
             <h3 class="how-title" id="lbl-how-t3">Check</h3>
             <p class="how-desc" id="lbl-how-d3">We search live reports across India to see if the same pattern or number is active right now.</p>
           </div>
 
           <div class="how-step">
+            <svg class="how-sketch" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M 32 9 C 40 13, 47 15, 52 16 C 51 32, 47 45, 32 54 C 17 45, 13 32, 12 16 C 18 15, 25 13, 32 9 Z" fill="#EFE6DA" stroke="#141414" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M 23 32 C 26 35, 28 38, 30 40 C 34 34, 39 28, 44 23" stroke="#E8431A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
             <div class="how-num">04</div>
             <h3 class="how-title" id="lbl-how-t4">Act</h3>
             <p class="how-desc" id="lbl-how-d4">You get clear next steps, a one-tap 1930 helpline button, and a warning ready to forward to family.</p>
@@ -3293,62 +3752,144 @@
         </div>
       </section>
 
-      <!-- SECTION 2: WHY WE BUILT THIS -->
-      <section class="home-section" id="about" aria-labelledby="lbl-why-heading">
-        <div class="why-grid">
-          <div>
-            <h2 class="section-heading" id="lbl-why-heading">
-              Why we <span class="hand-underline">built<svg viewBox="0 0 120 12" fill="none" preserveAspectRatio="none"><path d="M2 8.5C28 3.5 82 2.5 118 7.5" stroke="#E8431A" stroke-width="3" stroke-linecap="round"/></svg></span> this
-            </h2>
-            <div class="why-copy">
-              <p id="lbl-why-p1">One convincing fake KYC message or a rushed phone call can empty a family&rsquo;s savings in minutes. Scammers dress up threats to look like your bank, your electricity board, or even the police.</p>
-              <p id="lbl-why-p2">The people who get hit hardest are often parents, elders, and anyone who is newer to smartphones &mdash; the exact people who deserve a calm, plain-language second opinion before they tap a link or share an OTP.</p>
+      <!-- SECTION 2: HOW TO SPOT A SCAM MESSAGE -->
+      <section class="home-section" id="spot-a-scam" aria-labelledby="lbl-spot-heading">
+        <h2 class="section-heading" id="lbl-spot-heading">
+          How to <span class="hand-underline">spot<svg viewBox="0 0 120 12" fill="none" preserveAspectRatio="none"><path d="M2 8.5C28 3.5 82 2.5 118 7.5" stroke="#E8431A" stroke-width="3" stroke-linecap="round"/></svg></span> a scam message
+        </h2>
+
+        <div class="spot-stage">
+          <div class="spot-bubble-wrap">
+            <!-- Hand-drawn masking tape at top -->
+            <svg class="spot-tape" viewBox="0 0 84 28" fill="none" aria-hidden="true">
+              <path d="M 6 6 L 78 4 L 76 11 L 80 15 L 77 23 L 5 24 L 8 16 L 4 12 Z" fill="#EFE6DA" stroke="#141414" stroke-width="1.8" stroke-linejoin="round" />
+            </svg>
+            <div class="spot-sms-bubble">
+              <div class="spot-sms-sender">AD-SBIBNK</div>
+              <div class="spot-sms-body">
+                Dear Customer, your SBI account will be <span class="spot-mark">blocked today</span> due to pending KYC. Download <span class="spot-mark">sbi-kyc-update.apk</span> and <span class="spot-mark-otp">share OTP</span> to avoid suspension.
+              </div>
             </div>
           </div>
 
-          <div class="why-phone-wrap">
-            <div class="phone-frame">
-              <div class="phone-screen">
-                <div class="phone-notch-bar">
-                  <span>9:41</span>
-                  <div class="phone-pill"></div>
-                  <span>5G</span>
-                </div>
-                <div class="phone-chat-header">
-                  <div>
-                    <div class="phone-chat-sender">AD-SBIBNK</div>
-                    <div class="phone-chat-sub" id="lbl-why-sms-meta">SMS &middot; Example</div>
-                  </div>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C857C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
-                </div>
-                <div class="phone-chat-body">
-                  <div class="phone-sms-bubble">
-                    Dear Customer, your SBI account will be <span class="phone-hl">blocked today</span> due to pending KYC. Download <span class="phone-hl">sbi-kyc-update.apk</span> and <span class="phone-hl">share OTP</span> to avoid suspension.
-                    <span class="phone-sms-time">9:38 AM</span>
-                  </div>
+          <div class="spot-notes-col">
+            <!-- Note 1: Fake urgency -->
+            <div class="spot-note spot-note-1">
+              <svg class="spot-arrow-mobile" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <path d="M 14 23 C 11 16, 12 10, 16 5" stroke="#E8431A" stroke-width="2.3" stroke-linecap="round" />
+                <path d="M 10 8 L 16 4.5 L 19 10" stroke="#E8431A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <svg class="spot-arrow-desktop" width="46" height="32" viewBox="0 0 46 32" fill="none" aria-hidden="true">
+                <path d="M 4 8 C 18 6, 30 12, 40 22" stroke="#E8431A" stroke-width="2.3" stroke-linecap="round" />
+                <path d="M 33 23 L 41 23 L 39 15" stroke="#E8431A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span id="lbl-spot-n1">Fake urgency: banks never rush you</span>
+            </div>
 
-                  <div class="phone-callout">
-                    <span class="phone-example-badge" id="lbl-why-example">Example</span>
-                    <div class="phone-verdict-row">
-                      <span class="phone-score">96<span style="font-size:0.85rem;color:#8C857C;font-weight:700;">/100</span></span>
-                      <span class="phone-verdict-tag" id="lbl-why-verdict">SCAM</span>
-                    </div>
-                    <p class="phone-note" id="lbl-why-note">Real banks never send APK files or ask for your OTP. Delete this message and do not tap the link.</p>
-                  </div>
-                </div>
-              </div>
+            <!-- Note 2: APK link -->
+            <div class="spot-note spot-note-2">
+              <svg class="spot-arrow-mobile" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <path d="M 15 23 C 17 16, 16 10, 12 5" stroke="#E8431A" stroke-width="2.3" stroke-linecap="round" />
+                <path d="M 9 10 L 12 4.5 L 18 8" stroke="#E8431A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <svg class="spot-arrow-desktop" width="46" height="32" viewBox="0 0 46 32" fill="none" aria-hidden="true">
+                <path d="M 42 8 C 28 6, 16 12, 6 22" stroke="#E8431A" stroke-width="2.3" stroke-linecap="round" />
+                <path d="M 7 15 L 5 23 L 13 23" stroke="#E8431A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span id="lbl-spot-n2">An .apk file? Never install it</span>
+            </div>
+
+            <!-- Note 3: OTP -->
+            <div class="spot-note spot-note-3">
+              <svg class="spot-arrow-mobile" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <path d="M 14 23 C 12 16, 13 10, 15 5" stroke="#E8431A" stroke-width="2.3" stroke-linecap="round" />
+                <path d="M 10 9 L 15 4.5 L 19 9.5" stroke="#E8431A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <svg class="spot-arrow-desktop" width="46" height="32" viewBox="0 0 46 32" fill="none" aria-hidden="true">
+                <path d="M 42 24 C 28 26, 16 20, 6 10" stroke="#E8431A" stroke-width="2.3" stroke-linecap="round" />
+                <path d="M 13 9 L 5 9 L 7 17" stroke="#E8431A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span id="lbl-spot-n3">Real banks never ask for your OTP</span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- SECTION 3: WHAT'S INSIDE -->
+      <!-- SECTION 3: WHY WE BUILT THIS (3-PANEL HAND-DRAWN STORYBOARD) -->
+      <section class="home-section" id="about" aria-labelledby="lbl-why-heading">
+        <div class="why-intro">
+          <img src="/assets/A_lockup.svg" alt="Scam Radar" class="about-lockup" />
+          <h2 class="section-heading" id="lbl-why-heading">
+            Why we <span class="hand-underline">built<svg viewBox="0 0 120 12" fill="none" preserveAspectRatio="none"><path d="M2 8.5C28 3.5 82 2.5 118 7.5" stroke="#E8431A" stroke-width="3" stroke-linecap="round"/></svg></span> this
+          </h2>
+          <div class="why-copy">
+            <p id="lbl-why-p1">One convincing fake KYC message or a rushed phone call can empty a family&rsquo;s savings in minutes. Scammers dress up threats to look like your bank, your electricity board, or even the police.</p>
+            <p id="lbl-why-p2">The people who get hit hardest are often parents, elders, and anyone who is newer to smartphones &mdash; the exact people who deserve a calm, plain-language second opinion before they tap a link or share an OTP.</p>
+          </div>
+        </div>
+
+        <div class="storyboard-grid" id="storyboard-grid">
+          <!-- PANEL 1 -->
+          <figure class="story-panel story-panel-1">
+            <div class="story-frame-wrap">
+              <img class="story-art-img" src="/assets/story-1.png" alt="A woman sitting on a sofa looking worried at her phone with chai nearby" loading="lazy" />
+              <div class="story-overlay-text story-bubble-text" id="lbl-story-b1">Account blocked today?!</div>
+              <svg class="story-svg" viewBox="0 0 280 210" fill="none" aria-hidden="true">
+                <path d="M 5 7 C 96 4, 188 9, 275 6 C 277 74, 274 140, 276 203 C 186 206, 96 202, 6 204 C 4 138, 7 72, 5 7 Z" stroke="#141414" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <figcaption class="story-caption" id="lbl-story-c1">A message arrives.</figcaption>
+          </figure>
+
+          <!-- PANEL 2 -->
+          <figure class="story-panel story-panel-2">
+            <div class="story-frame-wrap">
+              <img class="story-art-img" src="/assets/story-2.png" alt="The same woman with glasses pushed up leaning in to paste the message into Scam Radar" loading="lazy" />
+              <svg class="story-svg" viewBox="0 0 280 210" fill="none" aria-hidden="true">
+                <path d="M 6 6 C 98 9, 184 5, 274 8 C 276 74, 273 140, 275 204 C 184 202, 98 206, 5 203 C 7 136, 4 72, 6 6 Z" stroke="#141414" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <figcaption class="story-caption" id="lbl-story-c2">Paste it in.</figcaption>
+          </figure>
+
+          <!-- PANEL 3 -->
+          <figure class="story-panel story-panel-3">
+            <div class="story-frame-wrap">
+              <img class="story-art-img" src="/assets/story-3.png" alt="Close up of a taped SMS with red marker circles and the woman nodding with relief" loading="lazy" />
+              <div class="story-overlay-text story-p3-note" id="lbl-story-p3-note">banks never ask!</div>
+              <svg class="story-svg" viewBox="0 0 280 210" fill="none" aria-hidden="true">
+                <path d="M 5 8 C 94 5, 188 9, 275 6 C 273 74, 276 140, 274 204 C 186 205, 94 202, 6 203 C 4 138, 7 72, 5 8 Z" stroke="#141414" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <figcaption class="story-caption" id="lbl-story-c3">Know before you tap.</figcaption>
+          </figure>
+
+          <!-- PANEL 4 -->
+          <figure class="story-panel story-panel-4">
+            <div class="story-frame-wrap">
+              <img class="story-art-img" src="/assets/story-4.png" alt="The woman smiling proudly as she shares a warning with her family group" loading="lazy" />
+              <div class="story-overlay-text story-p4-group" id="lbl-story-p4-group">Family</div>
+              <div class="story-overlay-text story-p4-tag" id="lbl-story-p4-tag">Warned the whole family</div>
+              <svg class="story-svg" viewBox="0 0 280 210" fill="none" aria-hidden="true">
+                <path d="M 6 7 C 95 10, 185 5, 274 8 C 276 74, 273 140, 275 203 C 185 206, 95 202, 7 204 C 5 138, 8 72, 6 7 Z" stroke="#141414" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <figcaption class="story-caption" id="lbl-story-c4">Pass it on.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- SECTION 4: WHAT'S INSIDE (HAND-DRAWN PEN SKETCHES) -->
       <section class="home-section" id="whats-inside" aria-labelledby="lbl-inside-heading">
         <h2 class="section-heading" id="lbl-inside-heading">What&rsquo;s inside</h2>
 
         <ul class="inside-list">
           <li class="inside-item">
-            <svg class="inside-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" ry="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <svg class="inside-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <path d="M 5 8 C 13 7, 23 7, 30 8 C 31 15, 30 22, 30 28 C 22 29, 13 28, 5 28 C 4 21, 5 14, 5 8 Z" fill="#EFE6DA" stroke="#141414" stroke-width="2.3" stroke-linejoin="round" />
+              <circle cx="12" cy="14" r="2.2" fill="#E8431A" />
+              <path d="M 7 25 L 15 17 L 21 22 L 25 18 L 29 24" stroke="#141414" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
             <div>
               <div class="inside-item-title" id="lbl-in-t1">Screenshot, text and voice notes</div>
               <div class="inside-item-desc" id="lbl-in-d1">Paste an SMS, drop a WhatsApp screenshot, or record a suspicious call or voice forward.</div>
@@ -3356,7 +3897,12 @@
           </li>
 
           <li class="inside-item">
-            <svg class="inside-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <svg class="inside-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <path d="M 18 5 C 25 5, 31 10, 31 18 C 31 25, 25 31, 18 31 C 10 31, 5 25, 5 18 C 5 10, 10 5, 18 5 Z" fill="#EFE6DA" stroke="#141414" stroke-width="2.3" />
+              <path d="M 6 18 C 14 17, 22 19, 30 18" stroke="#141414" stroke-width="2" stroke-linecap="round" />
+              <path d="M 18 6 C 23 12, 23 24, 18 30 C 13 24, 13 12, 18 6 Z" stroke="#141414" stroke-width="2" stroke-linecap="round" />
+              <circle cx="25" cy="12" r="2.3" fill="#E8431A" />
+            </svg>
             <div>
               <div class="inside-item-title" id="lbl-in-t2">Hindi, Marathi and English</div>
               <div class="inside-item-desc" id="lbl-in-d2">Every explanation, warning, and action step is written in simple everyday language you can switch anytime.</div>
@@ -3364,7 +3910,11 @@
           </li>
 
           <li class="inside-item">
-            <svg class="inside-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <svg class="inside-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <path d="M 16 6 C 22 6, 26 10, 26 16 C 26 22, 21 26, 15 25 C 9 25, 6 20, 6 15 C 7 9, 10 6, 16 6 Z" fill="#EFE6DA" stroke="#141414" stroke-width="2.3" />
+              <path d="M 23 23 L 31 31" stroke="#141414" stroke-width="2.6" stroke-linecap="round" />
+              <path d="M 12 13 C 14 10, 17 10, 19 11" stroke="#E8431A" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
             <div>
               <div class="inside-item-title" id="lbl-in-t3">Live check against current scam reports</div>
               <div class="inside-item-desc" id="lbl-in-d3">Checks active cybercrime alerts and news reports with clickable sources when available.</div>
@@ -3372,7 +3922,10 @@
           </li>
 
           <li class="inside-item">
-            <svg class="inside-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            <svg class="inside-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <path d="M 7 9 C 14 7, 23 8, 29 10 C 31 15, 30 22, 27 25 C 22 27, 16 26, 12 26 L 6 30 L 8 24 C 5 21, 5 14, 7 9 Z" fill="#EFE6DA" stroke="#141414" stroke-width="2.3" stroke-linejoin="round" />
+              <path d="M 13 15 L 23 15 M 13 20 L 20 20" stroke="#E8431A" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
             <div>
               <div class="inside-item-title" id="lbl-in-t4">A WhatsApp warning for your family</div>
               <div class="inside-item-desc" id="lbl-in-d4">One tap generates a short, calm alert you can forward to parents or family groups right away.</div>
@@ -3380,7 +3933,11 @@
           </li>
 
           <li class="inside-item">
-            <svg class="inside-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <svg class="inside-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <path d="M 10 16 L 26 15 L 27 30 L 9 30 Z" fill="#EFE6DA" stroke="#141414" stroke-width="2.3" stroke-linejoin="round" />
+              <path d="M 13 15 C 13 9, 15 6, 18 6 C 21 6, 23 9, 23 15" stroke="#141414" stroke-width="2.3" stroke-linecap="round" />
+              <circle cx="18" cy="22.5" r="2.3" fill="#E8431A" />
+            </svg>
             <div>
               <div class="inside-item-title" id="lbl-in-t5">Nothing is stored</div>
               <div class="inside-item-desc" id="lbl-in-d5">Use it as a guest without creating an account &mdash; your messages are checked and never kept.</div>
@@ -3535,11 +4092,14 @@
     <!-- QUIET FOOTER -->
     <footer class="footer">
       <div class="footer-top">
-        <nav class="footer-links" aria-label="Footer">
-          <a href="#about" class="footer-link" id="lbl-footer-about">About</a>
-          <a href="https://github.com/itsZainab-AI/Scam-Radar" target="_blank" rel="noopener noreferrer" class="footer-link" id="lbl-footer-github">GitHub</a>
-        </nav>
-        <div class="footer-credit" id="lbl-footer-credit">Made by Zainab Shaikh for Gemini 4 Sprints, Pune</div>
+        <div class="footer-links">
+          <img src="/assets/A_lockup.svg" alt="Scam Radar" class="footer-lockup" />
+          <nav class="footer-links" aria-label="Footer">
+            <a href="#about" class="footer-link" id="lbl-footer-about">About</a>
+            <a href="https://github.com/itsZainab-AI/Scam-Radar" target="_blank" rel="noopener noreferrer" class="footer-link" id="lbl-footer-github">GitHub</a>
+          </nav>
+        </div>
+        <div class="footer-credit" id="lbl-footer-credit"><span class="footer-hand-underline">Made by Zainab Shaikh<svg viewBox="0 0 160 8" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M 2 5.5 C 42 2.5, 110 6.5, 158 3.5" stroke="#E8431A" stroke-width="2" stroke-linecap="round"/></svg></span> for Gemini 4 Sprints, Pune</div>
       </div>
       <div class="footer-privacy" id="lbl-footer">
         Guidance, not a guarantee. When in doubt, don&rsquo;t pay or share OTP. We don&rsquo;t store your messages.
@@ -3860,9 +4420,18 @@
           whyHeadingHtml: `Why we <span class="hand-underline">built${UNDERLINE_SVG}</span> this`,
           whyP1: "One convincing fake KYC message or a rushed phone call can empty a family\u2019s savings in minutes. Scammers dress up threats to look like your bank, your electricity board, or even the police.",
           whyP2: "The people who get hit hardest are often parents, elders, and anyone who is newer to smartphones \u2014 the exact people who deserve a calm, plain-language second opinion before they tap a link or share an OTP.",
-          whySmsMeta: "SMS \u00b7 Example",
-          whyExample: "Example",
-          whyNote: "Real banks never send APK files or ask for your OTP. Delete this message and do not tap the link.",
+          spotHeadingHtml: `How to <span class="hand-underline">spot${UNDERLINE_SVG}</span> a scam message`,
+          spotN1: "Fake urgency: banks never rush you",
+          spotN2: "An .apk file? Never install it",
+          spotN3: "Real banks never ask for your OTP",
+          storyB1: "Account blocked today?!",
+          storyC1: "A message arrives.",
+          storyC2: "Paste it in.",
+          storyP3Note: "banks never ask!",
+          storyC3: "Know before you tap.",
+          storyP4Group: "Family",
+          storyP4Tag: "Warned the whole family",
+          storyC4: "Pass it on.",
           insideHeading: "What\u2019s inside",
           inT1: "Screenshot, text and voice notes",
           inD1: "Paste an SMS, drop a WhatsApp screenshot, or record a suspicious call or voice forward.",
@@ -3878,7 +4447,7 @@
           ctaBtn: "Check a message now",
           footerAbout: "About",
           footerGithub: "GitHub",
-          footerCredit: "Made by Zainab Shaikh for Gemini 4 Sprints, Pune"
+          footerCreditHtml: `<span class="footer-hand-underline">Made by Zainab Shaikh<svg viewBox="0 0 160 8" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M 2 5.5 C 42 2.5, 110 6.5, 158 3.5" stroke="#E8431A" stroke-width="2" stroke-linecap="round"/></svg></span> for Gemini 4 Sprints, Pune`
         },
         tools: {
           readAloud: "Read aloud",
@@ -4015,9 +4584,18 @@
           whyHeadingHtml: `\u0939\u092e\u0928\u0947 \u0907\u0938\u0947 <span class="hand-underline">\u0915\u094d\u092f\u094b\u0902${UNDERLINE_SVG}</span> \u092c\u0928\u093e\u092f\u093e`,
           whyP1: "\u090f\u0915 \u092d\u0930\u094b\u0938\u0947\u092e\u0902\u0926 \u0926\u093f\u0916\u0928\u0947 \u0935\u093e\u0932\u093e \u0928\u0915\u0932\u0940 KYC \u092e\u0948\u0938\u0947\u091c \u092f\u093e \u091c\u0932\u094d\u0926\u092c\u093e\u091c\u093c\u0940 \u092e\u0947\u0902 \u0906\u092f\u093e \u0915\u0949\u0932 \u0915\u0941\u091b \u0939\u0940 \u092e\u093f\u0928\u091f\u094b\u0902 \u092e\u0947\u0902 \u092a\u0942\u0930\u0947 \u092a\u0930\u093f\u0935\u093e\u0930 \u0915\u0940 \u091c\u092e\u093e\u092a\u0942\u0902\u091c\u0940 \u0916\u093e\u0932\u0940 \u0915\u0930 \u0938\u0915\u0924\u093e \u0939\u0948\u0964 \u0920\u0917 \u092c\u0948\u0902\u0915, \u092c\u093f\u091c\u0932\u0940 \u0935\u093f\u092d\u093e\u0917 \u092f\u093e \u092a\u0941\u0932\u093f\u0938 \u0915\u0947 \u0928\u093e\u092e \u092a\u0930 \u0921\u0930\u093e\u0924\u0947 \u0939\u0948\u0902\u0964",
           whyP2: "\u0907\u0938\u0915\u093e \u0938\u092c\u0938\u0947 \u091c\u093c\u094d\u092f\u093e\u0926\u093e \u0905\u0938\u0930 \u092e\u093e\u0924\u093e-\u092a\u093f\u0924\u093e, \u092c\u0941\u091c\u093c\u0941\u0930\u094d\u0917\u094b\u0902 \u0914\u0930 \u0938\u094d\u092e\u093e\u0930\u094d\u091f\u092b\u093c\u094b\u0928 \u0928\u092f\u093e-\u0928\u092f\u093e \u091a\u0932\u093e\u0928\u0947 \u0935\u093e\u0932\u0947 \u0932\u094b\u0917\u094b\u0902 \u092a\u0930 \u092a\u0921\u093c\u0924\u093e \u0939\u0948 \u2014 \u091c\u093f\u0928\u094d\u0939\u0947\u0902 \u0915\u093f\u0938\u0940 \u0932\u093f\u0902\u0915 \u092a\u0930 \u0915\u094d\u0932\u093f\u0915 \u0915\u0930\u0928\u0947 \u092f\u093e OTP \u092c\u0924\u093e\u0928\u0947 \u0938\u0947 \u092a\u0939\u0932\u0947 \u0938\u0930\u0932 \u092d\u093e\u0937\u093e \u092e\u0947\u0902 \u0938\u0939\u0940 \u0938\u0932\u093e\u0939 \u091a\u093e\u0939\u093f\u090f\u0964",
-          whySmsMeta: "SMS \u00b7 \u0909\u0926\u093e\u0939\u0930\u0923",
-          whyExample: "\u0909\u0926\u093e\u0939\u0930\u0923",
-          whyNote: "\u0905\u0938\u0932\u0940 \u092c\u0948\u0902\u0915 \u0915\u092d\u0940 APK \u092b\u093c\u093e\u0907\u0932 \u0928\u0939\u0940\u0902 \u092d\u0947\u091c\u0924\u0947 \u0914\u0930 \u0928 OTP \u092e\u093e\u0902\u0917\u0924\u0947 \u0939\u0948\u0902\u0964 \u0907\u0938 \u092e\u0948\u0938\u0947\u091c \u0915\u094b \u0921\u093f\u0932\u0940\u091f \u0915\u0930\u0947\u0902\u0964",
+          spotHeadingHtml: `\u0927\u094b\u0916\u093e\u0927\u0921\u093c\u0940 \u0935\u093e\u0932\u093e \u092e\u0948\u0938\u0947\u091c \u0915\u0948\u0938\u0947 <span class="hand-underline">\u092a\u0939\u091a\u093e\u0928\u0947\u0902${UNDERLINE_SVG}</span>`,
+          spotN1: "\u0928\u0915\u0932\u0940 \u091c\u0932\u094d\u0926\u092c\u093e\u091c\u093c\u0940: \u092c\u0948\u0902\u0915 \u0915\u092d\u0940 \u0918\u092c\u0930\u093e\u0939\u091f \u0928\u0939\u0940\u0902 \u0926\u093f\u0916\u093e\u0924\u0947",
+          spotN2: ".apk \u092b\u093c\u093e\u0907\u0932? \u0915\u092d\u0940 \u0907\u0902\u0938\u094d\u091f\u0949\u0932 \u0928 \u0915\u0930\u0947\u0902",
+          spotN3: "\u0905\u0938\u0932\u0940 \u092c\u0948\u0902\u0915 \u0915\u092d\u0940 OTP \u0928\u0939\u0940\u0902 \u092e\u093e\u0902\u0917\u0924\u0947",
+          storyB1: "\u0916\u093e\u0924\u093e \u0906\u091c \u092c\u0902\u0926 \u0939\u094b\u0917\u093e?!",
+          storyC1: "\u090f\u0915 \u092e\u0948\u0938\u0947\u091c \u0906\u0924\u093e \u0939\u0948\u0964",
+          storyC2: "\u092f\u0939\u093e\u0902 \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u0947\u0902\u0964",
+          storyP3Note: "\u092c\u0948\u0902\u0915 \u0915\u092d\u0940 \u0928\u0939\u0940\u0902 \u092a\u0942\u091b\u0924\u0947!",
+          storyC3: "\u091f\u0948\u092a \u0915\u0930\u0928\u0947 \u0938\u0947 \u092a\u0939\u0932\u0947 \u091c\u093e\u0928\u0947\u0902\u0964",
+          storyP4Group: "\u092a\u0930\u093f\u0935\u093e\u0930",
+          storyP4Tag: "\u092a\u0942\u0930\u0947 \u092a\u0930\u093f\u0935\u093e\u0930 \u0915\u094b \u0938\u093e\u0935\u0927\u093e\u0928 \u0915\u093f\u092f\u093e",
+          storyC4: "\u0906\u0917\u0947 \u092c\u0924\u093e\u090f\u0902\u0964",
           insideHeading: "\u0907\u0938\u092e\u0947\u0902 \u0915\u094d\u092f\u093e \u0939\u0948",
           inT1: "\u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f, \u091f\u0947\u0915\u094d\u0938\u094d\u091f \u0914\u0930 \u0935\u0949\u0907\u0938 \u0928\u094b\u091f",
           inD1: "SMS \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u0947\u0902, \u0935\u0949\u091f\u094d\u0938\u0910\u092a \u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f \u0932\u0917\u093e\u090f\u0902 \u092f\u093e \u0938\u0902\u0926\u093f\u0917\u094d\u0927 \u0906\u0935\u093e\u091c\u093c \u0930\u093f\u0915\u0949\u0930\u094d\u0921 \u0915\u0930\u0947\u0902\u0964",
@@ -4033,7 +4611,7 @@
           ctaBtn: "\u0905\u092d\u0940 \u092e\u0948\u0938\u0947\u091c \u091c\u093e\u0902\u091a\u0947\u0902",
           footerAbout: "\u0939\u092e\u093e\u0930\u0947 \u092c\u093e\u0930\u0947 \u092e\u0947\u0902",
           footerGithub: "GitHub",
-          footerCredit: "Gemini 4 Sprints, \u092a\u0941\u0923\u0947 \u0915\u0947 \u0932\u093f\u090f \u091c\u093c\u0948\u0928\u092c \u0936\u0947\u0916 \u0926\u094d\u0935\u093e\u0930\u093e \u0928\u093f\u0930\u094d\u092e\u093f\u0924"
+          footerCreditHtml: `Gemini 4 Sprints, \u092a\u0941\u0923\u0947 \u0915\u0947 \u0932\u093f\u090f <span class="footer-hand-underline">\u091c\u093c\u0948\u0928\u092c \u0936\u0947\u0916 \u0926\u094d\u0935\u093e\u0930\u093e \u0928\u093f\u0930\u094d\u092e\u093f\u0924<svg viewBox="0 0 160 8" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M 2 5.5 C 42 2.5, 110 6.5, 158 3.5" stroke="#E8431A" stroke-width="2" stroke-linecap="round"/></svg></span>`
         },
         tools: {
           readAloud: "\u0938\u0941\u0928\u0947\u0902",
@@ -4170,9 +4748,18 @@
           whyHeadingHtml: `\u0906\u092e\u094d\u0939\u0940 \u0939\u0947 <span class="hand-underline">\u0915\u093e${UNDERLINE_SVG}</span> \u092c\u0928\u0935\u0932\u0947`,
           whyP1: "\u0916\u0930\u093e \u0935\u093e\u091f\u0923\u093e\u0930\u093e \u090f\u0915 \u092c\u0928\u093e\u0935\u091f KYC \u092e\u0947\u0938\u0947\u091c \u0915\u093f\u0902\u0935\u093e \u0918\u093e\u0908\u091a\u093e \u0915\u0949\u0932 \u0915\u093e\u0939\u0940 \u092e\u093f\u0928\u093f\u091f\u093e\u0902\u0924 \u0938\u0902\u092a\u0942\u0930\u094d\u0923 \u0915\u0941\u091f\u0941\u0902\u092c\u093e\u091a\u0940 \u092c\u091a\u0924 \u0938\u0902\u092a\u0935\u0942 \u0936\u0915\u0924\u094b. \u092b\u0938\u0935\u0923\u093e\u0930\u0947 \u092c\u0901\u0915, \u0935\u0940\u091c \u092e\u0902\u0921\u0933 \u0915\u093f\u0902\u0935\u093e \u092a\u094b\u0932\u093f\u0938\u093e\u0902\u091a\u094d\u092f\u093e \u0928\u093e\u0935\u093e\u0928\u0947 \u092d\u0940\u0924\u0940 \u0918\u093e\u0932\u0924\u093e\u0924.",
           whyP2: "\u092f\u093e\u091a\u093e \u0938\u0930\u094d\u0935\u093e\u0924 \u091c\u093e\u0938\u094d\u0924 \u092b\u091f\u0915\u093e \u0906\u0908-\u0935\u0921\u0940\u0932, \u091c\u094d\u092f\u0947\u0937\u094d\u0920 \u0928\u093e\u0917\u0930\u093f\u0915 \u0906\u0923\u093f \u0938\u094d\u092e\u093e\u0930\u094d\u091f\u092b\u094b\u0928 \u0928\u0935\u094d\u092f\u093e\u0928\u0947 \u0935\u093e\u092a\u0930\u0923\u093e\u0931\u094d\u092f\u093e\u0902\u0928\u093e \u092c\u0938\u0924\u094b \u2014 \u091c\u094d\u092f\u093e\u0902\u0928\u093e \u0932\u093f\u0902\u0915\u0935\u0930 \u0915\u094d\u0932\u093f\u0915 \u0915\u0930\u0923\u094d\u092f\u093e\u092a\u0942\u0930\u094d\u0935\u0940 \u0915\u093f\u0902\u0935\u093e OTP \u0926\u0947\u0923\u094d\u092f\u093e\u092a\u0942\u0930\u094d\u0935\u0940 \u0938\u094b\u092a\u094d\u092f\u093e \u092d\u093e\u0937\u0947\u0924 \u092f\u094b\u0917\u094d\u092f \u0938\u0932\u094d\u0932\u093e \u0939\u0935\u093e \u0905\u0938\u0924\u094b.",
-          whySmsMeta: "SMS \u00b7 \u0909\u0926\u093e\u0939\u0930\u0923",
-          whyExample: "\u0909\u0926\u093e\u0939\u0930\u0923",
-          whyNote: "\u0916\u0931\u094d\u092f\u093e \u092c\u0901\u0915\u093e \u0915\u0927\u0940\u0939\u0940 APK \u092b\u093e\u0907\u0932 \u092a\u093e\u0920\u0935\u0924 \u0928\u093e\u0939\u0940\u0924 \u0915\u093f\u0902\u0935\u093e OTP \u092e\u093e\u0917\u0924 \u0928\u093e\u0939\u0940\u0924. \u0939\u093e \u092e\u0947\u0938\u0947\u091c \u0921\u093f\u0932\u0940\u091f \u0915\u0930\u093e.",
+          spotHeadingHtml: `\u092b\u0938\u0935\u093e \u092e\u0947\u0938\u0947\u091c \u0915\u0938\u093e <span class="hand-underline">\u0913\u0933\u0916\u093e\u0935\u093e${UNDERLINE_SVG}</span>`,
+          spotN1: "\u0916\u094b\u091f\u0940 \u0918\u093e\u0908: \u092c\u0901\u0915\u093e \u0915\u0927\u0940\u0939\u0940 \u0918\u093e\u0908 \u0915\u0930\u0924 \u0928\u093e\u0939\u0940\u0924",
+          spotN2: ".apk \u092b\u093e\u0907\u0932? \u0915\u0927\u0940\u0939\u0940 \u0907\u0928\u094d\u0938\u094d\u091f\u0949\u0932 \u0915\u0930\u0942 \u0928\u0915\u093e",
+          spotN3: "\u0916\u0931\u094d\u092f\u093e \u092c\u0901\u0915\u093e \u0915\u0927\u0940\u0939\u0940 OTP \u092e\u093e\u0917\u0924 \u0928\u093e\u0939\u0940\u0924",
+          storyB1: "\u0916\u093e\u0924\u0902 \u0906\u091c \u092c\u0902\u0926 \u0939\u094b\u0923\u093e\u0930?!",
+          storyC1: "\u090f\u0915 \u092e\u0947\u0938\u0947\u091c \u092f\u0947\u0924\u094b.",
+          storyC2: "\u0907\u0925\u0947 \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u093e.",
+          storyP3Note: "\u092c\u0901\u0915\u093e \u0915\u0927\u0940\u0939\u0940 \u0935\u093f\u091a\u093e\u0930\u0924 \u0928\u093e\u0939\u0940\u0924!",
+          storyC3: "\u091f\u0945\u092a \u0915\u0930\u0923\u094d\u092f\u093e\u092a\u0942\u0930\u094d\u0935\u0940 \u091c\u093e\u0923\u0942\u0928 \u0918\u094d\u092f\u093e.",
+          storyP4Group: "\u0915\u0941\u091f\u0941\u0902\u092c",
+          storyP4Tag: "\u0938\u0902\u092a\u0942\u0930\u094d\u0923 \u0915\u0941\u091f\u0941\u0902\u092c\u093e\u0932\u093e \u0938\u093e\u0935\u0927 \u0915\u0947\u0932\u0947",
+          storyC4: "\u092a\u0941\u0922\u0947 \u0938\u093e\u0902\u0917\u093e.",
           insideHeading: "\u092f\u093e\u0924 \u0915\u093e\u092f \u0906\u0939\u0947",
           inT1: "\u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f, \u091f\u0947\u0915\u094d\u0938\u094d\u091f \u0906\u0923\u093f \u0935\u094d\u0939\u0949\u0907\u0938 \u0928\u094b\u091f\u094d\u0938",
           inD1: "SMS \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u093e, \u0935\u094d\u0939\u0949\u091f\u094d\u0938\u0905\u0945\u092a \u0938\u094d\u0915\u094d\u0930\u0940\u0928\u0936\u0949\u091f \u091c\u094b\u0921\u093e \u0915\u093f\u0902\u0935\u093e \u0938\u0902\u0936\u092f\u093e\u0938\u094d\u092a\u0926 \u0906\u0935\u093e\u091c \u0930\u0947\u0915\u0949\u0930\u094d\u0921 \u0915\u0930\u093e.",
@@ -4188,7 +4775,7 @@
           ctaBtn: "\u0906\u0924\u093e \u092e\u0947\u0938\u0947\u091c \u0924\u092a\u093e\u0938\u093e",
           footerAbout: "\u0906\u092e\u091a\u094d\u092f\u093e\u092c\u0926\u094d\u0926\u0932",
           footerGithub: "GitHub",
-          footerCredit: "Gemini 4 Sprints, \u092a\u0941\u0923\u0947 \u0938\u093e\u0920\u0940 \u091d\u0948\u0928\u092c \u0936\u0947\u0916 \u092f\u093e\u0902\u0928\u0940 \u0924\u092f\u093e\u0930 \u0915\u0947\u0932\u0947"
+          footerCreditHtml: `Gemini 4 Sprints, \u092a\u0941\u0923\u0947 \u0938\u093e\u0920\u0940 <span class="footer-hand-underline">\u091d\u0948\u0928\u092c \u0936\u0947\u0916 \u092f\u093e\u0902\u0928\u0940 \u0924\u092f\u093e\u0930 \u0915\u0947\u0932\u0947<svg viewBox="0 0 160 8" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M 2 5.5 C 42 2.5, 110 6.5, 158 3.5" stroke="#E8431A" stroke-width="2" stroke-linecap="round"/></svg></span>`
         },
         tools: {
           readAloud: "\u0910\u0915\u093e",
@@ -4336,10 +4923,18 @@
         document.getElementById("lbl-why-heading").innerHTML = t.home.whyHeadingHtml;
         document.getElementById("lbl-why-p1").textContent = t.home.whyP1;
         document.getElementById("lbl-why-p2").textContent = t.home.whyP2;
-        document.getElementById("lbl-why-sms-meta").textContent = t.home.whySmsMeta;
-        document.getElementById("lbl-why-example").textContent = t.home.whyExample;
-        document.getElementById("lbl-why-verdict").textContent = t.verdicts.SCAM;
-        document.getElementById("lbl-why-note").textContent = t.home.whyNote;
+        document.getElementById("lbl-spot-heading").innerHTML = t.home.spotHeadingHtml;
+        document.getElementById("lbl-spot-n1").textContent = t.home.spotN1;
+        document.getElementById("lbl-spot-n2").textContent = t.home.spotN2;
+        document.getElementById("lbl-spot-n3").textContent = t.home.spotN3;
+        document.getElementById("lbl-story-b1").textContent = t.home.storyB1;
+        document.getElementById("lbl-story-c1").textContent = t.home.storyC1;
+        document.getElementById("lbl-story-c2").textContent = t.home.storyC2;
+        document.getElementById("lbl-story-p3-note").textContent = t.home.storyP3Note;
+        document.getElementById("lbl-story-c3").textContent = t.home.storyC3;
+        document.getElementById("lbl-story-p4-group").textContent = t.home.storyP4Group;
+        document.getElementById("lbl-story-p4-tag").textContent = t.home.storyP4Tag;
+        document.getElementById("lbl-story-c4").textContent = t.home.storyC4;
         document.getElementById("lbl-inside-heading").textContent = t.home.insideHeading;
         document.getElementById("lbl-in-t1").textContent = t.home.inT1;
         document.getElementById("lbl-in-d1").textContent = t.home.inD1;
@@ -4355,7 +4950,7 @@
         document.getElementById("lbl-cta-btn").textContent = t.home.ctaBtn;
         document.getElementById("lbl-footer-about").textContent = t.home.footerAbout;
         document.getElementById("lbl-footer-github").textContent = t.home.footerGithub;
-        document.getElementById("lbl-footer-credit").textContent = t.home.footerCredit;
+        document.getElementById("lbl-footer-credit").innerHTML = t.home.footerCreditHtml;
       }
 
       // Result tools: Read aloud, Recovery checklist, Report helper
@@ -4610,6 +5205,12 @@
       attachmentMeta.textContent = (fileOrBlob.size / 1024).toFixed(0) + " KB";
       attachmentAudioIcon.classList.add("visible");
       attachmentAudioPlayer.src = URL.createObjectURL(fileOrBlob);
+      attachmentAudioPlayer.onloadedmetadata = () => {
+        if (Number.isFinite(attachmentAudioPlayer.duration) && attachmentAudioPlayer.duration > 60.5) {
+          clearAttachment();
+          showError("Audio is over 60 seconds. Please upload or record a shorter clip.");
+        }
+      };
       attachmentAudioPlayer.classList.add("visible");
       attachmentBar.classList.add("active");
     }
@@ -4736,6 +5337,10 @@
         formData.append("input_type", "audio");
         formData.append("file", attachedFile, attachedFileName);
       } else if (textVal) {
+        if (textVal.length > 4000) {
+          showError("Message is over 4000 characters. Please shorten it and try again.");
+          return;
+        }
         formData.append("input_type", "text");
         formData.append("text", textVal);
       } else {
@@ -4890,11 +5495,20 @@
       const summaryText = (check.summary || "").trim();
       document.getElementById("grounding-summary").textContent = summaryText;
 
+      const isSafeHttpsUrl = (rawUrl) => {
+        try {
+          const parsed = new URL(String(rawUrl || "").trim());
+          return parsed.protocol === "https:" && Boolean(parsed.hostname);
+        } catch {
+          return false;
+        }
+      };
+
       const sourcesHeading = document.getElementById("lbl-sources-heading");
       const sourcesEl = document.getElementById("grounding-sources");
-      sourcesEl.innerHTML = "";
-      const sources = check.sources || [];
-      if (sources.length === 0) {
+      sourcesEl.textContent = "";
+      const safeSources = (check.sources || []).filter(src => src && isSafeHttpsUrl(src.url));
+      if (safeSources.length === 0) {
         sourcesHeading.classList.remove("visible");
         const note = document.createElement("div");
         note.className = "no-sources-note";
@@ -4903,31 +5517,50 @@
       } else {
         sourcesHeading.textContent = t.sourcesLabel;
         sourcesHeading.classList.add("visible");
-        sources.forEach(src => {
+        safeSources.forEach(src => {
           const a = document.createElement("a");
           a.className = "source-link";
           a.href = src.url;
           a.target = "_blank";
           a.rel = "noopener noreferrer";
-          a.innerHTML = `<span>${escapeHtml(src.title || src.url)}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`;
+          const span = document.createElement("span");
+          span.textContent = src.title || src.url;
+          a.appendChild(span);
+          const extIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          extIcon.setAttribute("width", "12");
+          extIcon.setAttribute("height", "12");
+          extIcon.setAttribute("viewBox", "0 0 24 24");
+          extIcon.setAttribute("fill", "none");
+          extIcon.setAttribute("stroke", "currentColor");
+          extIcon.setAttribute("stroke-width", "2");
+          extIcon.setAttribute("stroke-linecap", "round");
+          extIcon.setAttribute("stroke-linejoin", "round");
+          extIcon.innerHTML = '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>';
+          a.appendChild(extIcon);
           sourcesEl.appendChild(a);
         });
       }
 
-      // Action checklist
+      // Action checklist (plain text DOM nodes only)
       const stepsEl = document.getElementById("action-steps-container");
-      stepsEl.innerHTML = "";
+      stepsEl.textContent = "";
       (judge.what_to_do || []).forEach((step, idx) => {
         const li = document.createElement("li");
-        li.innerHTML = `<span class="step-index">${idx + 1}</span><span>${escapeHtml(step)}</span>`;
+        const numSpan = document.createElement("span");
+        numSpan.className = "step-index";
+        numSpan.textContent = String(idx + 1);
+        const textSpan = document.createElement("span");
+        textSpan.textContent = String(step || "");
+        li.appendChild(numSpan);
+        li.appendChild(textSpan);
         stepsEl.appendChild(li);
       });
 
-      // Family warning
+      // Family warning (always build WhatsApp link with encodeURIComponent)
       const warnText = judge.family_warning || "";
       document.getElementById("family-warning-text").textContent = warnText;
       document.getElementById("btn-share-whatsapp").href =
-        act.whatsapp_share_link || `https://wa.me/?text=${encodeURIComponent(warnText)}`;
+        `https://wa.me/?text=${encodeURIComponent(warnText)}`;
 
       // Switch screens
       if (!isLanguageSwitch) {
@@ -4946,27 +5579,50 @@
       }
     }
 
+    function defangUrl(rawUrl) {
+      return String(rawUrl || "").trim().replace(/\./g, "[.]");
+    }
+
     function renderExtractedChips(extracted) {
       const container = document.getElementById("extracted-chips-container");
-      container.innerHTML = "";
+      container.textContent = "";
 
-      const iconLink = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
-      const iconPhone = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
-      const iconUpi = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg>';
+      const makeIcon = (pathsMarkup) => {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("width", "13");
+        svg.setAttribute("height", "13");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "2");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        svg.innerHTML = pathsMarkup;
+        return svg;
+      };
 
-      const addChips = (items, icon) => {
+      const iconLinkPaths = '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>';
+      const iconPhonePaths = '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>';
+      const iconUpiPaths = '<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/>';
+
+      const addChips = (items, iconPaths, defang) => {
         (items || []).forEach(val => {
-          if (!val || !String(val).trim()) return;
+          const text = String(val || "").trim();
+          if (!text) return;
           const chip = document.createElement("span");
           chip.className = "entity-chip";
-          chip.innerHTML = `${icon}<span>${escapeHtml(String(val).trim())}</span>`;
+          chip.appendChild(makeIcon(iconPaths));
+          const label = document.createElement("span");
+          label.textContent = defang ? defangUrl(text) : text;
+          chip.appendChild(label);
           container.appendChild(chip);
         });
       };
 
-      addChips(extracted.urls, iconLink);
-      addChips(extracted.phones, iconPhone);
-      addChips(extracted.upi_ids, iconUpi);
+      // URLs are rendered strictly as plain text with dots defanged, never as clickable links
+      addChips(extracted.urls, iconLinkPaths, true);
+      addChips(extracted.phones, iconPhonePaths, false);
+      addChips(extracted.upi_ids, iconUpiPaths, false);
 
       if (container.children.length > 0) {
         container.classList.add("visible");
@@ -4978,34 +5634,75 @@
     function renderRedFlags(message, redFlags) {
       const viewer = document.getElementById("message-highlight-viewer");
       const list = document.getElementById("flags-list-container");
-      list.innerHTML = "";
+      viewer.textContent = "";
+      list.textContent = "";
 
-      if (!message) {
-        viewer.textContent = "";
-        return;
-      }
+      if (!message) return;
 
-      let html = escapeHtml(message);
-      const sorted = [...redFlags].sort((a, b) => (b.quote || "").length - (a.quote || "").length);
+      const msgStr = String(message);
+      const msgLower = msgStr.toLowerCase();
+      const rawRanges = [];
 
+      const sorted = [...(redFlags || [])].sort(
+        (a, b) => String((b && b.quote) || "").length - String((a && a.quote) || "").length
+      );
+
+      // Build highlight ranges strictly via string indexOf (never user text inside a regex or HTML)
       sorted.forEach(flag => {
-        const q = (flag.quote || "").trim();
+        const q = String((flag && flag.quote) || "").trim();
+        const why = String((flag && flag.why) || "");
         if (!q) return;
-        const regex = new RegExp(`(${escapeRegex(escapeHtml(q))})`, "gi");
-        html = html.replace(regex, (m) =>
-          `<mark class="scam-highlight" title="${escapeHtml(flag.why || "")}">${m}</mark>`
-        );
 
+        const qLower = q.toLowerCase();
+        let searchFrom = 0;
+        while (searchFrom < msgLower.length) {
+          const idx = msgLower.indexOf(qLower, searchFrom);
+          if (idx === -1) break;
+          rawRanges.push({ start: idx, end: idx + q.length, why });
+          searchFrom = idx + q.length;
+        }
+
+        // Render red-flag list row strictly via textContent
         const row = document.createElement("div");
         row.className = "flag-row";
-        row.innerHTML = `
-          <div class="flag-quote">&ldquo;${escapeHtml(q)}&rdquo;</div>
-          <div class="flag-why">${escapeHtml(flag.why || "")}</div>
-        `;
+        const quoteDiv = document.createElement("div");
+        quoteDiv.className = "flag-quote";
+        quoteDiv.textContent = `\u201c${q}\u201d`;
+        const whyDiv = document.createElement("div");
+        whyDiv.className = "flag-why";
+        whyDiv.textContent = why;
+        row.appendChild(quoteDiv);
+        row.appendChild(whyDiv);
         list.appendChild(row);
       });
 
-      viewer.innerHTML = html;
+      // Sort and keep non-overlapping ranges (longest match wins on ties)
+      rawRanges.sort((a, b) => (a.start - b.start) || ((b.end - b.start) - (a.end - a.start)));
+      const merged = [];
+      for (const r of rawRanges) {
+        if (merged.length === 0 || r.start >= merged[merged.length - 1].end) {
+          merged.push(r);
+        }
+      }
+
+      // Render highlighted message using safe TextNodes and <mark> elements only
+      const frag = document.createDocumentFragment();
+      let cursor = 0;
+      for (const r of merged) {
+        if (r.start > cursor) {
+          frag.appendChild(document.createTextNode(msgStr.slice(cursor, r.start)));
+        }
+        const mark = document.createElement("mark");
+        mark.className = "scam-highlight";
+        if (r.why) mark.title = r.why;
+        mark.textContent = msgStr.slice(r.start, r.end);
+        frag.appendChild(mark);
+        cursor = r.end;
+      }
+      if (cursor < msgStr.length) {
+        frag.appendChild(document.createTextNode(msgStr.slice(cursor)));
+      }
+      viewer.appendChild(frag);
     }
 
     /* --- BACK TO HOME --- */
@@ -5379,25 +6076,56 @@
         scans.forEach(scan => {
           const item = document.createElement("div");
           item.className = "history-item";
-          const verdictLabel = (t.verdicts && t.verdicts[scan.verdict]) || scan.verdict;
-          const scamLabel = (t.scamTypes && t.scamTypes[scan.scam_type]) || scan.scam_type;
+          const verdictKey = ["SCAM", "LIKELY_SCAM", "SUSPICIOUS", "LIKELY_SAFE"].includes(scan.verdict)
+            ? scan.verdict
+            : "SUSPICIOUS";
+          const verdictLabel = (t.verdicts && t.verdicts[verdictKey]) || verdictKey;
+          const scamLabel = (t.scamTypes && t.scamTypes[scan.scam_type]) || scan.scam_type || "";
 
-          item.innerHTML = `
-            <div class="history-item-top">
-              <div class="history-badges">
-                <span class="history-verdict ${escapeHtml(scan.verdict)}">${escapeHtml(verdictLabel)}</span>
-                <span class="history-score">${scan.risk_score}/100</span>
-                <span class="history-type">${escapeHtml(scamLabel)}</span>
-              </div>
-              <button type="button" class="history-del-btn" aria-label="Delete" title="Delete">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-              </button>
-            </div>
-            <div class="history-preview">${escapeHtml(scan.message_preview)}</div>
-            <div class="history-meta">${escapeHtml(formatRelativeDate(scan.created_at))}${scan.sender ? " · " + escapeHtml(scan.sender) : ""}</div>
-          `;
+          const topRow = document.createElement("div");
+          topRow.className = "history-item-top";
 
-          item.querySelector(".history-del-btn").addEventListener("click", async (e) => {
+          const badges = document.createElement("div");
+          badges.className = "history-badges";
+
+          const vSpan = document.createElement("span");
+          vSpan.className = `history-verdict ${verdictKey}`;
+          vSpan.textContent = verdictLabel;
+          badges.appendChild(vSpan);
+
+          const sSpan = document.createElement("span");
+          sSpan.className = "history-score";
+          sSpan.textContent = `${Number(scan.risk_score) || 0}/100`;
+          badges.appendChild(sSpan);
+
+          const tSpan = document.createElement("span");
+          tSpan.className = "history-type";
+          tSpan.textContent = scamLabel;
+          badges.appendChild(tSpan);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "history-del-btn";
+          delBtn.setAttribute("aria-label", "Delete");
+          delBtn.title = "Delete";
+          delBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+
+          topRow.appendChild(badges);
+          topRow.appendChild(delBtn);
+
+          const previewDiv = document.createElement("div");
+          previewDiv.className = "history-preview";
+          previewDiv.textContent = scan.message_preview || "";
+
+          const metaDiv = document.createElement("div");
+          metaDiv.className = "history-meta";
+          metaDiv.textContent = formatRelativeDate(scan.created_at) + (scan.sender ? ` \u00b7 ${scan.sender}` : "");
+
+          item.appendChild(topRow);
+          item.appendChild(previewDiv);
+          item.appendChild(metaDiv);
+
+          delBtn.addEventListener("click", async (e) => {
             e.stopPropagation();
             try {
               const delRes = await fetch(`/api/history/${scan.id}`, { method: "DELETE" });
@@ -5844,9 +6572,114 @@
       });
     }
 
+    /* --- STORYBOARD SCROLL-TRIGGERED STROKE DRAWING --- */
+    function initStoryboardDraw() {
+      const panels = Array.from(document.querySelectorAll("#storyboard-grid .story-panel"));
+      if (!panels.length) return;
+
+      const prefersReduced =
+        window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const showPanelStatic = (panel) => {
+        panel.classList.add("is-drawn");
+        panel.querySelectorAll("svg [data-draw]").forEach(el => {
+          el.style.transition = "none";
+          el.style.strokeDashoffset = "0";
+        });
+      };
+
+      if (prefersReduced || typeof IntersectionObserver === "undefined") {
+        panels.forEach(showPanelStatic);
+        return;
+      }
+
+      // Prepare each panel's SVG strokes for stroke-dashoffset draw-in (~1s per panel, red circle last)
+      const panelStrokes = new Map();
+
+      panels.forEach(panel => {
+        const svg = panel.querySelector(".story-svg");
+        if (!svg) return;
+        const mainEls = [];
+        const lastEls = [];
+
+        svg.querySelectorAll("path, circle, line, polyline").forEach(el => {
+          const stroke = el.getAttribute("stroke");
+          if (!stroke || stroke === "none") return;
+          // Preserve intentionally dashed elements (like the glasses chain) by skipping dasharray override
+          if (el.getAttribute("stroke-dasharray")) return;
+          if (typeof el.getTotalLength !== "function") return;
+          try {
+            const len = Math.ceil(el.getTotalLength()) + 2;
+            el.setAttribute("data-draw", "1");
+            el.style.strokeDasharray = `${len}`;
+            el.style.strokeDashoffset = `${len}`;
+            if (el.getAttribute("data-draw-last") === "true") {
+              lastEls.push(el);
+            } else {
+              mainEls.push(el);
+            }
+          } catch {}
+        });
+
+        panelStrokes.set(panel, { mainEls, lastEls });
+      });
+
+      const animatePanel = (panel, baseDelayMs) => {
+        if (panel.dataset.animated === "1") return;
+        panel.dataset.animated = "1";
+
+        const info = panelStrokes.get(panel);
+        if (!info) {
+          panel.classList.add("is-drawn");
+          return;
+        }
+
+        const { mainEls, lastEls } = info;
+        // Draw ink strokes across 0..680ms, then red pen accents/circle last across 680..1000ms
+        mainEls.forEach((el, idx) => {
+          const stagger = Math.round((idx / Math.max(mainEls.length, 1)) * 340);
+          el.style.transition = `stroke-dashoffset 0.42s cubic-bezier(0.32, 0.04, 0.22, 1) ${baseDelayMs + stagger}ms`;
+          requestAnimationFrame(() => {
+            el.style.strokeDashoffset = "0";
+          });
+        });
+
+        lastEls.forEach((el, idx) => {
+          const delay = baseDelayMs + 680 + idx * 90;
+          el.style.transition = `stroke-dashoffset 0.34s cubic-bezier(0.32, 0.04, 0.22, 1) ${delay}ms`;
+          requestAnimationFrame(() => {
+            el.style.strokeDashoffset = "0";
+          });
+        });
+
+        setTimeout(() => {
+          panel.classList.add("is-drawn");
+        }, baseDelayMs + 360);
+      };
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          let batchIdx = 0;
+          entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            const panel = entry.target;
+            observer.unobserve(panel);
+            // Slight left-to-right stagger when multiple panels enter together on desktop
+            animatePanel(panel, batchIdx * 220);
+            batchIdx++;
+          });
+        },
+        { threshold: 0.22 }
+      );
+
+      panels.forEach(p => observer.observe(p));
+    }
+
     setLanguage("en");
     checkAuthSession();
     initSplash();
+    initStoryboardDraw();
   </script>
 </body>
 </html>
