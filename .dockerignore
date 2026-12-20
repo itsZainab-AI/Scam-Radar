@@ -1,0 +1,10 @@
+.env
+*.db
+*.db-wal
+*.db-shm
+.git
+__pycache__
+.venv
+node_modules
+tests
+*.md

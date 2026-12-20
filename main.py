@@ -414,7 +414,8 @@ class DeleteAccountRequest(BaseModel):
 
 
 def set_session_cookie(response: Response, raw_token: str, request: Request) -> None:
-    is_https = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
+    fwd_proto = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip().lower()
+    is_https = request.url.scheme == "https" or fwd_proto == "https"
     response.set_cookie(
         key=SESSION_COOKIE_NAME,
         value=raw_token,
